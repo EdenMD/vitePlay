@@ -626,6 +626,6 @@ const ORDER = [S[0], S[1], S[2], S[3], S[4], RING, S[5], S[6], S[7], S[8], LASER
 const TRANS = ['fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'wipe-left', 'fade'];
 module.exports = {
     output: { title: 'light-speed-99-percent', format: 'portrait', fps: 30, crf: 23, preset: 'medium' },
-    defaults: { voice: 'am_adam', speed: 0.94, transition: 'fade', transitionDuration: 0.3 },
+    defaults: { voice: 'bm_george', speed: 0.94, transition: 'fade', transitionDuration: 0.3 },
     scenes: ORDER.map((s, i) => Object.assign(s, { transition: TRANS[i] || 'fade' })),
 };
