@@ -1,202 +1,7 @@
-// config.interstellar-probe.js
-// "Can You Travel at 99% the Speed of Light?" — APEX Video Engine config
-// 17 scenes: blueprint/comic explainer scenes (2D, comicScene) alternate with cinematic space scenes
-// (CPU-only 3D on <canvas>, no WebGL): hook, station ring, laser push, the view at 99%, the flyby.
-// Every scene is word-synced via apexframe.
+// config.space-elevator.js
+// "Could We Build a Space Elevator?" — APEX Video Engine config
+// 16 scenes, every one a cinematic 3D set piece (CPU-only canvas 3D, no WebGL), word-synced via apexframe.
 
-const THEME = {
-    paper: '#efe6d3', ink: '#231b12', accent: '#b5402c', accent2: '#2c6b5a',
-    shadow: 'rgba(20,16,10,0.4)', highlight: '#ffe08a',
-    bpLine: '#dff0ff', bpSoft: '#8fbcff', bpHi: '#ffd23f',
-    fire: '#ff7a1a', fireHi: '#ffd23f', cold: '#4dd0ff', metal: '#c9ced6'
-};
-const FI = "Impact,'Arial Black',sans-serif";
-const FM = "'Courier New',Courier,monospace";
-
-// ── tiny helpers ────────────────────────────────────────────────
-function T(x, y, str, size = 30, fill = THEME.ink, anchor = 'middle', font = FI, extra = '') {
-    return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" fill="${fill}" font-family="${font}" ${extra}>${str}</text>`;
-}
-const M = (x, y, str, size = 26, fill = THEME.bpLine, anchor = 'middle') =>
-    T(x, y, str, size, fill, anchor, FM, 'font-weight="bold"');
-const ORG = { top: '50% 0%', bottom: '50% 100%', left: '0% 50%', right: '100% 50%', center: '50% 50%' };
-// animation attribute: class + timing vars. o = 'top'|'bottom'|... or [x,y] pivot in local coords
-function an(cls, d = 2, dl = 0, o = 'center', extra = '') {
-    const org = Array.isArray(o)
-        ? `transform-box:view-box;transform-origin:${o[0]}px ${o[1]}px;`
-        : `transform-box:fill-box;transform-origin:${ORG[o] || o};`;
-    return `class="a ${cls}" style="--d:${d}s;--dl:${dl}s;${org}${extra}"`;
-}
-// blueprint line that "draws itself"
-function dr(d, dl = 0, dur = 1.6, sw = 5, col = THEME.bpLine) {
-    return `<path d="${d}" pathLength="1000" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${an('draw', dur, dl, 'center', '--n:1;')}/>`;
-}
-
-function stickman(x, groundY, leftArm, rightArm, opts = {}) {
-    const color = opts.color || THEME.ink, hy = groundY - 128, sy = groundY - 98;
-    let s = `<g stroke="${color}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
-        <line x1="${x}" y1="${groundY - 110}" x2="${x}" y2="${groundY - 60}"/>
-        <line x1="${x}" y1="${groundY - 60}" x2="${x - 18}" y2="${groundY}"/>
-        <line x1="${x}" y1="${groundY - 60}" x2="${x + 18}" y2="${groundY}"/>
-        <line x1="${x}" y1="${sy}" x2="${x + leftArm[0]}" y2="${sy + leftArm[1]}"/>
-        ${opts.wave ? '' : `<line x1="${x}" y1="${sy}" x2="${x + rightArm[0]}" y2="${sy + rightArm[1]}"/>`}
-    </g>`;
-    if (opts.wave) s += `<g ${an('wave', .7, 0, [x, sy])}><line x1="${x}" y1="${sy}" x2="${x + rightArm[0]}" y2="${sy + rightArm[1]}" stroke="${color}" stroke-width="6" stroke-linecap="round"/></g>`;
-    s += `<circle cx="${x}" cy="${hy}" r="18" fill="#fff" stroke="${color}" stroke-width="6"/>`;
-    s += `<circle cx="${x - 6}" cy="${hy - 1}" r="2.5" fill="#231b12"/><circle cx="${x + 6}" cy="${hy - 1}" r="2.5" fill="#231b12"/>`;
-    s += opts.sad ? `<path transform="translate(${x} ${hy})" d="M-7 8 Q0 3 7 8" stroke="#231b12" stroke-width="3" fill="none"/>`
-        : `<path transform="translate(${x} ${hy})" d="${opts.wide ? 'M-8 4 Q0 14 8 4' : 'M-7 5 Q0 11 7 5'}" stroke="#231b12" stroke-width="3" fill="none"/>`;
-    if (opts.hat) s += `<path d="M${x - 19} ${hy - 6} A19 17 0 0 1 ${x + 19} ${hy - 6} Z" fill="#ffcc00" stroke="#231b12" stroke-width="3"/><line x1="${x - 24}" y1="${hy - 6}" x2="${x + 24}" y2="${hy - 6}" stroke="#231b12" stroke-width="4"/>`;
-    if (opts.ears) s += `<circle cx="${x - 19}" cy="${hy}" r="7" fill="#e63946" stroke="#231b12" stroke-width="2"/><circle cx="${x + 19}" cy="${hy}" r="7" fill="#e63946" stroke="#231b12" stroke-width="2"/>`;
-    if (opts.sweat) s += `<path d="M${x + 22} ${hy - 14} q5 8 0 14 q-5 -6 0 -14" fill="#4dd0ff" opacity=".85"/>`;
-    return `<g>${s}</g>`;
-}
-function sfx(x, y, text, rot, fill, fs = 40, stroke = THEME.ink) {
-    return `<text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" font-size="${fs}" font-family="${FI}" fill="${fill}" stroke="${stroke}" stroke-width="2.5" paint-order="stroke" font-style="italic" text-anchor="middle">${text}</text>`;
-}
-function arrow(x1, y1, x2, y2, color = THEME.ink, w = 8) {
-    const dx = x2 - x1, dy = y2 - y1, ang = Math.atan2(dy, dx), cx = x1 + dx / 2 - dy * .15, cy = y1 + dy / 2 + dx * .15, h = 24;
-    return `<path d="M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" ${an('flow dash', 1)}/>
-      <line x1="${x2}" y1="${y2}" x2="${x2 - h * Math.cos(ang - .5)}" y2="${y2 - h * Math.sin(ang - .5)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>
-      <line x1="${x2}" y1="${y2}" x2="${x2 - h * Math.cos(ang + .5)}" y2="${y2 - h * Math.sin(ang + .5)}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`;
-}
-function flameSvg(len = 100, w = 26, d = .16) {
-    return `<g ${an('flicker', d, 0, 'top')}><path d="M${-w} 0 Q${-w * .8} ${len * .6} 0 ${len} Q${w * .8} ${len * .6} ${w} 0Z" fill="${THEME.fire}"/><path d="M${-w * .55} 0 Q${-w * .4} ${len * .4} 0 ${len * .62} Q${w * .4} ${len * .4} ${w * .55} 0Z" fill="${THEME.fireHi}"/></g>`;
-}
-// rocket drawn with base at y=0, centred on x=0, pointing up
-function rocket(h = 320, w = 44, o = {}) {
-    const c = o.color || '#f6f3ec', ink = o.ink || THEME.ink, sw = o.sw || 5; let s = '';
-    if (o.fins !== false) s += `<path d="M${-w} ${-h * .18} L${-w * 1.9} 0 L${-w} 0Z M${w} ${-h * .18} L${w * 1.9} 0 L${w} 0Z" fill="${THEME.accent}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    if (o.legs) s += `<path d="M${-w} ${-h * .12} L${-w * 2.1} 26 M${w} ${-h * .12} L${w * 2.1} 26" stroke="${ink}" stroke-width="${sw + 1}" stroke-linecap="round" fill="none"/>`;
-    s += `<path d="M${-w} 0 V${-h * .8} Q${-w} ${-h * .95} 0 ${-h} Q${w} ${-h * .95} ${w} ${-h * .8} V0Z" fill="${c}" stroke="${ink}" stroke-width="${sw}" stroke-linejoin="round"/>`;
-    s += `<line x1="${-w}" y1="${-h * .42}" x2="${w}" y2="${-h * .42}" stroke="${ink}" stroke-width="${sw * .6}"/><line x1="${-w}" y1="${-h * .8}" x2="${w}" y2="${-h * .8}" stroke="${ink}" stroke-width="${sw * .6}"/>`;
-    s += `<circle cx="0" cy="${-h * .62}" r="${w * .32}" fill="${THEME.cold}" stroke="${ink}" stroke-width="${sw * .7}"/>`;
-    s += `<path d="M${-w * .55} 0 L${-w * .75} 22 H${w * .75} L${w * .55} 0Z" fill="#555" stroke="${ink}" stroke-width="${sw * .7}"/>`;
-    if (o.flame) s += `<g transform="translate(0 22)">${flameSvg(o.flame, w * .6)}</g>`;
-    return s;
-}
-function cloud(x, y, s = 1, col = '#fff', op = 1) {
-    return `<g transform="translate(${x} ${y}) scale(${s})" fill="${col}" opacity="${op}"><circle r="30"/><circle cx="34" cy="-12" r="36"/><circle cx="72" cy="0" r="28"/><rect x="-30" y="0" width="130" height="28" rx="14"/></g>`;
-}
-function puff(x, y, r, dl = 0, dy = -260, d = 2.6, col = 'rgba(255,255,255,.6)') {
-    return `<circle ${an('rise', d, dl, 'center', `--dy:${dy}px;--sc:2.2;`)} cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
-}
-function stars(n = 40, seed = 3) {
-    let r = seed, o = ''; const rnd = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
-    for (let i = 0; i < n; i++) {
-        const x = Math.round(rnd() * 1080 - 40), y = Math.round(rnd() * 1900 - 260), s = 1.5 + rnd() * 2.5;
-        o += `<circle ${an('twinkle', (1.2 + rnd() * 2.5).toFixed(1), (rnd() * 2).toFixed(1))} cx="${x}" cy="${y}" r="${s.toFixed(1)}" fill="#fff"/>`;
-    }
-    return o;
-}
-function sparks(x, y, n = 8, col = THEME.fireHi, len = 22, d = .5) {
-    let o = '';
-    for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + .3;
-        o += `<line ${an('blink', d, i * .07)} x1="${x + Math.cos(a) * 8}" y1="${y + Math.sin(a) * 8}" x2="${x + Math.cos(a) * len}" y2="${y + Math.sin(a) * len}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
-    }
-    return o;
-}
-
-// ── scene wrapper ───────────────────────────────────────────────
-const REVEAL_JS = `
-  var seen = {};
-  function show(id){ if (seen[id]) return; seen[id] = 1; var el = document.getElementById(id); if (el) el.classList.add('on'); }
-  function hide(id){ var el = document.getElementById(id); if (el) { el.classList.remove('on'); el.classList.add('fadeout'); } }
-  function wire(map, hideMap, fb, hideFb){
-    window.addEventListener('apexframe', function(e){
-      var d = e.detail, w = (d.word || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (map[w]) map[w].forEach(show);
-      if (hideMap[w]) hideMap[w].forEach(hide);
-      for (var i = 0; i < fb.length; i++) if (d.t > fb[i][1]) show(fb[i][0]);
-      for (var j = 0; j < hideFb.length; j++) if (d.t > hideFb[j][1]) hide(hideFb[j][0]);
-    });
-    document.body.setAttribute('data-ready', '1');
-  }
-`;
-const CSS_ANIM = `
-  .a{animation-duration:var(--d,2s);animation-delay:var(--dl,0s);animation-iteration-count:var(--n,infinite);
-     animation-direction:var(--dir,alternate);animation-timing-function:var(--e,ease-in-out);animation-fill-mode:var(--fm,both);animation-play-state:paused}
-  .revealgrp.on .a,.always .a{animation-play-state:running}
-  .float{animation-name:float}.bob{animation-name:bob}.pulse{animation-name:pulse}.shake{animation-name:shake;--e:linear}
-  .spin{animation-name:spin;--dir:normal;--e:linear}.flicker{animation-name:flicker}
-  .flow{animation-name:flow;--dir:normal;--e:linear}.dash{stroke-dasharray:16 12}
-  .rise{animation-name:rise;--dir:normal;--e:ease-out}.drift{animation-name:drift;--dir:normal;--e:linear}
-  .move{animation-name:move}.moveonce{animation-name:move;--n:1;--dir:normal}
-  .grow{animation-name:grow;--n:1;--dir:normal;--e:cubic-bezier(.2,1.4,.4,1)}
-  .growx{animation-name:growx;--n:1;--dir:normal}.growy{animation-name:growy;--n:1;--dir:normal}
-  .draw{animation-name:draw;--n:1;--dir:normal;--e:ease-out;stroke-dasharray:1000;stroke-dashoffset:1000}
-  .rot{animation-name:rot}.rotonce{animation-name:rot;--n:1;--dir:normal}
-  .twinkle{animation-name:twinkle}.wobble{animation-name:wobble}.wave{animation-name:wave}
-  .blink{animation-name:blink;--e:steps(1,end)}.ring{animation-name:ring;--dir:normal;--e:ease-out}
-  .vanish{animation-name:vanish;--n:1;--dir:normal}.cnt{animation-name:cnt;--dir:normal;--e:linear;--fm:forwards}.fadein{animation-name:fadein;--n:1;--dir:normal}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  @keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.85}}
-  @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px)}100%{transform:translate(2px,3px)}}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes flicker{0%{transform:scale(1,.85)}50%{transform:scale(1.07,1.15)}100%{transform:scale(.95,.92)}}
-  @keyframes flow{to{stroke-dashoffset:-56}}
-  @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(var(--dy,-260px)) scale(var(--sc,1.8));opacity:0}}
-  @keyframes drift{from{transform:translateX(0)}to{transform:translateX(var(--dx,200px))}}
-  @keyframes move{from{transform:translate(0,0)}to{transform:translate(var(--dx,0px),var(--dy,0px))}}
-  @keyframes grow{from{transform:scale(0)}to{transform:scale(1)}}
-  @keyframes growx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-  @keyframes growy{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-  @keyframes draw{to{stroke-dashoffset:0}}
-  @keyframes rot{from{transform:rotate(var(--r0,0deg))}to{transform:rotate(var(--r1,90deg))}}
-  @keyframes twinkle{0%,100%{opacity:.2}50%{opacity:1}}
-  @keyframes wobble{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-  @keyframes wave{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(25deg)}}
-  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.12}}
-  @keyframes ring{0%{transform:scale(.2);opacity:.9}100%{transform:scale(2.8);opacity:0}}
-  @keyframes cnt{0%{opacity:1}18%{opacity:1}20%,100%{opacity:0}}
-  @keyframes fadein{from{opacity:0}to{opacity:1}}
-  @keyframes vanish{from{opacity:1}to{opacity:0}}
-`;
-const THEMES = {
-    paper: `background:${THEME.paper}`,
-    night: `background:linear-gradient(#050818,#16224f 70%,#0b1233)`,
-    sky: `background:linear-gradient(#7ec8f5,#cfeeff 70%,#f5e3b5)`,
-    blue: `background-color:#0f3d7a;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.17) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.17) 2px,transparent 2px);background-size:24px 24px,24px 24px,120px 120px,120px 120px`
-};
-function comicScene({ badge, badgeColor, theme = 'paper', groups }) {
-    const rm = {}, hm = {}, fb = [], hfb = [];
-    groups.forEach(g => {
-        if (g.always) return;
-        if (g.w) (rm[g.w] = rm[g.w] || []).push(g.id);
-        if (g.t !== undefined) fb.push([g.id, g.t]);
-        if (g.hw) (hm[g.hw] = hm[g.hw] || []).push(g.id);
-        if (g.ht !== undefined) hfb.push([g.id, g.ht]);
-    });
-    const bc = badgeColor || (theme === 'blue' ? THEME.bpHi : THEME.accent);
-    const bt = theme === 'blue' ? '#0f3d7a' : '#fff';
-    const gh = groups.map(g => `<g transform="translate(${g.x || 0} ${g.y || 0})"><g transform="scale(${g.s || 1})"><g id="${g.id}" class="${g.always ? 'always' : 'revealgrp'}">${g.svg}</g></g></g>`).join('\n');
-    const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:1080px;height:1920px;overflow:hidden;${THEMES[theme]};font-family:Georgia,'Times New Roman',serif;color:${THEME.ink}}
-  .badge{position:absolute;top:120px;left:50%;transform:translateX(-50%) rotate(-2deg);background:${bc};color:${bt};
-    font:900 54px Impact,'Arial Black',sans-serif;padding:4px 30px;box-shadow:6px 6px 0 ${THEME.shadow};white-space:nowrap;z-index:10;opacity:0;transition:opacity .4s ease}
-  .badge.on{opacity:1}
-  svg#stage{position:absolute;left:40px;top:260px;width:1000px;height:1480px;overflow:visible}
-  .revealgrp{opacity:0;transform:scale(.85);transform-box:fill-box;transform-origin:center;transition:opacity .45s ease,transform .45s cubic-bezier(.2,1.4,.4,1)}
-  .revealgrp.on{opacity:1;transform:scale(1)}
-  .revealgrp.fadeout{opacity:0 !important;transform:scale(.7) !important;pointer-events:none}
-  ${CSS_ANIM}
-</style></head><body>
-  <div class="badge" id="badge">${badge}</div>
-  <svg id="stage" viewBox="0 0 1000 1480" xmlns="http://www.w3.org/2000/svg">
-    ${gh}
-  </svg>
-<script>${REVEAL_JS}
-  wire(${JSON.stringify(rm)}, ${JSON.stringify(hm)}, ${JSON.stringify(fb)}, ${JSON.stringify(hfb)});
-  window.addEventListener('apexframe', function(){ document.getElementById('badge').classList.add('on'); }, { once: true });
-</script></body></html>`;
-    return {
-        type: 'html-record', html, audioSync: true, cursor: false, waitFor: '[data-ready="1"]', fps: 30,
-        viewport: { width: 1080, height: 1920 }, x: 0, y: 0, width: 1080, height: 1920, fit: 'cover'
-    };
-}
 const scene = (bg, tts, layer, transition = 'fade') => ({
     transition, tts: { text: tts, pauseAfter: .25 }, captions: false,
     layers: [{ type: 'background', color: bg }, layer]
@@ -204,26 +9,25 @@ const scene = (bg, tts, layer, transition = 'fade') => ({
 
 // ── narration (one entry per scene) ─────────────────────────────
 const TTS = {
-  "hook": "Could you ride a spaceship at ninety-nine percent the speed of light? That's the Moon in about one second, and the nearest star in under a year on your own clock. So let's build it, starting from your driveway. Fair warning: almost everything out there wants to kill you.",
-  "leave": "Step one: leave Earth. A rocket reaches orbit at about eight kilometers every second. Ninety-nine percent of light speed is nearly three hundred thousand. That's roughly thirty-eight thousand times faster. And here's the trap: a rocket has to carry its fuel, and that fuel needs fuel to carry it.",
-  "trap": "It's like climbing a mountain with a backpack full of food, where the food itself makes the pack heavier. Every extra bit of speed costs more fuel than the last. For a chemical rocket, ninety-nine percent of light speed needs more fuel than the whole universe contains. Rockets are out.",
-  "ions": "So swap fire for ions. Ion engines shoot atoms out about ten times faster, but the push is tiny. It's like shoving a loaded jumbo jet with one finger. A seventy-ton ship with fifty newtons of thrust needs thirty-nine days just to reach two and a half kilometers a second.",
-  "power": "And ion engines are hungry. Twenty of them would want fifteen million watts, a small power station. So here's the trick: don't carry the power. Leave the power plant parked near the Sun, where sunlight is thick, and fly to it.",
-  "ring": "Here's the plan. Four giant solar stations circle the Sun in a ring, at one quarter of Earth's distance. Sunlight there is sixteen times stronger. Think of a race car that never carries fuel and just hits pit stops. Each station soaks up sunlight and saves it.",
-  "heat": "Problem one: heat. Out there, a plain solar panel cooks past two hundred eighty degrees. Parker Solar Probe survives even worse heat with a shield and a water cooling loop, like your car's radiator. We copy that: shade, special glass that bounces heat away, and pressurized water behind every panel.",
-  "scale": "Now make it huge. A solar field of a thousand square kilometers, bigger than New York City, makes five and a half trillion watts. That's close to a third of everything humanity uses. Let four stations save up for two years, and you get about a full year of the world's energy. For one ton.",
-  "shrink": "Here's the cheat: shrink the passenger. One kilogram at ninety-nine percent of light speed costs about two days of the whole world's electricity. The stations save that up in a few days. So we don't launch one big ship. We launch a swarm of tiny probes.",
-  "shove": "Problem two: the shove. Fire a probe down a thousand-kilometer railgun and it feels four and a half billion times Earth's gravity. A fighter pilot blacks out at nine. Even the toughest chips may survive a hundred thousand. So the push has to be gentle, and long.",
-  "laser": "So we push with a laser. Forty-five minutes, across seven hundred million kilometers, about the distance to Jupiter. The beam hits a light sail, a thin mirror that rides the light, and the probe climbs to ninety-nine percent of light speed, at a hundred thousand times gravity.",
-  "time": "Now, what happens to the probe? Time stretches, like a movie in slow motion for everyone back home. Earth's clocks say four and a half years pass. The probe's clock says about six months. The trip feels short because the universe gets squeezed flat in front of it.",
-  "view": "Look out the window. Starlight piles up toward the front, like rain streaking at your windshield as you drive faster. Light ahead turns ultraviolet, light behind turns infrared. The whole sky squeezes into one small, glowing circle ahead of you.",
-  "dust": "Problem three: dust. A grain a thousandth of a millimeter wide hits like a bullet. A hundredth of a millimeter hits like a hand grenade. Space is nearly empty, but nearly isn't enough. So each probe gets an ice or graphite shield up front, and we send a thousand, hoping enough survive.",
-  "stop": "Problem four: stopping. There are no brakes. Slowing down costs as much energy as speeding up. So the first probes just fly past, snapping photos for a split second, like reading a billboard from a bullet train.",
-  "people": "Could a human ride this? Not this way. A gentle one-gravity push would need about seven light-years of runway, farther than the nearest star itself. So people stay home, and the swarm goes first.",
-  "verdict": "So, is it possible? On paper, yes. The physics allows it. The engineering is wild: power plants the size of cities, lasers hundreds of millions of kilometers long. The real version, Breakthrough Starshot, aims for twenty percent of light speed first. Next time: how do you stop? Subscribe for more."
+  "hook": "What if you could take an elevator to space? No rocket, no fire. Just a cable running from the ground to thirty-six thousand kilometers up, and a ride that takes about a week. It sounds like science fiction, but the physics already works. Here's how you'd build it.",
+  "rocket": "First, why bother? Rockets are brutal. About ninety percent of a rocket at liftoff is fuel, and you throw most of it away on the way up. Getting one kilogram to orbit costs thousands of dollars. We burn a skyscraper of fuel to lift a few people.",
+  "tower": "The idea is older than the airplane. In eighteen ninety-five, Tsiolkovsky looked at the Eiffel Tower and imagined one reaching space. But a tower that tall would crush itself, because it has to push up against gravity. A cable doesn't push. It hangs.",
+  "geo": "Here's the trick. About thirty-six thousand kilometers above the equator, a satellite circles the Earth once a day, exactly matching the spin. From the ground, it just hovers. Lower a cable from that satellite, and it dangles all the way down.",
+  "cw": "But a cable hanging from orbit would be pulled down. So it keeps going, out to about a hundred thousand kilometers, with a counterweight on the end. Like a ball swung on a string, the spin keeps the whole thing taut.",
+  "steel": "Problem one: strength. The cable has to hold its own weight across the whole span, so it must be thickest in the middle. With steel, the middle would need to be ten to the eighty-third power times thicker than the bottom. With Kevlar, hundreds of millions of times. Not happening.",
+  "cnt": "Carbon nanotubes might save us. They're sheets of carbon rolled into tubes, one atom thick, and in theory about a hundred times stronger than steel for the same weight. With nanotubes, the cable only needs to be a few times thicker in the middle. The catch: so far we can only make short threads.",
+  "climb": "The elevator car is a climber. It grips the cable with rollers and drives itself up on electric motors, powered by lasers or sunlight beamed from the ground. At two hundred kilometers an hour, the trip to geostationary orbit takes about a week.",
+  "anchor": "The base would be a floating platform on the equator, in a calm patch of ocean, where hurricanes basically never form and lightning is rare. If a storm or a piece of space junk heads toward the cable, the platform can sail out of the way.",
+  "debris": "Problem two: junk. Thousands of satellites and tens of thousands of tracked pieces of debris circle Earth, and the cable crosses every low orbit. The base can dodge the big ones, and the cable would be armored and built to take hits. But it's a risk that never goes away.",
+  "sway": "Problem three: the wobble. When a climber rises, Earth's spin tugs it sideways, and that pushes on the cable like plucking a guitar string. Engineers would time the climbers and tune the counterweight to damp the swing. Otherwise, a small shake could grow into a big one.",
+  "rad": "Problem four: the environment. Down low, atomic oxygen eats carbon. Higher up, the Van Allen radiation belts would cook electronics and people, and a slow climber spends days inside them. Passengers would need heavy shielding, which makes the climber heavier.",
+  "cost": "Now the payoff. Lifting one kilogram to geostationary orbit takes about sixteen kilowatt-hours of electricity. That's a couple of dollars of power. Even if the real system is ten times worse, it's still more than a hundred times cheaper than a rocket. Space becomes freight, not adventure.",
+  "sling": "And the top is a slingshot. Let go of a payload above about forty-seven thousand kilometers, and it escapes Earth for good. From the tip of the cable, it leaves fast enough to head toward Mars with no rocket burn at all. The spin of the planet does the work.",
+  "moon": "So why don't we have one? No cable material, no budget, and no insurance company on Earth. But the Moon is easier. Low gravity means studies suggest a lunar elevator could be made from fibers we already have. It could be the place to start.",
+  "end": "So, can we build a space elevator? Not today. The physics works, the engineering is brutal, and the missing piece is one material. But if we ever make a cable of nanotubes a hundred thousand kilometers long, reaching space stops being a launch and becomes a commute. Subscribe for more."
 };
 
-// ── cinematic 3D engine: pure canvas 2D, CPU only (no WebGL) ─────
+// ── 3D engine: pure canvas 2D, CPU only (painter-sorted polygons, lines, shaded disks) ──
 const ENGINE3D = `var W=1080,H=1920,cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
 var V={add:function(a,b){return[a[0]+b[0],a[1]+b[1],a[2]+b[2]]},sub:function(a,b){return[a[0]-b[0],a[1]-b[1],a[2]-b[2]]},mul:function(a,s){return[a[0]*s,a[1]*s,a[2]*s]},dot:function(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]},cross:function(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]},len:function(a){return Math.hypot(a[0],a[1],a[2])},norm:function(a){var l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]},lerp:function(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}};
 function rng(s){var a=s>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -233,7 +37,8 @@ function lerp(a,b,t){return a+(b-a)*t}
 function rgba(c,a){return 'rgba('+Math.round(clamp(c[0],0,255))+','+Math.round(clamp(c[1],0,255))+','+Math.round(clamp(c[2],0,255))+','+(a==null?1:clamp(a,0,1))+')'}
 function mixc(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
 var cam=null;
-function setCam(pos,target,focal,cx,cy){var f=V.norm(V.sub(target,pos)),r=V.norm(V.cross(f,[0,1,0])),u=V.cross(r,f);cam={pos:pos,f:f,r:r,u:u,focal:focal,cx:cx,cy:cy}}
+var STAR_R=800;
+function setCam(pos,target,focal,cx,cy,up){var f=V.norm(V.sub(target,pos)),r=V.norm(V.cross(f,up||[0,1,0])),u=V.cross(r,f);cam={pos:pos,f:f,r:r,u:u,focal:focal,cx:cx,cy:cy}}
 function proj(p){var d=V.sub(p,cam.pos),z=V.dot(d,cam.f);if(z<0.05)return null;return{x:cam.cx+cam.focal*V.dot(d,cam.r)/z,y:cam.cy-cam.focal*V.dot(d,cam.u)/z,z:z}}
 // ---- geometry ----
 function basis(a){var t=Math.abs(a[1])<0.9?[0,1,0]:[1,0,0];var e1=V.norm(V.cross(a,t));return[e1,V.cross(a,e1)]}
@@ -254,7 +59,7 @@ function mesh(F,o){for(var i=0;i<F.length;i++){var fc=F[i],pts=[],ok=true,cz=0,c
   if(!ok)continue;cen=V.mul(cen,1/fc.v.length);var n=fc.n,tc=V.norm(V.sub(cam.pos,cen));
   if(n&&V.dot(n,tc)<=0){if(o.dbl)n=V.mul(n,-1);else if(o.closed)continue}
   var col=o.base;
-  if(!o.emissive){var L=V.norm(V.sub(o.light,cen)),df=n?Math.max(0,V.dot(n,L)):0.6,amb=o.amb==null?0.1:o.amb,k=amb+(1-amb)*df*(o.int||1);col=[o.base[0]*k,o.base[1]*k,o.base[2]*k];
+  if(!o.emissive){var L=V.norm(V.sub(o.light||[300,500,400],cen)),df=n?Math.max(0,V.dot(n,L)):0.6,amb=o.amb==null?0.1:o.amb,k=amb+(1-amb)*df*(o.int||1);col=[o.base[0]*k,o.base[1]*k,o.base[2]*k];
    if(o.spec&&n){var Hh=V.norm(V.add(L,tc)),s=Math.pow(Math.max(0,V.dot(n,Hh)),o.shin||50)*o.spec;col=[col[0]+255*s,col[1]+250*s,col[2]+235*s]}}
   var fill=rgba(col,o.alpha==null?1:o.alpha);
   items.push({k:'p',pts:pts,depth:cz/pts.length-(o.bias||0),fill:fill,stroke:o.edge||fill,sw:o.edgeW||0.8})}}
@@ -268,7 +73,7 @@ function flush(){items.sort(function(a,b){return b.depth-a.depth});
  items.length=0}
 // ---- stars, nebula, post ----
 function mkStars(seed,n){var r=rng(seed),a=[];for(var i=0;i<n;i++){var x=r()*2-1,y=r()*2-1,z=r()*2-1,l=Math.hypot(x,y,z);if(l>1||l<.1){i--;continue}x/=l;y/=l;z/=l;var m=Math.pow(r(),3.2),tp=r(),col=tp<.15?[170,200,255]:tp<.6?[255,255,255]:tp<.85?[255,240,200]:[255,200,150];a.push({d:[x,y,z],b:.25+.75*m,c:col,s:.6+1.9*m,ph:r()*6.28})}return a}
-function drawStars(st,t){for(var i=0;i<st.length;i++){var s=st[i],p=proj(V.add(cam.pos,V.mul(s.d,800)));if(!p||p.x<-5||p.x>W+5||p.y<-5||p.y>H+5)continue;var tw=0.82+0.18*Math.sin(t*1.7+s.ph);ctx.fillStyle=rgba(s.c,s.b*tw);ctx.beginPath();ctx.arc(p.x,p.y,s.s,0,6.283);ctx.fill();if(s.s>2.1){ctx.fillStyle=rgba(s.c,s.b*0.18);ctx.beginPath();ctx.arc(p.x,p.y,s.s*3.2,0,6.283);ctx.fill()}}}
+function drawStars(st,t){for(var i=0;i<st.length;i++){var s=st[i],p=proj(V.add(cam.pos,V.mul(s.d,STAR_R)));if(!p||p.x<-5||p.x>W+5||p.y<-5||p.y>H+5)continue;var tw=0.82+0.18*Math.sin(t*1.7+s.ph);ctx.fillStyle=rgba(s.c,s.b*tw);ctx.beginPath();ctx.arc(p.x,p.y,s.s,0,6.283);ctx.fill();if(s.s>2.1){ctx.fillStyle=rgba(s.c,s.b*0.18);ctx.beginPath();ctx.arc(p.x,p.y,s.s*3.2,0,6.283);ctx.fill()}}}
 function nebula(seed,t,amt){var r=rng(seed);ctx.save();ctx.globalCompositeOperation='lighter';for(var i=0;i<5;i++){var x=r()*W,y=r()*H,rad=300+r()*500,hue=r()<.5?[40,60,140]:[90,40,120],g=ctx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,rgba(hue,.10*(amt==null?1:amt)));g.addColorStop(1,rgba(hue,0));ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}ctx.restore()}
 var grainC=null;
 function grainInit(){grainC=document.createElement('canvas');grainC.width=grainC.height=256;var g=grainC.getContext('2d'),im=g.createImageData(256,256),r=rng(99);for(var i=0;i<im.data.length;i+=4){var v=r()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0)}
@@ -296,169 +101,502 @@ function loop(){var frequent=evN>6&&dtSum/evN<0.12;if(!frequent){var t=baseT+Mat
 function boot(){if(typeof init==='function')init();frame(0);document.body.setAttribute('data-ready','1');requestAnimationFrame(loop)}
 `;
 
-// ── cinematic scene code (word-synced via apexframe) ────────────
+// ── shared 3D helpers: Earth with continents + night lights, Moon, lofted tubes, glow lines ──
+const COMMON3D = `// ---------- extra geometry ----------
+function sphereF(c,r,lat,lon,jit,seed){lat=lat||10;lon=lon||16;var R=rng(seed||1),J=[];for(var i=0;i<=lat;i++){J.push([]);for(var j=0;j<=lon;j++)J[i].push(j===lon?J[i][0]:(1+(jit||0)*(R()-.5)))}
+ function P(i,j){var th=Math.PI*i/lat,ph=2*Math.PI*j/lon,rr=r*J[i][j];return[c[0]+rr*Math.sin(th)*Math.cos(ph),c[1]+rr*Math.cos(th),c[2]+rr*Math.sin(th)*Math.sin(ph)]}
+ var F=[];for(var i=0;i<lat;i++)for(var j=0;j<lon;j++){var v=[P(i,j),P(i,j+1),P(i+1,j+1),P(i+1,j)],cen=V.mul(V.add(V.add(v[0],v[1]),V.add(v[2],v[3])),.25);F.push({v:v,n:V.norm(V.sub(cen,c))})}return F}
+function loft(x0,z0,y0,y1,rad,seg,sides){var F=[];function P(k,j){var s=k/seg,y=y0+(y1-y0)*s,r=rad(s),a=2*Math.PI*j/sides;return[x0+r*Math.cos(a),y,z0+r*Math.sin(a)]}
+ for(var k=0;k<seg;k++)for(var j=0;j<sides;j++){var v=[P(k,j),P(k,j+1),P(k+1,j+1),P(k+1,j)],a=2*Math.PI*(j+.5)/sides;F.push({v:v,n:[Math.cos(a),0,Math.sin(a)]})}return F}
+function glowLine(a,b,col,w,o){o=o||{};line(a,b,rgba(col,.22*(o.a||1)),w*5,{add:1,bias:o.bias});line(a,b,rgba(col,.55*(o.a||1)),w*2.2,{add:1,bias:o.bias});line(a,b,rgba([255,255,255],.95*(o.a||1)),w,{add:1,bias:o.bias})}
+function skyBG(top,bot){var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,rgba(top));g.addColorStop(1,rgba(bot));ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+// ---------- Earth (any camera): continents projected as true 3D points ----------
+var LAND=[[[-17,15],[-10,30],[10,37],[32,31],[43,12],[51,12],[40,-15],[33,-27],[20,-35],[12,-17],[9,4],[-8,5]],
+[[-10,36],[-9,43],[0,50],[10,58],[30,70],[70,73],[110,77],[140,72],[170,66],[160,52],[140,40],[122,30],[120,22],[106,10],[100,2],[95,16],[80,8],[72,20],[60,25],[48,30],[36,35],[28,41],[10,44]],
+[[-168,66],[-140,70],[-95,72],[-60,60],[-55,48],[-70,42],[-80,26],[-97,18],[-86,10],[-78,8],[-105,20],[-118,33],[-125,48],[-150,60]],
+[[-78,8],[-60,10],[-35,-5],[-40,-22],[-58,-38],[-68,-54],[-75,-48],[-72,-30],[-81,-5]],
+[[114,-22],[130,-12],[143,-11],[153,-26],[146,-39],[135,-34],[115,-34]],[[-55,60],[-20,70],[-30,83],[-60,80]],
+[[-180,-70],[-120,-75],[-60,-72],[0,-70],[60,-68],[120,-66],[180,-70],[180,-90],[-180,-90]]];
+var CITIES=[[-74,41],[-0.1,51.5],[2.3,48.9],[37.6,55.8],[77.2,28.6],[121,31],[139.7,35.7],[116.4,39.9],[-118.2,34],[-99,19.4],[-46.6,-23.5],[31.2,30],[3.4,6.5],[28,-26],[151,-34],[72.8,19],[90.4,23.8],[106.8,-6.2],[100.5,13.7],[-58.4,-34.6],[18.4,-33.9],[36.8,-1.3],[55.3,25.2],[-87.6,41.9],[-79.4,43.7],[10,50],[30,50],[-3.7,40.4],[126.9,37.5],[-70.6,-33.4]];
+function dens(poly){var o=[];for(var i=0;i<poly.length;i++){var a=poly[i],b=poly[(i+1)%poly.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/5));for(var k=0;k<n;k++)o.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}return o}
+var LANDD=LAND.map(dens),CLOUDS=(function(){var r=rng(77),a=[];for(var i=0;i<70;i++)a.push([r()*360-180,Math.asin(r()*1.6-.8)*180/Math.PI,.5+r()]);return a})();
+function sp3(c,Rw,lon,lat,E){var p=lat*Math.PI/180,a=E-lon*Math.PI/180;return[c[0]+Rw*Math.cos(p)*Math.cos(a),c[1]+Rw*Math.sin(p),c[2]+Rw*Math.cos(p)*Math.sin(a)]}
+function addEarth(center,Rw,E,Sun,o){o=o||{};var d=V.sub(cam.pos,center),dist=V.len(d);if(dist<=Rw*1.0001)return;var q=proj(center);if(!q)return;var rpx=cam.focal*Rw/Math.sqrt(dist*dist-Rw*Rw),sdir=V.norm(Sun);
+ var sc=[V.dot(sdir,cam.r),V.dot(sdir,cam.u),V.dot(sdir,cam.f)];
+ items.push({k:'d',x:q.x,y:q.y,r:rpx,depth:q.z+(o.bias||0),fn:function(c,x,y,r){
+  function pt(lon,lat,ec){var P=sp3(center,Rw,lon,lat,ec),n=V.mul(V.sub(P,center),1/Rw),vis=V.dot(n,V.norm(V.sub(cam.pos,P)))>0,Q=proj(P);if(!Q)return null;var px=Q.x,py=Q.y;if(!vis){var dx=px-x,dy=py-y,l=Math.hypot(dx,dy)||1;px=x+dx/l*r;py=y+dy/l*r}return{x:px,y:py,v:vis,n:n,P:P}}
+  c.save();c.beginPath();c.arc(x,y,r,0,6.283);c.clip();
+  var g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r*1.05);g.addColorStop(0,'#2d6fb8');g.addColorStop(1,'#0b2a63');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
+  for(var i=0;i<LANDD.length;i++){var pl=LANDD[i],any=false,pts=[];for(var j=0;j<pl.length;j++){var q2=pt(pl[j][0],pl[j][1],E);if(!q2){pts=null;break}pts.push(q2);if(q2.v)any=true}if(!pts||!any)continue;c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(var j=1;j<pts.length;j++)c.lineTo(pts[j].x,pts[j].y);c.closePath();c.fillStyle=i===6?'#e8f0f6':'#4f7d45';c.fill();c.strokeStyle='rgba(30,60,30,.5)';c.lineWidth=Math.max(1,r*.004);c.stroke()}
+  c.globalAlpha=.3;for(var i=0;i<CLOUDS.length;i++){var cl=CLOUDS[i],q2=pt(cl[0],cl[1],E*1.08);if(!q2||!q2.v)continue;c.fillStyle='#fff';c.beginPath();c.ellipse(q2.x,q2.y,r*.06*cl[2]*1.6,r*.025*cl[2],0,0,6.283);c.fill()}c.globalAlpha=1;
+  // day/night terminator
+  var lf=-sc[2],off=r*.95*Math.sqrt(Math.max(0,1-lf*lf)),ol=Math.hypot(sc[0],sc[1])||1,gx=x+sc[0]/ol*off*.8,gy=y-sc[1]/ol*off*.8,lit=clamp((lf+1)/2,0,1);
+  var ng=c.createRadialGradient(gx,gy,r*(.15+.7*lit),gx,gy,r*(.9+1.2*lit));ng.addColorStop(0,'rgba(0,0,10,0)');ng.addColorStop(1,'rgba(0,0,10,.93)');c.fillStyle=ng;c.fillRect(x-r,y-r,2*r,2*r);
+  // city lights on the night side
+  for(var i=0;i<CITIES.length;i++){var q2=pt(CITIES[i][0],CITIES[i][1],E);if(!q2||!q2.v)continue;var nl=V.dot(q2.n,sdir);if(nl>0)continue;c.fillStyle='rgba(255,210,120,'+clamp(-nl*1.6,0,.9)+')';c.beginPath();c.arc(q2.x,q2.y,Math.max(1,r*.006),0,6.283);c.fill()}
+  c.restore();
+  // atmosphere rim
+  var at=c.createRadialGradient(x,y,r*.97,x,y,r*1.09);at.addColorStop(0,'rgba(120,180,255,.6)');at.addColorStop(1,'rgba(120,180,255,0)');c.save();c.globalCompositeOperation='lighter';c.fillStyle=at;c.beginPath();c.arc(x,y,r*1.09,0,6.283);c.fill();c.restore()}})}
+function addMoon(center,Rw,Sun,o){var d=V.sub(cam.pos,center),dist=V.len(d);if(dist<=Rw)return;var q=proj(center);if(!q)return;var rpx=cam.focal*Rw/Math.sqrt(dist*dist-Rw*Rw),sdir=V.norm(Sun),sc=[V.dot(sdir,cam.r),V.dot(sdir,cam.u),V.dot(sdir,cam.f)];
+ items.push({k:'d',x:q.x,y:q.y,r:rpx,depth:q.z,fn:function(c,x,y,r){c.beginPath();c.arc(x,y,r,0,6.283);c.save();c.clip();c.fillStyle='#8d8d94';c.fillRect(x-r,y-r,2*r,2*r);var R=rng(5);for(var i=0;i<46;i++){var a=R()*6.283,dd=Math.sqrt(R())*r*.92,cr=r*(.02+R()*.09);c.fillStyle='rgba(50,50,60,'+(.2+R()*.25)+')';c.beginPath();c.arc(x+Math.cos(a)*dd,y+Math.sin(a)*dd,cr,0,6.283);c.fill();c.strokeStyle='rgba(200,200,210,.25)';c.lineWidth=Math.max(1,cr*.12);c.stroke()}
+  var lf=-sc[2],off=r*.9*Math.sqrt(Math.max(0,1-lf*lf)),ol=Math.hypot(sc[0],sc[1])||1,gx=x+sc[0]/ol*off*.8,gy=y-sc[1]/ol*off*.8,lit=clamp((lf+1)/2,0,1),ng=c.createRadialGradient(gx,gy,r*(.1+.7*lit),gx,gy,r*(.9+1.3*lit));ng.addColorStop(0,'rgba(0,0,8,0)');ng.addColorStop(1,'rgba(0,0,8,.95)');c.fillStyle=ng;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}})}
+`;
+
+// ── scene code: each defines LABELS (word triggers) and render(t) ──
 const CODE = {
-  hook: `var LABELS=[{id:'big',t:.5},{id:'moon',w:'moon',t:3.6},{id:'star',w:'star',t:7.4},{id:'drive',w:'driveway',t:10.6},{id:'kill',w:'kill',t:14.2}];
-var RR=rng(5),WP=[];for(var i=0;i<460;i++)WP.push({x:(RR()*2-1)*34,y:(RR()*2-1)*58,z:RR()*140,b:.35+RR()*.65});
-function moonDraw(c,x,y,r){var g=c.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,'#eeeeef');g.addColorStop(.6,'#a9a9ad');g.addColorStop(1,'#43434b');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.283);c.fill();var q=rng(3);for(var i=0;i<10;i++){var a=q()*6.28,d=q()*r*.75,cr=r*(.05+q()*.12);c.fillStyle='rgba(60,60,70,.42)';c.beginPath();c.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,cr,0,6.283);c.fill()}}
-var TXT={moon:['MOON: ABOUT 1 SECOND','#ffd23f'],star:['NEAREST STAR: UNDER A YEAR ON YOUR CLOCK','#4dd0ff'],drive:['START: YOUR DRIVEWAY','#ffffff'],kill:['WARNING: EVERYTHING OUT THERE WANTS TO KILL YOU','#ff5a4a']};
+  hook: `STAR_R=1e10;
+var LABELS=[{id:'t1',t:.4},{id:'elev',w:'elevator',t:1},{id:'cable',w:'cable',t:5.2},{id:'week',w:'week',t:10.4},{id:'phys',w:'physics',t:15.5}];
+var ST=mkStars(5,1800),RE=6.371e6,SUN=[-.55,.25,.8];
+var U0=5.2,U1=17.5;
 function render(t){
- ctx.fillStyle='#02030a';ctx.fillRect(0,0,W,H);
- setCam([0,0,0],[0,0,1],900,540,860);
- nebula(21,t,.9);
- var sp=8+110*sm((t-.8)/4.5);
- ctx.save();ctx.globalCompositeOperation='lighter';
- for(var i=0;i<WP.length;i++){var p=WP[i],z=((p.z-t*sp)%140+140)%140+1.2,z2=z+sp*0.05+0.1,f=900,x1=540+f*p.x/z,y1=860-f*p.y/z,x2=540+f*p.x/z2,y2=860-f*p.y/z2;if(x1<-60||x1>W+60||y1<-60||y1>H+60)continue;var al=clamp(1.25-z/110,0,1)*p.b;ctx.strokeStyle=rgba(z<25?[210,230,255]:[160,195,255],al);ctx.lineWidth=1+(1.2-z/140)*2.4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
- ctx.restore();
- // beam from behind pushing the sail
- var ps=proj([0,1.4,9]);
- if(ps){var g=ctx.createLinearGradient(0,1750,0,ps.y);g.addColorStop(0,'rgba(255,230,150,0)');g.addColorStop(1,'rgba(255,235,170,.28)');ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(540-70,1750);ctx.lineTo(540+70,1750);ctx.lineTo(ps.x+14,ps.y);ctx.lineTo(ps.x-14,ps.y);ctx.fill();ctx.restore()}
- // probe sail seen from behind
- var a=.32+.12*Math.sin(t*.9),cy=-.2+.06*Math.sin(t*1.3);
- mesh(planeF([0,cy+1.6,9],[1.2*Math.cos(a),0,1.2*Math.sin(a)],[0,1.2,0],6,6),{base:[120,138,168],light:[-4,3,-8],amb:.22,spec:.55,shin:30,dbl:true,edge:'rgba(200,220,255,.4)',edgeW:1});
+ var E=.4+t*.012,u=sm((t-U0)/(U1-U0)),a=3*Math.pow(5.2e7/3,u),
+ base=[Math.cos(E),0,Math.sin(E)],east=[-Math.sin(E),0,Math.cos(E)],north=[0,1,0],C=[0,0,0];
+ var skyAmt=Math.pow(clamp(1-a/1.2e5,0,1),1.5);
+ skyBG(mixc([0,0,8],[16,48,128],skyAmt),mixc([0,0,8],[150,196,236],skyAmt));
+ var P0=V.mul(base,RE+3),el=lerp(20,82,sm(t/5.2))*Math.PI/180;
+ var look=V.add(V.mul(base,Math.sin(el)),V.mul(east,-Math.cos(el)));
+ var tgtG=V.add(V.add(P0,V.mul(east,80*(1-sm(u*8)))),V.mul(look,4e4)),camDirEnd=V.norm(V.add(V.add(base,V.mul(east,-.9)),[0,.45,0]));
+ var dir=u<=0?base:V.norm(V.lerp(base,camDirEnd,sm(u*1.15)));
+ var cp=V.add(V.mul(dir,RE+a),V.mul(east,80*(1-sm(u*8))));
+ var tgt=V.lerp(tgtG,V.mul(base,RE*.5),sm((u-.04)/.55));
+ var upv=V.norm(V.lerp(base,[0,1,0],sm(u*3)));
+ setCam(cp,tgt,1150,540,900,upv);
+ ctx.globalAlpha=1-skyAmt;drawStars(ST,t);ctx.globalAlpha=1;
+ if(a>2e4)addEarth(C,RE,E,SUN);
+ if(a<2e4){
+  mesh(planeF(V.add(P0,V.mul(base,-.5)),V.mul(east,3000),V.mul(north,3000),24,24),{base:[20,70,130],dark:[4,18,40],k:.8,light:V.add(P0,[-4e4,6e3,2e4]),amb:.25,spec:.9,shin:12,dbl:true,edge:'rgba(120,180,255,.12)',edgeW:1});
+  mesh(cylF(V.add(P0,V.mul(base,-5)),V.add(P0,V.mul(base,1)),38,20),{base:[175,180,190],light:V.add(P0,[-100,300,200]),amb:.25,spec:.4,closed:true,edge:'rgba(255,255,255,.25)'});
+  for(var k=0;k<4;k++){var an=k*Math.PI/2+.7,off=V.add(V.mul(east,Math.cos(an)*30),V.mul(north,Math.sin(an)*30));mesh(cylF(V.add(P0,V.add(off,V.mul(base,-14))),V.add(P0,V.add(off,V.mul(base,0))),7,12),{base:[200,205,215],light:V.add(P0,[-100,300,200]),amb:.25,spec:.5,closed:true})}}
+ glowLine(V.add(P0,V.mul(base,1)),V.mul(base,RE+6.6*RE),[150,210,255],2.4);
  flush();
- if(ps){glow(ps.x,ps.y,120,[255,235,180],.3+.1*Math.sin(t*3))}
- // moon flyby
- var am=age('moon',t);if(am>=0&&am<1.4){var u=am/1.4;moonDraw(ctx,lerp(660,-260,u*u),lerp(760,1050,u),30+u*u*u*1250)}
- // huge number
- var fb=fade('big',t,.8);if(fb>0){big('99%',540,1290,300,'#4dd0ff',fb);txt('THE SPEED OF LIGHT',540,1368,44,'#cfeaff','center',fb)}
- var cur=null,ct=-1;for(var k in TXT){if(rev[k]!==undefined&&rev[k]>ct){ct=rev[k];cur=k}}
- if(cur){var fa=fade(cur,t,.4);if(cur==='kill'){fa*=.7+.3*Math.sin(t*9)}tagbox(TXT[cur][0],540,1500,cur==='star'||cur==='kill'?26:34,TXT[cur][1],fa)}
- txt('00 · THE DREAM',60,200,26,'#7fa8d8','left',fade('big',t,.6));
- post(t,.65)}
+ post(t,.5);
+ txt('01 · A RIDE TO SPACE',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var ae=vis('elev',t,4);if(ae>0)tagbox('NO ROCKET. NO FIRE.',540,380,34,'#ffffff',ae);
+ var ac=vis('cable',t,4.8);if(ac>0)tagbox('A CABLE FROM THE GROUND TO 36,000 KM',540,380,28,'#7fe0ff',ac);
+ var aw=vis('week',t,4.8);if(aw>0)tagbox('THE RIDE: ABOUT A WEEK',540,380,32,'#ffd23f',aw);
+ var ap=fade('phys',t,.6);if(ap>0)tagbox('THE PHYSICS ALREADY WORKS',540,380,32,'#9fe8a8',ap);
+ if(u>0){txt('ALTITUDE  '+Math.round(a/1000).toLocaleString('en-US')+' KM',540,1560,34,'#cfeaff','center',clamp(u*6,0,1))}
+}
 `,
-  ring: `var LABELS=[{id:'t1',t:.4},{id:'four',w:'four',t:1.2},{id:'dist',w:'quarter',t:5.8},{id:'sun16',w:'sixteen',t:9},{id:'pit',w:'pit',t:12.8},{id:'save',w:'saves',t:15.6}];
-var ST=mkStars(3,1500),RRG=6.2,SUN=[0,0,0];
-function stns(t){var a=[];for(var i=0;i<4;i++){var an=(45+90*i)*Math.PI/180+t*0.12;a.push({pos:[RRG*Math.cos(an),0,RRG*Math.sin(an)],rad:[Math.cos(an),0,Math.sin(an)],tan:[-Math.sin(an),0,Math.cos(an)]})}return a}
+  rocket: `var LABELS=[{id:'t1',t:.4},{id:'brutal',w:'brutal',t:1.2},{id:'lift',w:'liftoff',t:3.2},{id:'ninety',w:'ninety',t:4.6},{id:'away',w:'away',t:8.5},{id:'kg',w:'kilogram',t:10.8},{id:'sky',w:'skyscraper',t:14}];
+var ST=mkStars(9,900),LP=[-300,200,400];
+function rocketY(t){var l=age('lift',t);return l<0?0:.5*2.2*l*l}
 function render(t){
- ctx.fillStyle='#010206';ctx.fillRect(0,0,W,H);
- var ca=-0.55+t*0.045;setCam([Math.sin(ca)*14,8.2+Math.sin(t*.25)*.4,Math.cos(ca)*14],[0,-.3,0],1500,540,880);
- nebula(8,t,.8);drawStars(ST,t);
- var sp=proj(SUN);
- if(sp){glow(sp.x,sp.y,560,[255,160,60],.5);glow(sp.x,sp.y,260,[255,230,160],.75)}
- var pts=[];for(var i=0;i<=120;i++){var a=2*Math.PI*i/120;pts.push([RRG*Math.cos(a),0,RRG*Math.sin(a)])}
- for(var i=0;i<120;i++)line(pts[i],pts[i+1],'rgba(120,190,255,.38)',1.6);
- disk(SUN,1.25,function(c,x,y,r){var g=c.createRadialGradient(x-r*.2,y-r*.2,r*.1,x,y,r);g.addColorStop(0,'#fffbe6');g.addColorStop(.55,'#ffd36a');g.addColorStop(1,'#ff9a2a');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.283);c.fill()},0);
- var S=stns(t);
- for(var i=0;i<4;i++){var s=S[i],p=s.pos,rad=s.rad,tan=s.tan;
-  mesh(planeF(p,V.mul(tan,1.9),[0,1.0,0],12,5),{base:[24,52,128],light:SUN,amb:.16,spec:.95,shin:26,dbl:true,edge:'rgba(130,175,255,.30)',edgeW:1});
-  mesh(boxF(V.add(p,V.mul(rad,.8)),[.8,.8,.8]),{base:[205,155,70],light:SUN,amb:.12,spec:.7,shin:18,closed:true,edge:'rgba(255,225,160,.35)'});
-  mesh(planeF(V.add(p,V.mul(rad,1.5)),V.mul(tan,1.2),V.mul(rad,.7),1,1),{base:[205,212,224],light:SUN,amb:.14,spec:.4,shin:12,dbl:true,edge:'rgba(220,230,245,.5)'});
-  line(V.add(p,V.mul(rad,.8)),V.add(p,V.add(V.mul(tan,1.9),[0,1.0,0])),'rgba(170,175,185,.7)',1.2);line(V.add(p,V.mul(rad,.8)),V.add(p,V.add(V.mul(tan,-1.9),[0,1.0,0])),'rgba(170,175,185,.7)',1.2);
-  line(V.add(p,V.mul(rad,.8)),V.add(p,V.add(V.mul(tan,1.9),[0,-1.0,0])),'rgba(170,175,185,.7)',1.2);line(V.add(p,V.mul(rad,.8)),V.add(p,V.add(V.mul(tan,-1.9),[0,-1.0,0])),'rgba(170,175,185,.7)',1.2)}
+ var ry=rocketY(t),l=Math.max(0,age('lift',t)),cy=34+ry*.55;
+ skyBG(mixc([4,8,24],[0,0,6],clamp(ry/400,0,1)),mixc([120,150,190],[10,14,40],clamp(ry/300,0,1)));
+ var ca=.6+t*.07;setCam([Math.sin(ca)*88,cy-8+Math.sin(t*.3)*5,Math.cos(ca)*88],[0,cy+4,0],1000,540,900);
+ STAR_R=2000;ctx.globalAlpha=clamp(ry/260,0,1);drawStars(ST,t);ctx.globalAlpha=1;
+ // ground, pad, tower
+ mesh(planeF([0,0,0],[900,0,0],[0,0,900],30,30),{base:[64,88,60],dark:[20,32,20],k:.6,light:LP,amb:.35,edge:'rgba(120,150,110,.25)',edgeW:1});
+ mesh(cylF([0,-1,0],[0,.4,0],14,24),{base:[150,150,155],light:LP,amb:.3,closed:true});
+ for(var i=0;i<14;i++){var y=i*5;line([12,y,0],[12,y+5,0],'rgba(200,205,215,.8)',2);line([12,y,0],[12,y+5,2],'rgba(200,205,215,.5)',1)}
+ var sepT=age('away',t),sepY=sepT<0?0:.5*9*sepT*sepT;
+ // lower stage (moves up with rocket, then drops away)
+ var bx=0,by=ry;
+ var low=function(dy){return[0,by+dy,0]};
+ var shell={base:[225,228,235],light:LP,amb:.2,spec:.7,shin:30,alpha:.34,edge:'rgba(220,230,255,.55)',edgeW:1};
+ var yl=sepT<0?0:-sepY;
+ mesh(cylF(low(yl+0),low(yl+41),1.85,22),shell);
+ mesh(cylF(low(yl+3),low(yl+39),1.55,22),{base:[60,140,255],light:LP,amb:.5,alpha:.85,emissive:false,closed:true});
+ // upper stage + fairing + payload
+ mesh(cylF(low(41),low(56),1.85,22),shell);mesh(cylF(low(43),low(54),1.5,22),{base:[60,140,255],light:LP,amb:.5,alpha:.85,closed:true});
+ mesh(coneF(low(56),low(66),1.85,22),{base:[230,232,240],light:LP,amb:.25,spec:.6,closed:true,alpha:.6});
+ mesh(cylF(low(58),low(61),.5,14),{base:[255,255,255],light:LP,amb:.7,closed:true,edge:'#fff'});
+ // exhaust
+ if(l>0){var fl=1+.1*Math.sin(t*40);for(var k=0;k<3;k++)glowLine(low(yl+0),low(yl-14*fl-k*4),[255,160,60],3.5-k,{a:.8});
+  if(sepT>0){glowLine(low(41),low(41-9*fl),[255,190,90],2.5,{a:.8})}}
  flush();
- if(sp){ctx.save();ctx.globalCompositeOperation='lighter';var g=ctx.createLinearGradient(sp.x-520,0,sp.x+520,0);g.addColorStop(0,'rgba(255,200,120,0)');g.addColorStop(.5,'rgba(255,235,190,.55)');g.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=g;ctx.fillRect(sp.x-520,sp.y-2.5,1040,5);ctx.restore()}
- var P=S.map(function(s){return proj(s.pos)});
- txt('05 · THE RING',60,200,26,'#7fa8d8','left',fade('t1',t,.6));
- var a1=vis('four',t,5);if(a1>0&&P[0])callout(P[0].x,P[0].y,P[0].x+110,P[0].y-190,'SOLAR STATION','1,000 KM² OF PANEL EACH',a1);
- var a2=vis('dist',t,5);if(a2>0&&sp&&P[1]){hl(sp.x,sp.y,P[1].x,P[1].y,'#ffd23f',2.5,a2,[10,8]);tagbox('37 MILLION KM',(sp.x+P[1].x)/2,(sp.y+P[1].y)/2-40,30,'#ffd23f',a2)}
- var a3=vis('sun16',t,5);if(a3>0&&sp)callout(sp.x,sp.y-60,sp.x-160,sp.y-340,'16x SUNLIGHT','THAN AT EARTH',a3,'#ffd9a0');
- var a4=vis('pit',t,5);if(a4>0&&P[2])callout(P[2].x,P[2].y,P[2].x-120,P[2].y+190,'PIT STOP','CHARGE + LAUNCH',a4,'#7fe0a0');
- var a5=fade('save',t,.5);if(a5>0&&P[3]){var bx=P[3].x+40,by=P[3].y+120,fill=clamp(age('save',t)/4,0,1);ctx.save();ctx.globalAlpha=a5;ctx.strokeStyle='#9fe0ff';ctx.lineWidth=2;ctx.strokeRect(bx,by,200,26);ctx.fillStyle='#4dd0ff';ctx.fillRect(bx+3,by+3,194*fill,20);ctx.restore();txt('SAVING SUNLIGHT',bx+100,by-12,22,'#9fe0ff','center',a5)}
- txt('59.6 KM/S · ONE LAP = 46 DAYS',540,1590,26,'#7fa8d8','center',fade('four',t,.8));
- post(t,.6)}
-`,
-  laser: `var LABELS=[{id:'t1',t:.4},{id:'laser',w:'laser',t:.8},{id:'time',w:'fortyfive',t:3.2},{id:'dist',w:'jupiter',t:9.5},{id:'sail',w:'sail',t:12.5},{id:'speed',w:'climbs',t:15.5}];
-var ST=mkStars(12,1400),MR=rng(77),MO=[];for(var i=0;i<130;i++)MO.push({x:MR()*60,y:(MR()-.5)*14,z:(MR()-.5)*16,b:.3+MR()*.7});
-function px(t){return -4+0.5*0.9*t*t}
-function beta(t){return .9935*Math.pow(Math.sin(Math.min(1,t/17)*Math.PI/2),.5)}
-function render(t){
- ctx.fillStyle='#010207';ctx.fillRect(0,0,W,H);
- var X=px(t);setCam([X-17,3.6+Math.sin(t*.3)*.25,12.5],[X+3,-.3,0],1150,540,900);
- nebula(14,t,.8);drawStars(ST,t);
- glow(-60,640,760,[255,170,80],.35);
- var LP=[-40,12,8];
- mesh(planeF([-17,-1.6,0],[11,0,0],[0,0,8],14,8),{base:[20,46,115],light:LP,amb:.1,spec:.9,shin:22,dbl:true,edge:'rgba(120,170,255,.22)',edgeW:1});
- mesh(cylF([-6.4,-1.6,0],[-6.4,-.1,0],.14,10),{base:[170,175,185],light:LP,amb:.15,spec:.5,closed:true});
- mesh(coneF([-6.0,0,0],[-6.9,0,0],.75,22),{base:[205,160,80],light:LP,amb:.15,spec:.9,shin:16,closed:true,edge:'rgba(255,225,160,.3)'});
- // beam
- line([-6.0,0,0],[X-.05,0,0],'rgba(255,225,140,.30)',16,{add:1,bias:1});line([-6.0,0,0],[X-.05,0,0],'rgba(255,245,200,.55)',6,{add:1,bias:1});line([-6.0,0,0],[X-.05,0,0],'rgba(255,255,255,.95)',2.2,{add:1,bias:1});
- // probe sail + chip
- mesh(planeF([X,0,0],[0,0,1.6],[0,1.6,0],7,7),{base:[135,152,182],light:[-6,0,0],amb:.2,spec:.5,shin:30,dbl:true,edge:'rgba(225,238,255,.5)',edgeW:1});
- var ch=[[0,1.6,1.6],[0,1.6,-1.6],[0,-1.6,1.6],[0,-1.6,-1.6]];for(var i=0;i<4;i++)line([X,ch[i][1],ch[i][2]],[X+.5,0,0],'rgba(230,235,245,.7)',1.2);
- mesh(boxF([X+.55,0,0],[.22,.22,.22]),{base:[230,190,90],light:[-6,0,0],spec:.8,closed:true});
- flush();
- var ps=proj([X,0,0]);if(ps)glow(ps.x,ps.y,170+20*Math.sin(t*6),[255,235,170],.4);
- // speed motes
- var v=6+150*sm(t/15);ctx.save();ctx.globalCompositeOperation='lighter';
- for(var i=0;i<MO.length;i++){var m=MO[i],xx=((m.x-X*1.0)%60+60)%60+X-30,A=proj([xx,m.y,m.z]),B=proj([xx-v*.045,m.y,m.z]);if(!A||!B)continue;ctx.strokeStyle='rgba(190,215,255,'+(m.b*.55)+')';ctx.lineWidth=1+m.b*1.6;ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()}
- ctx.restore();
- var b=beta(t);
- txt('10 · THE PUSH',60,200,26,'#7fa8d8','left',fade('t1',t,.6));
- var pd=proj([-6,0,0]),al=vis('laser',t,6);if(al>0&&pd&&pd.x>40&&pd.x<1040)callout(pd.x,pd.y,pd.x+40,pd.y+260,'LASER STATION','FIRES 45 MIN (TIME-LAPSE)',al);
- var as=vis('sail',t,7);if(as>0&&ps)callout(ps.x,ps.y-40,ps.x+60,ps.y-330,'LIGHT SAIL + CHIP','A THIN MIRROR RIDING LIGHT',as,'#ffe9a8');
- // speed HUD
- var ah=fade('time',t,.6);if(ah>0){ctx.save();ctx.globalAlpha=ah;ctx.fillStyle='rgba(6,14,30,.72)';ctx.fillRect(110,1440,860,130);ctx.strokeStyle='#4dd0ff';ctx.lineWidth=2;ctx.strokeRect(110,1440,860,130);ctx.restore();
-  txt('SPEED',140,1490,26,'#7fa8d8','left',ah);txt((b*100).toFixed(1)+'% OF LIGHT',940,1490,40,'#ffffff','right',ah);
-  ctx.save();ctx.globalAlpha=ah;ctx.fillStyle='rgba(79,208,255,.25)';ctx.fillRect(140,1512,800,22);ctx.fillStyle='#4dd0ff';ctx.fillRect(140,1512,800*b,22);ctx.restore();
-  txt('LOAD 100,000 g  ·  700 MILLION KM OF PUSH',540,1556,22,'#9fe0ff','center',ah)}
- var ad=fade('dist',t,.5);if(ad>0)tagbox('ABOUT THE DISTANCE TO JUPITER',540,330,26,'#ffd23f',ad);
- post(t,.55)}
-`,
-  view: `var LABELS=[{id:'t1',t:.4},{id:'win',w:'window',t:.8},{id:'rain',w:'rain',t:3.6},{id:'uv',w:'ultraviolet',t:9.2},{id:'ir',w:'infrared',t:11.8},{id:'circle',w:'circle',t:14.5}];
-var SKY=mkStars(11,5200);
-function render(t){
- var u=sm((t-1.2)/12.5),beta=.9935*u,gam=1/Math.sqrt(1-beta*beta),focal=lerp(620,2750,u),cx=540,cy=880;
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- nebula(31,t,.5);
- if(beta>.5)glow(cx,cy,focal/(gam*beta)*1.25,[90,190,255],.5*Math.pow(beta,6));
- ctx.save();ctx.globalCompositeOperation='lighter';
- for(var i=0;i<SKY.length;i++){var s=SKY[i],d=s.d,ct=d[2],sn=Math.sqrt(Math.max(0,1-ct*ct)),cp=(ct+beta)/(1+beta*ct),spp=sn/(gam*(1+beta*ct)),sh=Math.hypot(d[0],d[1])||1,X=spp*d[0]/sh,Y=spp*d[1]/sh,Z=cp;if(Z<=.01)continue;
-  var sx=cx+focal*X/Z,sy=cy-focal*Y/Z;if(sx<-10||sx>W+10||sy<-10||sy>H+10)continue;
-  var D=gam*(1+beta*ct),br=clamp(s.b*Math.pow(D,.85),0,1.4),col=D>2?mixc(s.c,[130,200,255],clamp((D-2)/10,0,.85)):D<1?mixc(s.c,[255,140,70],clamp(1-D,0,.8)):s.c,rad=Math.hypot(sx-cx,sy-cy),r=s.s*(.75+.22*Math.log(D+1)/Math.LN2);
-  if(beta>.35){var len=beta*Math.min(70,rad*.07),ox=(sx-cx)/(rad||1),oy=(sy-cy)/(rad||1);ctx.strokeStyle=rgba(col,Math.min(1,br)*.3);ctx.lineWidth=r*.9;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+ox*len,sy+oy*len);ctx.stroke()}
-  ctx.fillStyle=rgba(col,Math.min(1,br));ctx.beginPath();ctx.arc(sx,sy,r,0,6.283);ctx.fill()}
- ctx.restore();
- var ringR=focal/(gam*Math.max(beta,.05));
- if(beta>.3){ctx.save();ctx.globalAlpha=.55*sm((beta-.3)/.3);ctx.strokeStyle='#9fe0ff';ctx.lineWidth=2.5;ctx.setLineDash([14,10]);ctx.beginPath();ctx.arc(cx,cy,ringR,0,6.283);ctx.stroke();ctx.restore()}
- hl(cx-34,cy,cx+34,cy,'rgba(255,210,63,.9)',2,fade('win',t,.6));hl(cx,cy-34,cx,cy+34,'rgba(255,210,63,.9)',2,fade('win',t,.6));
- txt('12 · THE VIEW',60,200,26,'#7fa8d8','left',fade('t1',t,.6));
- var ah=fade('win',t,.6);if(ah>0){tagbox('v = '+(beta*100).toFixed(2)+'% OF LIGHT',540,1500,30,'#4dd0ff',ah);txt('TIME SLOWDOWN  x'+gam.toFixed(1)+'   ·   CAMERA ZOOMS TO FOLLOW THE CIRCLE',540,1560,20,'#7fa8d8','center',ah)}
- var ar=vis('rain',t,6);if(ar>0)tagbox('LIKE RAIN STREAKING AT A WINDSHIELD',540,330,26,'#ffffff',ar);
- var au=vis('uv',t,6);if(au>0&&beta>.3)callout(cx+ringR*.7,cy-ringR*.7,cx+ringR*.7+60,cy-ringR*.7-130,'AHEAD: ULTRAVIOLET','17x MORE ENERGY',au,'#8fd0ff');
- var ai=vis('ir',t,6);if(ai>0&&beta>.3)callout(cx-ringR*.8,cy+ringR*.8,cx-ringR*.8-40,cy+ringR*.8+150,'BEHIND: INFRARED','STRETCHED + DIM',ai,'#ffb070');
- var ac=fade('circle',t,.5);if(ac>0&&beta>.3)tagbox('FRONT HALF OF THE SKY, SQUEEZED INTO THIS CIRCLE',540,1420,22,'#ffd23f',ac);
+ if(l>0&&sepT<0)glow(540,640,260,[255,170,70],.25);
+ // HUD
+ var P=function(y){return proj([0,by+y,0])};
+ txt('02 · WHY NOT JUST USE ROCKETS?',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var ab=vis('ninety',t,6);if(ab>0){var p1=P(20);if(p1)callout(p1.x,p1.y,p1.x-190,p1.y-120,'~90% OF LIFTOFF MASS','IS FUEL',ab,'#7fb8ff')}
+ var ap=vis('lift',t,5);if(ap>0){var p2=P(59);if(p2)callout(p2.x,p2.y,p2.x+170,p2.y-120,'PAYLOAD','A FEW PERCENT',ap,'#ffffff')}
+ var ay=vis('away',t,5);if(ay>0)tagbox('STAGES THROWN AWAY',540,420,30,'#ff8a6a',ay);
+ var ak=vis('kg',t,7);if(ak>0)tagbox('1 KG TO ORBIT: THOUSANDS OF DOLLARS',540,1480,28,'#ffd23f',ak);
+ var as=fade('sky',t,.6);if(as>0)tagbox('A SKYSCRAPER OF FUEL FOR A FEW PEOPLE',540,1480,26,'#ffffff',as);
  post(t,.5)}
 `,
-  stop: `var LABELS=[{id:'t1',t:.4},{id:'brakes',w:'brakes',t:1.4},{id:'energy',w:'energy',t:4.8},{id:'fly',w:'past',t:9.6},{id:'bill',w:'billboard',t:13.4}];
-var ST=mkStars(19,1300),PX=380,PY=900,PR=300;
-function planetDraw(c,x,y,r,rot){c.save();c.beginPath();c.arc(x,y,r,0,6.283);c.clip();
- var g=c.createLinearGradient(x-r,y,x+r,y);g.addColorStop(0,'#2a3a5a');g.addColorStop(1,'#6e86b8');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);
- var bands=['rgba(180,150,120,.30)','rgba(90,110,150,.35)','rgba(210,190,160,.25)','rgba(70,90,130,.35)','rgba(190,160,130,.28)'];
- for(var i=0;i<9;i++){var yy=y-r+(i+.5)*(2*r/9)+Math.sin(rot*.5+i)*6;c.fillStyle=bands[i%5];c.fillRect(x-r,yy-r*.07,2*r,r*.14)}
- var sh=c.createRadialGradient(x+r*.55,y-r*.25,r*.1,x+r*.55,y-r*.25,r*1.6);sh.addColorStop(0,'rgba(255,245,225,.55)');sh.addColorStop(.45,'rgba(255,245,225,0)');sh.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=sh;c.fillRect(x-r,y-r,2*r,2*r);c.restore();
- var at=c.createRadialGradient(x,y,r*.96,x,y,r*1.07);at.addColorStop(0,'rgba(120,180,255,.5)');at.addColorStop(1,'rgba(120,180,255,0)');c.fillStyle=at;c.beginPath();c.arc(x,y,r*1.07,0,6.283);c.fill()}
+  tower: `var LABELS=[{id:'t1',t:.4},{id:'old',w:'airplane',t:3},{id:'eiffel',w:'eiffel',t:5.4},{id:'crush',w:'crush',t:10.2},{id:'hang',w:'hangs',t:14.8}];
+var ST=mkStars(2,1200);
+function Hf(t){return .3+99.7*Math.pow(sm((t-6)/6),1.5)}
+function pt(x,y,z,H,t){var s=y/H,bend=sm((t-11)/4)*.9,fall=sm((t-12.5)/3.4)*1.25;var xx=x+bend*s*s*H*.18,yy=y;var c=Math.cos(fall),sn=Math.sin(fall);return[xx*c-yy*sn,xx*sn+yy*c,z]}
+function render(t){
+ var H=Hf(t),crush=age('crush',t),hang=age('hang',t);
+ skyBG([4,6,18],[26,50,96]);
+ var camd=lerp(1.1,230,sm((t-5)/7)),cyc=lerp(.2,52,sm((t-5)/7));setCam([camd*.55,cyc+camd*.1,camd],[0,cyc,0],1000,540,880);
+ STAR_R=900;ctx.globalAlpha=.8;drawStars(ST,t);ctx.globalAlpha=1;
+ mesh(planeF([0,0,0],[1200,0,0],[0,0,1200],20,20),{base:[60,70,60],dark:[16,20,18],k:.5,light:[-100,200,100],amb:.4,edge:'rgba(120,150,120,.2)'});
+ var N=Math.max(8,Math.min(90,Math.floor(H*2+8))),red=crush>0?clamp(crush/3,0,1):0,col=rgba(mixc([255,210,150],[255,70,60],red),.95);
+ var B=function(y){var s=y/H;return(.17*H+.04)*Math.pow(1-s,2.2)+.012*H+.002};
+ var prev=null;
+ for(var i=0;i<=N;i++){var y=H*i/N,b=B(y),Cs=[[b,y,b],[-b,y,b],[-b,y,-b],[b,y,-b]].map(function(p){return pt(p[0],p[1],p[2],H,t)});
+  for(var k=0;k<4;k++)line(Cs[k],Cs[(k+1)%4],col,1.6);
+  if(prev){for(var k=0;k<4;k++){line(prev[k],Cs[k],col,1.8);line(prev[k],Cs[(k+1)%4],col,1)}}prev=Cs}
+ var topP=pt(0,H,0,H,t);
+ if(hang>=0){var h2=clamp(hang/2.2,0,1),sat=[0,170,0];glowLine(sat,V.lerp(sat,[0,3,0],h2),[120,210,255],2.4);
+  mesh(boxF(sat,[6,3,3]),{base:[220,225,235],light:[200,300,200],spec:.6,closed:true});
+  mesh(planeF(V.add(sat,[-5,0,0]),[3.5,0,0],[0,0,1.6],4,2),{base:[30,60,140],light:[200,300,200],spec:.8,dbl:true});mesh(planeF(V.add(sat,[5,0,0]),[3.5,0,0],[0,0,1.6],4,2),{base:[30,60,140],light:[200,300,200],spec:.8,dbl:true})}
+ flush();
+ txt('03 · THE OLD IDEA',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var ao=vis('old',t,4);if(ao>0)tagbox('OLDER THAN THE AIRPLANE',540,400,30,'#ffffff',ao);
+ var ae=vis('eiffel',t,6);if(ae>0)tagbox('1895: TSIOLKOVSKY IMAGINES A TOWER TO SPACE',540,400,24,'#ffd23f',ae);
+ var ac=fade('crush',t,.4);if(ac>0&&hang<0){tagbox('TOWER = COMPRESSION → IT BUCKLES',540,1500,30,'#ff6a5a',ac)}
+ var ah=fade('hang',t,.5);if(ah>0)tagbox('CABLE = TENSION → IT HANGS',540,1500,30,'#7fe0ff',ah);
+ var p=proj([0,H,0]);if(p&&t>6&&hang<0&&crush<0)txt('H = '+(H<1?(H*1000).toFixed(0)+' M':H.toFixed(0)+' KM'),Math.min(900,p.x+90),Math.max(260,p.y),28,'#fff','left',1);
+ post(t,.55)}
+`,
+  geo: `var LABELS=[{id:'t1',t:.4},{id:'trick',w:'trick',t:1.6},{id:'eq',w:'equator',t:4},{id:'hov',w:'hovers',t:9},{id:'dang',w:'dangles',t:13}];
+var ST=mkStars(4,1400),SUN=[1,.15,.2],GR=6.618;
 function render(t){
  ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- setCam([0,0,0],[0,0,1],900,540,900);nebula(41,t,.7);drawStars(ST,t*.3);
- glow(1000,520,800,[255,225,170],.35);
- planetDraw(ctx,PX+Math.sin(t*.15)*12,PY,PR,t);
- var tf=rev.fly===undefined?1e9:rev.fly,ap=clamp(t/9.6,0,1);
- var pbx=lerp(1010,720,sm(ap)),pby=lerp(380,610,sm(ap));
- var fl=t-tf;
- if(fl<0){ // slow approach: glinting speck
-  var gl=.6+.4*Math.sin(t*5),r=3+ap*5;ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(255,245,210,'+gl+')';ctx.beginPath();ctx.arc(pbx,pby,r,0,6.283);ctx.fill();hl(pbx-30,pby,pbx+30,pby,'rgba(255,245,210,.5)',1.5);hl(pbx,pby-30,pbx,pby+30,'rgba(255,245,210,.5)',1.5);ctx.restore();
-  glow(pbx,pby,70,[255,235,180],.4);
-  var aa=fade('t1',t,.6);hl(pbx-40,pby-40,pbx-110,pby-110,'rgba(159,224,255,'+aa+')',2);txt('PROBE',pbx-116,pby-118,26,'#9fe0ff','right',aa)}
- else if(fl<.45){var u=fl/.45,x=lerp(1180,-220,u),y=lerp(560,640,u);ctx.save();ctx.globalCompositeOperation='lighter';
-  for(var k=0;k<5;k++){hl(x,y+k*6-12,x+780,y+k*6-12+(Math.random()*0)-10,'rgba(255,245,215,'+(.5-k*.07)+')',3-k*.4,1)}
-  ctx.restore();glow(x,y,110,[255,240,200],.9);
-  if(fl>.18&&fl<.3){ctx.save();ctx.globalAlpha=(1-(fl-.18)/.12)*.85;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore()}}
- else{ // photo polaroid
-  var a=clamp((fl-.45)/.35,0,1),pw=380,ph=440,cxp=730,cyp=1060;ctx.save();ctx.globalAlpha=a;ctx.translate(cxp,cyp+(1-a)*60);ctx.rotate(.07);
-  ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=30;ctx.fillStyle='#f3efe4';ctx.fillRect(-pw/2,-ph/2,pw,ph);ctx.shadowBlur=0;
-  ctx.fillStyle='#02030a';ctx.fillRect(-pw/2+22,-ph/2+22,pw-44,pw-44);ctx.save();ctx.beginPath();ctx.rect(-pw/2+22,-ph/2+22,pw-44,pw-44);ctx.clip();planetDraw(ctx,-30,-ph/2+22+(pw-44)/2,150,t);ctx.restore();
-  ctx.fillStyle='#231b12';ctx.font='900 38px Impact,"Arial Black",sans-serif';ctx.textAlign='center';ctx.fillText('FIRST PHOTO',0,ph/2-52);ctx.font='bold 22px "Courier New",monospace';ctx.fillText('EXPOSURE: 0.03 SEC',0,ph/2-22);
-  ctx.fillStyle='rgba(255,226,140,.85)';ctx.fillRect(-60,-ph/2-16,120,34);ctx.restore()}
- txt('14 · THE FLYBY',60,200,26,'#7fa8d8','left',fade('t1',t,.6));
- var ab=fade('brakes',t,.5);if(ab>0)tagbox('BRAKES: NONE',270,360,30,'#ff6a5a',ab);
- var ae=fade('energy',t,.5);if(ae>0)tagbox('STOPPING COSTS AS MUCH ENERGY AS GOING',540,1590,22,'#ffd23f',ae),txt('(SAME AGAIN, IN REVERSE)',540,1625,20,'#ffd23f','center',ae);
- var ai=fade('bill',t,.5);if(ai>0)tagbox('LIKE READING A BILLBOARD FROM A BULLET TRAIN',540,1500,24,'#ffffff',ai);
- post(t,.6)}
+ setCam([0,14.5,.0001],[0,0,0],1000,540,880,[0,0,-1]);STAR_R=800;nebula(3,t,.6);drawStars(ST,t);
+ var E=t*.14,ang=function(a,r){return[Math.cos(a)*r,0,Math.sin(a)*r]};
+ addEarth([0,0,0],1,E,SUN);
+ var ring=[];for(var i=0;i<=160;i++)ring.push(ang(2*Math.PI*i/160,GR));for(var i=0;i<160;i+=2)line(ring[i],ring[i+1],'rgba(127,224,255,.55)',2);
+ var sat=ang(E,GR),mark=ang(E,1.0),sp=proj(sat),mp=proj(mark);
+ // geostationary satellite + LEO comparison
+ mesh(boxF(sat,[.22,.22,.22]),{base:[230,230,240],light:[30,10,5],spec:.5,closed:true});
+ mesh(planeF(sat,[.36,0,0],[0,0,.1],3,1),{base:[40,80,170],light:[30,10,5],spec:.8,dbl:true});
+ var lg=E*16,leo=ang(lg,1.09);for(var k=1;k<14;k++)line(ang(lg-k*.04,1.09),ang(lg-(k+1)*.04,1.09),'rgba(255,255,255,'+(.5*(1-k/14))+')',2);mesh(sphereF(leo,.045,6,8),{base:[255,255,255],emissive:true});
+ var dh=age('dang',t),f=dh<0?0:clamp(dh/3,0,1);
+ if(f>0)glowLine(sat,V.lerp(sat,mark,f),[255,230,150],2.6);
+ flush();
+ if(mp){ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.arc(mp.x,mp.y,9,0,6.283);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+ txt('04 · THE TRICK',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a1=vis('trick',t,6);if(a1>0)tagbox('ONE LAP = 24 HOURS = EARTH\\'S SPIN',540,330,28,'#ffffff',a1);
+ var a2=vis('eq',t,6);if(a2>0&&sp)callout(sp.x,sp.y,sp.x-210,sp.y-170,'35,786 KM UP','ABOVE THE EQUATOR',a2,'#7fe0ff');
+ var a3=fade('hov',t,.5);if(a3>0&&mp)callout(mp.x,mp.y,mp.x+160,mp.y+190,'HOVERS OVER ONE SPOT','(RED DOT = YOU)',a3,'#ff8a7a');
+ var a4=fade('dang',t,.5);if(a4>0)tagbox('LOWER A CABLE: IT DANGLES TO THE GROUND',540,1480,28,'#ffd23f',a4);
+ txt('SEEN FROM ABOVE THE NORTH POLE · TIME-LAPSE',540,1590,22,'#7fa8d8','center',1);
+ post(t,.55)}
+`,
+  cw: `var LABELS=[{id:'t1',t:.4},{id:'pull',w:'pulled',t:3.2},{id:'cw',w:'counterweight',t:8},{id:'ball',w:'ball',t:11.2},{id:'taut',w:'taut',t:14.4}];
+var ST=mkStars(6,1500),SUN=[1,.1,.25],GR=6.618,TIP=17.6;
+function render(t){
+ ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
+ var h=lerp(24,40,sm(t/6));setCam([0,h,.0001],[0,0,0],1000,540,880,[0,0,-1]);STAR_R=900;nebula(5,t,.6);drawStars(ST,t);
+ var E=t*.1,ang=function(r){return[Math.cos(E)*r,0,Math.sin(E)*r]};
+ addEarth([0,0,0],1,E,SUN);
+ var ring=[];for(var i=0;i<=200;i++){var a=2*Math.PI*i/200;ring.push([Math.cos(a)*GR,0,Math.sin(a)*GR])}for(var i=0;i<200;i+=2)line(ring[i],ring[i+1],'rgba(127,224,255,.4)',1.6);
+ var geo=ang(GR),tip=ang(TIP),mark=ang(1),pl=age('pull',t),cwA=fade('cw',t,.8);
+ // cable only to GEO first, then extends outward
+ var ext=clamp(age('cw',t)/3.5,0,1),endR=GR+(TIP-GR)*sm(ext);
+ glowLine(mark,ang(endR),[255,230,150],2.4);
+ mesh(boxF(geo,[.5,.5,.5]),{base:[230,230,240],light:[40,10,10],spec:.5,closed:true});
+ if(ext>0){var cw=ang(endR);mesh(sphereF(cw,.55,9,14,.35,3),{base:[140,120,100],light:[40,10,10],amb:.18,closed:true,edge:'rgba(255,230,190,.3)'});glow(proj(cw)?proj(cw).x:0,proj(cw)?proj(cw).y:0,60,[255,220,160],.35)}
+ // tension pulses outward along the cable
+ for(var k=0;k<6;k++){var s=((t*.35+k/6)%1),r=1+(endR-1)*s;var q=proj(ang(r));if(q){ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(q.x,q.y,3.2,0,6.283);ctx.fill()}}
+ flush();
+ var mp=proj(mark),gp=proj(geo),tp=proj(ang(endR));
+ txt('05 · THE COUNTERWEIGHT',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a1=vis('pull',t,6);if(a1>0&&gp)tagbox('JUST HANGING FROM GEO? IT WOULD BE PULLED DOWN',540,320,24,'#ff8a6a',a1);
+ var a2=vis('cw',t,8);if(a2>0&&tp)callout(tp.x,tp.y,tp.x-170,tp.y+190,'COUNTERWEIGHT','~100,000 KM OUT',a2,'#ffd9a0');
+ // ball on a string inset
+ var ab=fade('ball',t,.5);if(ab>0){ctx.save();ctx.globalAlpha=ab;ctx.fillStyle='rgba(6,14,30,.75)';ctx.fillRect(60,1240,300,300);ctx.strokeStyle='#7fe0ff';ctx.lineWidth=2;ctx.strokeRect(60,1240,300,300);var ba=t*4.2,bx=210+Math.cos(ba)*100,by=1390+Math.sin(ba)*100;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(210,1390);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(bx,by,16,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(210,1390,8,0,6.283);ctx.fill();ctx.restore();txt('BALL ON A STRING',210,1570,22,'#7fe0ff','center',ab)}
+ var at=fade('taut',t,.5);if(at>0)tagbox('SPIN = TENSION: THE CABLE STAYS TAUT',680,1480,24,'#9fe8a8',at);
+ post(t,.55)}
+`,
+  steel: `var LABELS=[{id:'t1',t:.4},{id:'str',w:'strength',t:1.2},{id:'steel',w:'steel',t:7.2},{id:'kev',w:'kevlar',t:12.4},{id:'no',w:'happening',t:16}];
+var ST=mkStars(8,900);
+function prof(k,cap){return function(s){var f=Math.exp(k*s*s*(3-2*s)*1.0);return Math.min(cap,.18*f)}}
+function render(t){
+ ctx.fillStyle='#02040c';ctx.fillRect(0,0,W,H);
+ var ca=-.5+t*.045,cy=lerp(1.5,5.5,sm(t/16));setCam([Math.sin(ca)*17,cy,Math.cos(ca)*17],[0,5,0],900,540,880);STAR_R=500;drawStars(ST,t);
+ var LP=[-8,14,10];
+ mesh(planeF([0,0,0],[40,0,0],[0,0,40],20,20),{base:[40,60,110],dark:[8,12,30],k:.6,light:LP,amb:.3,spec:.6,shin:20,edge:'rgba(120,170,255,.2)'});
+ var items3=[[-5,[160,165,175],prof(13,2.4),.2],[0,[235,200,70],prof(7,2.1),.2],[5,[30,40,60],prof(1,2.1),.2]];
+ for(var i=0;i<3;i++){var it=items3[i];mesh(loft(it[0],0,0,11,it[2],36,16),{base:it[1],light:LP,amb:.2,spec:i===2?1.0:.5,shin:22,closed:true,edge:i===2?'rgba(120,230,255,.7)':'rgba(255,255,255,.18)',edgeW:i===2?1.4:1});
+  if(i===2)glowLine([it[0],0,0],[it[0],11,0],[100,220,255],2.2,{a:.6})}
+ flush();
+ var P=function(x,y){return proj([x,y,0])};
+ txt('06 · PROBLEM ONE: STRENGTH',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a0=fade('str',t,.5);if(a0>0){tagbox('CABLE THICKNESS vs. HEIGHT (GROUND → GEO)',540,330,24,'#ffffff',a0);txt('NOT TO SCALE',540,372,20,'#7fa8d8','center',a0)}
+ var a1=fade('steel',t,.6),p1=P(-5,9.2);if(a1>0&&p1)callout(p1.x,p1.y,p1.x-70,p1.y+330,'STEEL','10^83 TIMES THICKER',a1,'#c8ccd6');
+ var a2=fade('kev',t,.6),p2=P(0,9.5);if(a2>0&&p2)callout(p2.x,p2.y,p2.x-30,p2.y+560,'KEVLAR','~260 MILLION TIMES',a2,'#ffe27a');
+ var a3=fade('str',t,.6),p3=P(5,9.2);if(a3>0&&p3&&t>17)callout(p3.x,p3.y,p3.x-30,p3.y+700,'NANOTUBES','~3x (IN THEORY)',fade('no',t,.5),'#7fe0ff');
+ var p4=P(-5,.3);var p5=P(-5,10.8);if(a0>0){txt('GROUND',540,1590,22,'#7fa8d8','center',a0);}
+ var an=fade('no',t,.5);if(an>0)tagbox('NOT HAPPENING',540,1480,34,'#ff6a5a',an);
+ post(t,.5)}
+`,
+  cnt: `var LABELS=[{id:'t1',t:.4},{id:'cnt',w:'nanotubes',t:1},{id:'atom',w:'atom',t:7},{id:'hund',w:'hundred',t:10.2},{id:'few',w:'few',t:13},{id:'catch',w:'catch',t:15.6}];
+var ST=mkStars(12,700),N=12,ROWS=38,RAD=1.0,DY=.40;
+function atoms(x0,z0,rows,y0,rot){var A=[];for(var j=0;j<rows;j++)for(var i=0;i<2*N;i++){var a=i*Math.PI/N+(j%2)*Math.PI/(2*N)+rot;A.push([x0+RAD*Math.cos(a),y0+j*DY,z0+RAD*Math.sin(a)])}return A}
+function drawTube(x0,z0,rows,y0,rot,al,full){var A=atoms(x0,z0,rows,y0,rot),n=2*N;
+ for(var j=0;j<rows;j++)for(var i=0;i<n;i++){var p=A[j*n+i],h=A[j*n+(i+1)%n];if((i+j)%2===0)line(p,h,'rgba(190,220,255,'+.8*al+')',full?2:1.2);else if(j+1<rows)line(p,A[(j+1)*n+i],'rgba(190,220,255,'+.8*al+')',full?2:1.2)}
+ for(var k=0;k<A.length;k++){var p=A[k];disk(p,full?.17:.14,function(c,x,y,r){var g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'rgba(190,200,215,'+al+')');g.addColorStop(1,'rgba(40,50,75,'+al+')');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.283);c.fill()},0)}}
+function render(t){
+ ctx.fillStyle='#02040e';ctx.fillRect(0,0,W,H);
+ var z=sm((t-12.5)/3.5),ca=t*.18,dist=lerp(9.5,24,z);
+ setCam([Math.sin(ca)*dist,lerp(4,10,z),Math.cos(ca)*dist],[0,lerp(6,10,z),0],900,540,880);STAR_R=500;nebula(4,t,.7);drawStars(ST,t);
+ var rot=t*.5;
+ if(z<.6)drawTube(0,0,ROWS,0,rot,1,true);
+ var al=sm((z-.1)/.4);
+ if(z>.05){var pos=[[-4,0],[4,0],[0,-4],[0,4],[-3,3],[3,3],[-3,-3],[3,-3],[7,0],[-7,0]];for(var k=0;k<pos.length;k++)drawTube(pos[k][0],pos[k][1],16,0,rot+k,al*(z>.6?1:.8),false)}
+ flush();
+ txt('07 · CARBON NANOTUBES',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a1=vis('cnt',t,6);if(a1>0)tagbox('CARBON NANOTUBE',540,330,34,'#ffffff',a1);
+ var a2=vis('atom',t,5);if(a2>0)tagbox('WALL: ONE ATOM THICK',540,330,30,'#7fe0ff',a2);
+ var a3=vis('hund',t,5);if(a3>0)tagbox('~100x STRONGER THAN STEEL, BY WEIGHT (THEORY)',540,330,24,'#ffd23f',a3);
+ var a4=vis('few',t,5);if(a4>0)tagbox('CABLE ONLY ~3x THICKER IN THE MIDDLE',540,330,26,'#9fe8a8',a4);
+ var a5=fade('catch',t,.5);if(a5>0)tagbox('THE CATCH: WE ONLY MAKE SHORT THREADS',540,1480,28,'#ff6a5a',a5);
+ post(t,.5)}
+`,
+  climb: `STAR_R=1e10;
+var LABELS=[{id:'t1',t:.4},{id:'climb',w:'climber',t:.8},{id:'roll',w:'rollers',t:4},{id:'laser',w:'lasers',t:8},{id:'week',w:'week',t:15}];
+var ST=mkStars(14,1800),RE=6.371e6,GEO=3.5786e7,SUN=[-.6,.3,.7];
+function render(t){
+ var E=.7+t*.01,base=[Math.cos(E),0,Math.sin(E)],east=[-Math.sin(E),0,Math.cos(E)],north=[0,1,0];
+ var u=clamp((t-.8)/17,0,1),us=u<.05?sm(u/.05)*u:u,alt=GEO*us,C=[0,0,0];
+ var P=V.mul(base,RE+alt+40);
+ var cp=V.add(V.add(P,V.mul(base,26)),V.add(V.mul(east,95),V.mul(north,10))),tg=V.add(P,V.mul(base,-48));
+ ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
+ var sk=Math.pow(clamp(1-alt/1.2e5,0,1),1.5);skyBG(mixc([0,0,8],[16,48,128],sk),mixc([0,0,8],[150,196,236],sk));
+ setCam(cp,tg,1150,540,900,V.norm(V.add(base,V.mul(north,.0))));
+ ctx.globalAlpha=1-sk;drawStars(ST,t);ctx.globalAlpha=1;
+ addEarth(C,RE,E,SUN);
+ // cable up and down
+ glowLine(V.mul(base,RE+1),V.mul(base,RE+1e8),[150,210,255],2.6);
+ // climber car
+ var LP=V.add(P,[-200,300,500]),pc=V.add(P,[0,0,0]);
+ var R0=function(dx,dy,dz){return V.add(P,V.add(V.add(V.mul(east,dx),V.mul(base,dy)),V.mul(north,dz)))};
+ mesh(boxF(R0(0,0,0),[14,24,12]),{base:[205,208,218],light:LP,amb:.25,spec:.7,shin:25,closed:true,edge:'rgba(255,255,255,.35)'});
+ mesh(boxF(R0(-7.2,4,0),[.6,8,7]),{base:[255,210,120],emissive:true,closed:true});mesh(boxF(R0(7.2,4,0),[.6,8,7]),{base:[255,210,120],emissive:true,closed:true});
+ mesh(planeF(R0(0,12.4,0),V.mul(east,22),V.mul(north,5),5,2),{base:[30,60,150],light:LP,amb:.2,spec:.9,dbl:true,edge:'rgba(160,200,255,.4)'});
+ mesh(planeF(R0(0,-12.4,0),V.mul(east,22),V.mul(north,5),5,2),{base:[30,60,150],light:LP,amb:.2,spec:.9,dbl:true,edge:'rgba(160,200,255,.4)'});
+ for(var k=0;k<2;k++){mesh(cylF(R0(-3,-9+k*18,-3.2),R0(-3,-9+k*18,3.2),1.6,12),{base:[90,95,105],light:LP,closed:true});mesh(cylF(R0(3,-9+k*18,-3.2),R0(3,-9+k*18,3.2),1.6,12),{base:[90,95,105],light:LP,closed:true})}
+ flush();
+ var lasr=fade('laser',t,.6);if(lasr>0){var q=proj(V.add(P,V.mul(base,-300)));if(q){ctx.save();ctx.globalCompositeOperation='lighter';var g=ctx.createLinearGradient(q.x,H,q.x,q.y);g.addColorStop(0,'rgba(120,255,160,0)');g.addColorStop(1,'rgba(120,255,160,'+.35*lasr+')');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(q.x-40,H);ctx.lineTo(q.x+40,H);ctx.lineTo(q.x+3,q.y);ctx.lineTo(q.x-3,q.y);ctx.fill();ctx.restore()}}
+ post(t,.5);
+ txt('08 · THE CLIMBER',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var pq=proj(P);
+ var a1=vis('climb',t,5);if(a1>0)tagbox('ELEVATOR CAR = A CLIMBER ON THE CABLE',540,330,26,'#ffffff',a1);
+ var a2=vis('roll',t,5);if(a2>0&&pq)callout(pq.x+20,pq.y+60,pq.x+210,pq.y+230,'GRIPPING ROLLERS','ELECTRIC MOTORS',a2,'#ffd9a0');
+ var a3=vis('laser',t,6);if(a3>0)tagbox('POWER: LASERS OR SUNLIGHT FROM THE GROUND',540,330,24,'#9fe8a8',a3);
+ if(t>1){var d=7.45*u;ctx.save();ctx.fillStyle='rgba(6,14,30,.72)';ctx.fillRect(110,1440,860,130);ctx.strokeStyle='#7fe0ff';ctx.lineWidth=2;ctx.strokeRect(110,1440,860,130);ctx.restore();
+  txt('ALTITUDE',140,1488,24,'#7fa8d8','left',1);txt(Math.round(alt/1000).toLocaleString('en-US')+' KM',940,1488,40,'#fff','right',1);
+  txt('DAY '+d.toFixed(1)+' OF 7.5   ·   200 KM/H   ·   TIME-LAPSE',540,1546,22,'#9fe0ff','center',1);
+  ctx.fillStyle='rgba(127,224,255,.25)';ctx.fillRect(140,1508,800,14);ctx.fillStyle='#7fe0ff';ctx.fillRect(140,1508,800*u,14)}
+ var aw=fade('week',t,.6);if(aw>0)tagbox('ABOUT ONE WEEK TO GEO',540,380,30,'#ffd23f',aw);
+}
+`,
+  anchor: `var LABELS=[{id:'t1',t:.4},{id:'plat',w:'platform',t:1.2},{id:'hur',w:'hurricanes',t:5.4},{id:'light',w:'lightning',t:9},{id:'sail',w:'sail',t:12.6}];
+var ST=mkStars(21,900);
+function wave(x,z,t){return 1.3*Math.sin(x*.045+t*1.1)+.9*Math.sin(z*.06-t*.8)+.5*Math.sin((x+z)*.11+t*1.7)}
+function render(t){
+ var skyT=[8,14,40],skyB=[255,150,80];skyBG(skyT,skyB);
+ var ca=.4+t*.075,ch=lerp(30,95,sm(t/16));setCam([Math.sin(ca)*300,ch,Math.cos(ca)*300],[0,60+t*2,0],1000,540,880);STAR_R=1e4;ctx.globalAlpha=.7;drawStars(ST,t);ctx.globalAlpha=1;
+ var SUN=[-1500,70,-800];glow(...(function(){var q=proj([-3000,90,-1600]);return q?[q.x,q.y]:[0,0]})(),520,[255,170,80],.55);
+ // ocean mesh near the platform
+ var n=44,half=520,F=[];
+ for(var i=0;i<n;i++)for(var j=0;j<n;j++){(function(i,j){var x0=-half+2*half*i/n,x1=-half+2*half*(i+1)/n,z0=-half+2*half*j/n,z1=-half+2*half*(j+1)/n;
+  var a=[x0,wave(x0,z0,t),z0],b=[x1,wave(x1,z0,t),z0],c=[x1,wave(x1,z1,t),z1],d=[x0,wave(x0,z1,t),z1];
+  var nn=V.norm(V.cross(V.sub(b,a),V.sub(d,a)));F.push({v:[a,b,c,d],n:nn[1]<0?V.mul(nn,-1):nn})})(i,j)}
+ mesh(F,{base:[30,100,160],dark:[3,14,34],k:.9,light:SUN,amb:.34,spec:.3,shin:22,edge:'rgba(255,190,120,.05)',edgeW:1});
+ mesh(planeF([0,-1,0],[6000,0,0],[0,0,6000],1,1),{base:[10,34,70],dark:[2,8,20],k:.6,light:SUN,amb:.3,dbl:true});
+ // platform: hex deck, pontoons, mast
+ var deck=cylF([0,5,0],[0,10,0],62,6);mesh(deck,{base:[190,195,205],light:SUN,amb:.28,spec:.5,closed:true,edge:'rgba(255,255,255,.3)'});
+ for(var k=0;k<6;k++){var a=k*Math.PI/3+Math.PI/6,px=Math.cos(a)*58,pz=Math.sin(a)*58;mesh(cylF([px,-12,pz],[px,6,pz],9,12),{base:[215,120,40],light:SUN,amb:.25,spec:.4,closed:true})}
+ mesh(cylF([0,10,0],[0,48,0],6,10),{base:[200,205,215],light:SUN,amb:.3,spec:.5,closed:true});
+ mesh(boxF([-30,14,20],[16,8,12]),{base:[235,235,240],light:SUN,closed:true});mesh(boxF([28,14,-16],[12,7,10]),{base:[235,235,240],light:SUN,closed:true});
+ glowLine([0,48,0],[0,2.6e5,0],[170,215,255],2.4);
+ // ships circling
+ for(var s=0;s<3;s++){var a=t*.12+s*2.1,rx=Math.cos(a)*(210+s*60),rz=Math.sin(a)*(210+s*60);mesh(boxF([rx,3+wave(rx,rz,t)*.5,rz],[26,7,9]),{base:[60,70,90],light:SUN,closed:true})}
+ flush();
+ post(t,.5);
+ txt('09 · THE BASE',60,200,26,'#ffd9b0','left',fade('t1',t,.6));
+ var p=proj([0,30,0]);
+ var a1=vis('plat',t,3.8);if(a1>0&&p)callout(p.x,p.y+60,p.x+150,p.y+330,'FLOATING PLATFORM','ON THE EQUATOR',a1,'#ffe2b0');
+ var a2=vis('hur',t,3.5);if(a2>0)tagbox('HURRICANES DON\\'T FORM ON THE EQUATOR',540,360,26,'#ffffff',a2);
+ var a3=vis('light',t,3.3);if(a3>0)tagbox('LIGHTNING: RARE',540,360,30,'#ffd23f',a3);
+ var a4=fade('sail',t,.6);if(a4>0)tagbox('STORM OR JUNK COMING? SAIL AWAY',540,360,28,'#9fe8a8',a4);
+}
+`,
+  debris: `var LABELS=[{id:'t1',t:.4},{id:'junk',w:'junk',t:1},{id:'cross',w:'crosses',t:7.2},{id:'dodge',w:'dodge',t:10.2},{id:'arm',w:'armored',t:13.4},{id:'risk',w:'risk',t:16.6}];
+var ST=mkStars(31,1200),SUN=[1,.2,.1],R0=rng(8),DB=[];
+for(var i=0;i<520;i++){var r=1.07+Math.pow(R0(),1.6)*.7;DB.push({r:r,ph:R0()*6.283,rate:(R0()<.5?1:.93)*.34*Math.pow(r,-1.5),b:.4+R0()*.6})}
+var HOT={r:1.16,rate:.34*Math.pow(1.16,-1.5)};HOT.ph=(-HOT.rate*10.8)+0.08*10.8*0+0.0+(.045*10.8)+3.1415*0;
+function E(t){return t*.045}
+function render(t){
+ ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
+ setCam([0,5.6,.0001],[0,0,0],1000,540,900,[0,0,-1]);STAR_R=500;drawStars(ST,t);
+ var e=E(t),sh=sm((t-10)/1.4)*.16,ca=e+sh;
+ addEarth([0,0,0],1,e,SUN);
+ // debris cloud (short trails)
+ ctx.save();for(var i=0;i<DB.length;i++){var d=DB[i],a=d.ph+d.rate*t*6,A=[Math.cos(a)*d.r,0,Math.sin(a)*d.r],B=[Math.cos(a-.14)*d.r,0,Math.sin(a-.14)*d.r];line(A,B,'rgba(230,235,255,'+(.55*d.b)+')',1.4)}ctx.restore();
+ // the cable (radial) from the surface out past the view
+ var c0=[Math.cos(ca)*1,0,Math.sin(ca)*1],c1=[Math.cos(ca)*7,0,Math.sin(ca)*7];
+ var arm=fade('arm',t,.8);glowLine(c0,c1,arm>0?[255,215,120]:[255,230,150],2.8+arm*2.2);
+ // the fragment on a collision course (red)
+ var ha=-1.2+.0+((E(10.8)+.16)+1.2)*sm(clamp(t/10.8,0,1.4))*0;
+ var h=t*.55-1.05+ (E(10.8)-0);var hx=Math.cos(h*1.0),hz=Math.sin(h*1.0);
+ var hr=1.18,hang=(E(10.9)+0.001)-(10.9-t)*.52;var hp=[Math.cos(hang)*hr,0,Math.sin(hang)*hr];
+ for(var k=1;k<9;k++){var ta=hang-k*.05;line([Math.cos(ta)*hr,0,Math.sin(ta)*hr],[Math.cos(ta-.05)*hr,0,Math.sin(ta-.05)*hr],'rgba(255,90,70,'+(.9*(1-k/9))+')',2.6)}
+ mesh(sphereF(hp,.022,6,8),{base:[255,90,70],emissive:true});
+ flush();
+ var hq=proj(hp);if(hq){var ap=vis('cross',t,6)+vis('dodge',t,4);if(ap>0){ctx.save();ctx.strokeStyle='#ff5a4a';ctx.lineWidth=3;ctx.globalAlpha=clamp(ap,0,1)*(.6+.4*Math.sin(t*10));ctx.beginPath();ctx.arc(hq.x,hq.y,26,0,6.283);ctx.stroke();ctx.restore()}}
+ txt('10 · PROBLEM TWO: JUNK',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a1=vis('junk',t,5.8);if(a1>0)tagbox('THOUSANDS OF SATELLITES · TENS OF THOUSANDS OF DEBRIS PIECES',540,330,22,'#ffffff',a1);
+ var a2=vis('cross',t,2.8);if(a2>0)tagbox('THE CABLE CROSSES EVERY LOW ORBIT',540,330,28,'#ffd23f',a2);
+ var a3=vis('dodge',t,3);if(a3>0)tagbox('THE BASE MOVES: IT DODGES',540,330,30,'#9fe8a8',a3);
+ var a4=vis('arm',t,3);if(a4>0)tagbox('THE CABLE IS ARMORED',540,330,30,'#ffe27a',a4);
+ var a5=fade('risk',t,.6);if(a5>0)tagbox('A RISK THAT NEVER GOES AWAY',540,330,28,'#ff6a5a',a5);
+ txt('SEEN FROM ABOVE THE NORTH POLE · TIME-LAPSE',540,1590,22,'#7fa8d8','center',1);
+ post(t,.5)}
+`,
+  sway: `var LABELS=[{id:'t1',t:.4},{id:'wob',w:'wobble',t:1.2},{id:'pluck',w:'plucking',t:8},{id:'damp',w:'damp',t:13},{id:'big',w:'big',t:16.5}];
+var ST=mkStars(41,1000),SUN=[.2,.1,1];
+function render(t){
+ ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
+ setCam([3.8,.5,15],[3.8,0,0],2300,540,860);STAR_R=500;drawStars(ST,t);
+ var E=0,N=140,pts=[],s0=clamp((t-2)/14,0,1),damp=sm((t-13)/3),growth=sm((t-16)/2)*(1-damp);
+ addEarth([0,0,0],1,t*.03,[0,.2,1]);
+ var L=5.62;
+ for(var i=0;i<=N;i++){var s=i/N,x=1+s*L,amp=(.1+.02*Math.sin(t))*(1-damp*.85)*(1+growth*1.6);
+  var y=amp*Math.sin(Math.PI*s)*Math.sin(t*3.1)+amp*.6*Math.sin(2*Math.PI*s)*Math.sin(t*4.6+1)+ (.25*Math.exp(-Math.pow((s-s0)/.07,2))*Math.sin(t*9-s*40))*(1-damp*.8);
+  pts.push([x,y,0])}
+ for(var i=0;i<N;i++){var m=Math.abs(pts[i][1]),c=mixc([120,210,255],[255,90,70],clamp(m/.22,0,1));line(pts[i],pts[i+1],rgba(c,.28),9,{add:1});line(pts[i],pts[i+1],rgba(c,.9),2.6)}
+ var ci=Math.floor(s0*N),cp=pts[Math.min(N,ci)];mesh(boxF(cp,[.12,.16,.12]),{base:[230,232,240],light:[5,4,10],spec:.6,closed:true});glow((proj(cp)||{x:0}).x,(proj(cp)||{y:0}).y,40,[255,230,160],.5);
+ mesh(boxF([1+L,0,0],[.2,.2,.2]),{base:[140,120,100],light:[5,4,10],closed:true});
+ flush();
+ txt('11 · PROBLEM THREE: THE WOBBLE',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a1=vis('wob',t,6);if(a1>0)tagbox('CLIMBER RISES → EARTH\\'S SPIN TUGS IT SIDEWAYS',540,330,24,'#ffffff',a1);
+ var a2=vis('pluck',t,4.5);if(a2>0)tagbox('LIKE PLUCKING A GUITAR STRING',540,330,30,'#ffd23f',a2);
+ var a3=vis('damp',t,3.5);if(a3>0)tagbox('TIME THE CLIMBERS · TUNE THE COUNTERWEIGHT',540,330,24,'#9fe8a8',a3);
+ var a4=fade('big',t,.6);if(a4>0)tagbox('A SMALL SHAKE CAN GROW INTO A BIG ONE',540,330,26,'#ff6a5a',a4);
+ txt('SWAY EXAGGERATED ~1000x',540,1560,22,'#7fa8d8','center',1);
+ post(t,.5)}
+`,
+  rad: `var LABELS=[{id:'t1',t:.4},{id:'env',w:'environment',t:1},{id:'ox',w:'oxygen',t:3.4},{id:'belts',w:'belts',t:7.6},{id:'days',w:'days',t:12},{id:'shield',w:'shielding',t:14.6}];
+var ST=mkStars(51,1400),SUN=[-.3,.3,1];
+function torus(R0,a,col,al,nm,nn){for(var i=0;i<nm;i++){var th=2*Math.PI*i/nm,pts=[];for(var j=0;j<=24;j++){var ph=2*Math.PI*j/24;pts.push([(R0+a*Math.cos(ph))*Math.cos(th),a*Math.sin(ph),(R0+a*Math.cos(ph))*Math.sin(th)])}for(var j=0;j<24;j++)line(pts[j],pts[j+1],rgba(col,al),1.4,{add:1})}
+ for(var j=0;j<nn;j++){var ph=2*Math.PI*j/nn,pts=[];for(var i=0;i<=72;i++){var th=2*Math.PI*i/72;pts.push([(R0+a*Math.cos(ph))*Math.cos(th),a*Math.sin(ph),(R0+a*Math.cos(ph))*Math.sin(th)])}for(var i=0;i<72;i++)line(pts[i],pts[i+1],rgba(col,al*.8),1.2,{add:1})}}
+function I(r){return Math.exp(-Math.pow((r-1.55)/.35,2))*1.6+Math.exp(-Math.pow((r-5.2)/1.8,2))}
+function render(t){
+ ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
+ var ca=.55+t*.04;setCam([Math.cos(ca)*13+3,5.5,Math.sin(ca)*13],[3.2,0,0],950,540,880);STAR_R=500;drawStars(ST,t);
+ var E=t*.05;addEarth([0,0,0],1,E,SUN);
+ torus(1.55,.45,[255,160,60],.5,16,6);torus(5.2,2.6,[200,90,255],.28,20,7);
+ var u=clamp((t-1)/16,0,1),rr=1+5.62*u,cx=Math.cos(E),cz=Math.sin(E);
+ glowLine([cx,0,cz],[cx*6.62,0,cz*6.62],[255,230,150],2.4);
+ var cp=[cx*rr,0,cz*rr];mesh(boxF(cp,[.14,.2,.14]),{base:[235,238,245],light:[5,6,10],spec:.7,closed:true});
+ // dose
+ var dose=0;for(var k=0;k<=Math.floor(u*60);k++){dose+=I(1+5.62*k/60)}
+ var pO=proj(cp);
+ flush();
+ if(pO)glow(pO.x,pO.y,50+I(rr)*40,[255,120,90],.35+.2*I(rr));
+ var ox=fade('ox',t,.5);if(ox>0){var q=proj([cx*1.04,0,cz*1.04]);if(q){ctx.save();ctx.globalAlpha=ox;for(var k=0;k<26;k++){var a=k*2.4+t*3,rx=q.x+Math.cos(a)*(30+k*3),ry=q.y+Math.sin(a*1.3)*(22+k*2);ctx.fillStyle='rgba(255,170,90,.9)';ctx.beginPath();ctx.arc(rx,ry,3,0,6.283);ctx.fill()}ctx.restore()}}
+ txt('12 · PROBLEM FOUR: THE ENVIRONMENT',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a1=vis('env',t,3)*1;if(a1>0)tagbox('PROBLEM: THE ENVIRONMENT',540,330,30,'#ffffff',a1);
+ var a2=vis('ox',t,4);if(a2>0)tagbox('ATOMIC OXYGEN ERODES CARBON',540,330,28,'#ffb070',a2);
+ var a3=vis('belts',t,4.5);if(a3>0)tagbox('VAN ALLEN RADIATION BELTS',540,330,30,'#d89aff',a3);
+ var a4=vis('days',t,3.5);if(a4>0)tagbox('A SLOW CLIMBER SPENDS DAYS INSIDE',540,330,28,'#ffd23f',a4);
+ var a5=fade('shield',t,.6);if(a5>0)tagbox('HEAVY SHIELDING → HEAVIER CLIMBER',540,330,28,'#9fe8a8',a5);
+ if(t>1){ctx.save();ctx.fillStyle='rgba(6,14,30,.72)';ctx.fillRect(110,1440,860,110);ctx.strokeStyle='#d89aff';ctx.lineWidth=2;ctx.strokeRect(110,1440,860,110);ctx.restore();
+  txt('RADIATION DOSE (SCHEMATIC)',140,1486,22,'#c9a8e6','left',1);ctx.fillStyle='rgba(216,154,255,.25)';ctx.fillRect(140,1506,800,22);ctx.fillStyle=dose>45?'#ff5a4a':'#d89aff';ctx.fillRect(140,1506,800*clamp(dose/70,0,1),22)}
+ post(t,.5)}
+`,
+  cost: `var LABELS=[{id:'t1',t:.4},{id:'pay',w:'payoff',t:.8},{id:'kwh',w:'sixteen',t:5},{id:'usd',w:'dollars',t:8},{id:'ten',w:'worse',t:11.6},{id:'frt',w:'freight',t:16.2}];
+var ST=mkStars(61,800);
+function render(t){
+ ctx.fillStyle='#02040c';ctx.fillRect(0,0,W,H);
+ var z=sm((t-9)/4.5),cp=V.lerp([-1,13,40],[5.5,1.4,9],z),tg=V.lerp([0,12,0],[5.5,.3,0],z);setCam(cp,tg,1000,540,880);STAR_R=600;drawStars(ST,t);
+ var LP=[-20,40,30];
+ mesh(planeF([0,0,0],[80,0,0],[0,0,60],26,20),{base:[40,60,110],dark:[6,10,26],k:.55,light:LP,amb:.28,spec:.7,shin:16,edge:'rgba(120,170,255,.22)'});
+ // rocket cost tower and elevator cost slab
+ mesh(boxF([-5,13,0],[3.2,26,3.2]),{base:[230,70,60],light:LP,amb:.28,spec:.6,closed:true,edge:'rgba(255,200,190,.5)'});
+ mesh(boxF([5,.01,0],[3.2,.02,3.2]),{base:[70,170,255],emissive:true,closed:true,edge:'#bfe6ff'});
+ glow((proj([5,.1,0])||{x:0}).x,(proj([5,.1,0])||{y:0}).y,60+z*60,[90,190,255],.55);
+ // cargo pods rising on a cable
+ glowLine([16,0,-6],[16,60,-6],[170,215,255],1.8,{a:.7});
+ var fr=fade('frt',t,.8);for(var i=0;i<9;i++){var y=((t*5+i*6.6)%58);mesh(boxF([16,y,-6],[1.3,1.3,1.3]),{base:[255,210,120],light:LP,amb:.5,spec:.5,closed:true,alpha:.3+.7*fr})}
+ flush();
+ var P=function(x,y,zz){return proj([x,y,zz||0])};
+ txt('13 · THE PAYOFF',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a0=vis('pay',t,4.5);if(a0>0)tagbox('COST TO LIFT 1 KG',540,330,34,'#ffffff',a0);
+ var p1=P(-5,26),ab=fade('usd',t,.6);if(ab>0&&p1&&z<.6)callout(p1.x,p1.y,p1.x+200,p1.y+170,'ROCKET: ~$3,000+ / KG','(ROUGH, TO LOW ORBIT)',ab,'#ff9a8a');
+ var a1=vis('kwh',t,5);if(a1>0)tagbox('ELEVATOR: ~16 kWh OF ELECTRICITY PER KG',540,480,26,'#7fe0ff',a1);
+ var p2=P(5,.1),a2=fade('usd',t,.6);if(a2>0&&p2&&z>.4)callout(p2.x,p2.y,p2.x-60,p2.y-300,'~$2 OF POWER / KG','AT ~$0.12 PER kWh',a2,'#9fe8ff');
+ var a3=vis('ten',t,4);if(a3>0)tagbox('10x WORSE IN PRACTICE? STILL 100x CHEAPER',540,420,26,'#ffd23f',a3);
+ var a4=fade('frt',t,.6);if(a4>0)tagbox('SPACE BECOMES FREIGHT, NOT ADVENTURE',540,1500,28,'#9fe8a8',a4);
+ post(t,.5)}
+`,
+  sling: `var LABELS=[{id:'t1',t:.4},{id:'sling',w:'slingshot',t:.9},{id:'relA',w:'fortyseven',t:5.2},{id:'tip',w:'tip',t:9.8},{id:'mars',w:'mars',t:12.6},{id:'spin',w:'spin',t:16.2}];
+var ST=mkStars(71,1200),SUN=[1,0,.1],MU=1.5415e-6,OM=7.292e-5,TS=6000,DT=400,TRAJ={};
+function traj(key,r,al){var x=r*Math.cos(al),z=r*Math.sin(al),vx=-OM*r*Math.sin(al),vz=OM*r*Math.cos(al),P=[[x,0,z]];
+ function acc(x,z){var d=Math.hypot(x,z),a=-MU/(d*d*d);return[a*x,a*z]}
+ for(var i=0;i<420;i++){var k1=acc(x,z),x2=x+vx*DT/2,z2=z+vz*DT/2,vx2=vx+k1[0]*DT/2,vz2=vz+k1[1]*DT/2,k2=acc(x2,z2),x3=x+vx2*DT/2,z3=z+vz2*DT/2,vx3=vx+k2[0]*DT/2,vz3=vz+k2[1]*DT/2,k3=acc(x3,z3),x4=x+vx3*DT,z4=z+vz3*DT,vx4=vx+k3[0]*DT,vz4=vz+k3[1]*DT,k4=acc(x4,z4);
+  x+=DT*(vx+2*vx2+2*vx3+vx4)/6;z+=DT*(vz+2*vz2+2*vz3+vz4)/6;vx+=DT*(k1[0]+2*k2[0]+2*k3[0]+k4[0])/6;vz+=DT*(k1[1]+2*k2[1]+2*k3[1]+k4[1])/6;P.push([x,0,z])}TRAJ[key]=P}
+function render(t){
+ ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
+ var h=lerp(34,210,sm((t-2)/16));setCam([0,h,.0001],[0,0,0],1000,540,880,[0,0,-1]);STAR_R=900;nebula(7,t,.5);drawStars(ST,t);
+ var al=OM*TS*t,k=h/40,R=function(r,a){return[Math.cos(a)*r,0,Math.sin(a)*r]};
+ addEarth([0,0,0],1,al,SUN);
+ var ring=function(r,col,w){var p=[];for(var i=0;i<=160;i++)p.push(R(r,2*Math.PI*i/160));for(var i=0;i<160;i+=2)line(p[i],p[i+1],col,w)};
+ ring(6.618,'rgba(127,224,255,.35)',1.5);ring(8.38,'rgba(255,210,100,.45)',1.5);
+ glowLine(R(1,al),R(16.7,al),[255,230,150],2.4*Math.max(1,k*.5));
+ var tA=rev.relA,tB=rev.tip,pAx=null,pBx=null,pA=R(8.38,al),pB=R(16.7,al);
+ if(tA!==undefined){if(!TRAJ.A)traj('A',8.38,OM*TS*tA);var u=(t-tA)*TS/DT,P=TRAJ.A,i=Math.min(P.length-2,Math.max(0,Math.floor(u)));pA=u<=0?R(8.38,al):V.lerp(P[i],P[i+1],clamp(u-i,0,1));if(u>0)for(var j=Math.max(0,i-60);j<i;j++)line(P[j],P[j+1],'rgba(255,210,100,.7)',2.2*k*.5+1)}
+ if(tB!==undefined){if(!TRAJ.B)traj('B',16.7,OM*TS*tB);var u=(t-tB)*TS/DT,P=TRAJ.B,i=Math.min(P.length-2,Math.max(0,Math.floor(u)));pB=u<=0?R(16.7,al):V.lerp(P[i],P[i+1],clamp(u-i,0,1));if(u>0)for(var j=Math.max(0,i-80);j<i;j++)line(P[j],P[j+1],'rgba(255,120,90,.8)',2.2*k*.5+1)}
+ flush();
+ var qa=proj(pA),qb=proj(pB);
+ if(qa){glow(qa.x,qa.y,30+k*6,[255,210,100],.7);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(qa.x,qa.y,4,0,6.283);ctx.fill()}
+ if(qb){glow(qb.x,qb.y,34+k*6,[255,120,90],.7);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(qb.x,qb.y,4,0,6.283);ctx.fill()}
+ txt('14 · THE SLINGSHOT',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a1=vis('sling',t,4);if(a1>0)tagbox('THE TOP OF THE CABLE IS A SLINGSHOT',540,330,28,'#ffffff',a1);
+ var a2=vis('relA',t,5);if(a2>0&&qa)callout(qa.x,qa.y,qa.x-130,qa.y+170,'RELEASE ~47,000 KM UP','ESCAPES EARTH FOR GOOD',a2,'#ffd9a0');
+ var a3=vis('tip',t,5);if(a3>0&&qb)callout(qb.x,qb.y,qb.x+120,qb.y+130,'FROM THE TIP (~100,000 KM)','MUCH FASTER',a3,'#ff9a8a');
+ var a4=fade('mars',t,.6);if(a4>0)tagbox('FAST ENOUGH FOR MARS · NO ROCKET BURN',540,1500,28,'#9fe8a8',a4);
+ var a5=fade('spin',t,.6);if(a5>0)tagbox('THE PLANET\\'S SPIN DOES THE WORK',540,330,30,'#ffd23f',a5);
+ post(t,.5)}
+`,
+  moon: `var LABELS=[{id:'t1',t:.4},{id:'mat',w:'material',t:2.6},{id:'moon',w:'moon',t:7.2},{id:'lunar',w:'lunar',t:11.8},{id:'start',w:'start',t:15.6}];
+var ST=mkStars(81,1500),SUN=[-.7,.5,.5];
+function render(t){
+ ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
+ var tgx=lerp(4,30,sm((t-3)/13));setCam([-3.5,1.6,6.5],[tgx,0,0],950,540,880);STAR_R=1e5;nebula(9,t,.6);drawStars(ST,t);
+ addMoon([0,0,0],1.737,SUN);
+ // Earth far away along the cable direction
+ var ep=proj([384.4,0,0]);if(ep){glow(ep.x,ep.y,60,[110,170,255],.45);ctx.fillStyle='#5b95ea';ctx.beginPath();ctx.arc(ep.x,ep.y,14,0,6.283);ctx.fill();ctx.fillStyle='rgba(0,0,10,.45)';ctx.beginPath();ctx.arc(ep.x+4,ep.y,14,-1.57,1.57);ctx.fill()}
+ glowLine([1.74,0,0],[62,0,0],[255,230,150],2.4);
+ var cwp=[62,0,0];mesh(sphereF(cwp,.9,8,12,.4,5),{base:[150,130,110],light:[0,10,10],amb:.4,closed:true});
+ var s=((t*.05)%1),cl=[1.74+s*60,0,0];mesh(boxF(cl,[.5,.5,.5]),{base:[240,240,250],emissive:true,closed:true});
+ // L1 marker ring
+ var l1=[58,0,0],ring=[];for(var i=0;i<=40;i++){var a=2*Math.PI*i/40;ring.push([58,Math.sin(a)*2.2,Math.cos(a)*2.2])}for(var i=0;i<40;i++)line(ring[i],ring[i+1],'rgba(127,224,255,.7)',2);
+ flush();
+ var P=function(p){return proj(p)};
+ txt('15 · THE MOON FIRST?',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a1=vis('mat',t,4.5);if(a1>0)tagbox('NO CABLE MATERIAL · NO BUDGET · NO INSURER',540,330,26,'#ff8a6a',a1);
+ var a2=vis('moon',t,4.2);if(a2>0)tagbox('THE MOON IS EASIER',540,330,34,'#ffffff',a2);
+ var a3=vis('lunar',t,4.5),pm=P([14,0,0]);if(a3>0&&pm)callout(pm.x,pm.y,pm.x-60,pm.y+260,'LUNAR ELEVATOR','LOW GRAVITY · FIBERS WE HAVE',a3,'#ffe27a');
+ var a4=fade('start',t,.6),pl=P(l1);if(a4>0){tagbox('THE PLACE TO START',540,330,32,'#9fe8a8',a4);if(pl)callout(pl.x,pl.y,pl.x+40,pl.y-200,'L1 POINT','~58,000 KM FROM THE MOON',a4,'#7fe0ff')}
+ if(ep&&fade('t1',t,.8)>.5)txt('EARTH',ep.x,ep.y-34,22,'#9fc4ff','center',.9);
+ post(t,.5)}
+`,
+  end: `var LABELS=[{id:'t1',t:.4},{id:'q',w:'build',t:1.4},{id:'today',w:'today',t:3.6},{id:'miss',w:'missing',t:9},{id:'comm',w:'commute',t:13.6},{id:'sub',w:'subscribe',t:17.4}];
+var ST=mkStars(91,1800),SUN=[.35,.2,-1];
+function render(t){
+ ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
+ var rise=sm(t/20),cp=[lerp(2.2,3.4,rise),0,lerp(2.6,3.4,rise)];setCam(cp,[cp[0]+.13,0,cp[2]-5],1100,540,900,[1,0,0]);STAR_R=1e4;nebula(11,t,.6);drawStars(ST,t);
+ var sq=proj(V.add(cam.pos,V.mul(V.norm(SUN),1e3)));
+ if(sq){glow(sq.x,sq.y,700,[255,170,90],.35);glow(sq.x,sq.y,260,[255,235,190],.8)}
+ addEarth([0,0,0],1,t*.02,SUN);
+ glowLine([1.002,0,0],[17.7,0,0],[170,215,255],2.6);
+ for(var i=0;i<14;i++){var s=((t*.07+i/14)%1),x=1+s*16.7;glow((proj([x,0,0])||{x:0}).x,(proj([x,0,0])||{y:0}).y,24+ (1-s)*26,[255,225,150],.8)}
+ mesh(sphereF([17.7,0,0],.22,7,10,.4,5),{base:[150,130,110],light:[0,10,10],amb:.4,closed:true});
+ flush();
+ post(t,.45);
+ txt('16 · THE VERDICT',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a1=vis('q',t,2.6);if(a1>0)tagbox('CAN WE BUILD A SPACE ELEVATOR?',540,360,30,'#ffffff',a1);
+ var a2=vis('today',t,5);if(a2>0)tagbox('NOT TODAY',540,360,46,'#ff6a5a',a2);
+ var a3=vis('miss',t,4.2);if(a3>0)tagbox('PHYSICS: WORKS · ENGINEERING: BRUTAL · MISSING: ONE MATERIAL',540,360,22,'#ffd23f',a3);
+ var a4=fade('comm',t,.7);if(a4>0){big('LAUNCH → COMMUTE',540,1260,86,'#4dd0ff',a4)}
+ var a5=fade('sub',t,.6);if(a5>0){ctx.save();ctx.globalAlpha=a5;ctx.fillStyle='#e63946';ctx.fillRect(300,1420,480,110);ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.strokeRect(300,1420,480,110);ctx.restore();big('SUBSCRIBE',540,1495,62,'#ff9aa2',a5)}
+}
 `,
 };
 
-// ── cinematic (canvas 3D, CPU only) wrapper ─────────────────────────
+// ── cinematic scene wrapper: one <canvas>, 3D drawn in JS, driven by apexframe ──
 function cinematicScene(code) {
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   *{margin:0;padding:0;box-sizing:border-box}
@@ -466,6 +604,7 @@ function cinematicScene(code) {
   canvas{position:absolute;left:0;top:0;width:1080px;height:1920px}
 </style></head><body><canvas id="c" width="1080" height="1920"></canvas>
 <script>${ENGINE3D}
+${COMMON3D}
 ${code}
 boot();
 </script></body></html>`;
@@ -475,157 +614,11 @@ boot();
     };
 }
 
-// ── small extra building blocks ─────────────────────────────────────
-const card = (x, y, w, h, fill = '#fff', sw = 5, rx = 14) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${THEME.ink}" stroke-width="${sw}"/>`;
-const barrel = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-26" y="-34" width="52" height="68" rx="10" fill="${c}" stroke="${THEME.ink}" stroke-width="5"/><line x1="-26" y1="-14" x2="26" y2="-14" stroke="${THEME.ink}" stroke-width="4"/><line x1="-26" y1="14" x2="26" y2="14" stroke="${THEME.ink}" stroke-width="4"/></g>`;
-const bpFrame = (sheet) => `${dr('M20 20 H980 V1440 H20Z', 0, 2.2, 4)}${M(800, 1395, sheet, 24)}${M(800, 1423, 'NOT TO SCALE', 20, THEME.bpSoft)}`;
-const plant = (x, y, s = 1, col = '#cfd6de') => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-110 0 Q-92 -90 -100 -150 H-30 Q-38 -90 -20 0Z" fill="${col}" stroke="${THEME.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M20 0 Q38 -90 30 -150 H100 Q92 -90 110 0Z" fill="${col}" stroke="${THEME.ink}" stroke-width="5" stroke-linejoin="round"/><rect x="-130" y="0" width="260" height="60" fill="#8a8f96" stroke="${THEME.ink}" stroke-width="5"/>${puff(-65, -150, 26, 0, -110, 2.4)}${puff(65, -150, 26, 1.2, -110, 2.4)}</g>`;
-const sunIcon = (x, y, r = 60) => `<g transform="translate(${x} ${y})"><g ${an('spin', 18, 0, [0, 0])}>${[...Array(12)].map((_, i) => `<line x1="${r + 14}" y1="0" x2="${r + 44}" y2="0" stroke="${THEME.fireHi}" stroke-width="8" stroke-linecap="round" transform="rotate(${i * 30})"/>`).join('')}</g><circle r="${r}" fill="${THEME.fireHi}" stroke="${THEME.ink}" stroke-width="6" ${an('pulse', 2)}/></g>`;
-const stat = (id, x, y, w, big, sub, t, wd, col = THEME.accent) => ({ id, x, y, w: wd, t, svg: `${card(0, 0, w, 150, '#fff')}${T(w / 2, 82, big, 54, col)}${T(w / 2, 125, sub, 22, THEME.ink, 'middle', FM, 'font-weight="bold"')}` });
+const ORDER = ['hook', 'rocket', 'tower', 'geo', 'cw', 'steel', 'cnt', 'climb', 'anchor', 'debris', 'sway', 'rad', 'cost', 'sling', 'moon', 'end'];
+const TRANS = ['fade', 'fade', 'wipe-left', 'fade', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade'];
 
-const S = [];
-const DUR = {};
-
-// ── 0 HOOK — cinematic ──────────────────────────────────────────────
-S.push(scene('#000', TTS.hook, cinematicScene(CODE.hook)));
-
-// ── 1 LEAVE EARTH — paper ───────────────────────────────────────────
-S.push(scene(THEME.paper, TTS.leave, comicScene({ badge: '1 — LEAVE EARTH', badgeColor: THEME.accent2, groups: [
- { id: 'ground', always: true, svg: `<rect x="-40" y="1290" width="1080" height="200" fill="#8a7f6f"/><rect x="-40" y="1290" width="1080" height="14" fill="#5d6b3a"/>` },
- { id: 'rk', x: 170, y: 1130, w: 'earth', t: .3, svg: `<g ${an('float', 2.4)}><g ${an('shake', .08)}>${rocket(330, 46, { flame: 110 })}</g></g>${puff(-50, 40, 30, 0, -120, 2.2)}${puff(50, 40, 30, 1, -120, 2.2)}` },
- { id: 'b1', w: 'eight', t: 4, svg: `${T(360, 250, 'TO REACH ORBIT', 34, THEME.ink, 'start')}<rect x="360" y="280" width="16" height="64" rx="4" fill="${THEME.accent2}" stroke="${THEME.ink}" stroke-width="4"/>${T(396, 330, '8 KM/S', 50, THEME.accent2, 'start')}` },
- { id: 'b2', w: 'three', t: 8, svg: `${T(360, 470, '99% OF LIGHT SPEED', 34, THEME.ink, 'start')}<rect x="360" y="500" width="590" height="64" rx="4" fill="${THEME.accent}" stroke="${THEME.ink}" stroke-width="4"/><polygon points="640,494 668,494 648,532 670,570 640,570 660,532" fill="${THEME.paper}" stroke="${THEME.ink}" stroke-width="4"/>${T(655, 640, '297,000 KM/S', 54, THEME.accent)}` },
- { id: 'x', w: 'thirtyeight', t: 10, svg: `<g ${an('pulse', .8)}>${sfx(600, 790, '38,000× FASTER', -4, THEME.accent, 70, '#fff')}</g>` },
- { id: 'trap', w: 'trap', t: 12.5, svg: `${barrel(420, 1060, '#4a90d9', 1.3)}${T(420, 1160, 'FUEL', 28)}${arrow(500, 1060, 590, 1060, THEME.ink, 8)}${barrel(670, 1060, '#4a90d9', 1.3)}${T(670, 1160, 'FUEL', 28)}${arrow(750, 1060, 840, 1060, THEME.ink, 8)}${barrel(900, 1060, '#4a90d9', 1.3)}${T(900, 1160, 'FUEL', 28)}${T(630, 960, 'FUEL CARRIES FUEL CARRIES FUEL', 34, THEME.accent)}<g ${an('pulse', .9)}>${sfx(640, 880, 'THE TRAP!', -5, '#e63946', 60, '#fff')}</g>` }
-]})));
-
-// ── 2 THE FUEL TRAP — blueprint ─────────────────────────────────────
-S.push(scene('#0f3d7a', TTS.trap, comicScene({ badge: '2 — THE FUEL TRAP', theme: 'blue', groups: [
- { id: 'frame', w: 'mountain', t: .2, svg: bpFrame('FUEL SHEET 02') },
- { id: 'hike', w: 'mountain', t: .5, svg: `${dr('M60 700 L400 330 L540 470 L760 260 L960 700', 0, 2.4, 5)}<g transform="translate(330 470) rotate(-8)">${stickman(0, 0, [-34, 22], [46, -26], { color: THEME.bpLine, wave: false })}<rect x="-58" y="-132" width="38" height="56" rx="9" fill="${THEME.bpHi}" stroke="${THEME.bpLine}" stroke-width="4"/>${M(-39, -98, 'FOOD', 13, '#0f3d7a')}</g>` },
- { id: 'heavy', w: 'heavier', t: 5.2, svg: `<g transform="translate(700 560)"><g ${an('grow', 1)}><rect x="-60" y="-96" width="120" height="150" rx="18" fill="${THEME.bpHi}" stroke="${THEME.bpLine}" stroke-width="5"/>${M(0, -10, 'FOOD', 26, '#0f3d7a')}</g></g>${M(500, 770, 'MORE FOOD = MORE WEIGHT', 30, THEME.bpHi)}` },
- { id: 'chart', w: 'speed', t: 8.5, svg: `${dr('M120 1370 V900 M120 1370 H900', 0, 1.4, 4)}${dr('M120 1360 Q520 1350 700 1250 T860 900', .6, 2.2, 6, THEME.bpHi)}${M(520, 1415, 'SPEED →', 24, THEME.bpLine)}<text x="80" y="1130" font-size="24" font-family="${FM}" font-weight="bold" fill="${THEME.bpLine}" text-anchor="middle" transform="rotate(-90 80 1130)">FUEL NEEDED →</text><circle cx="260" cy="1356" r="12" fill="#7fe0ff"/>${M(260, 1320, 'ORBIT', 22, '#7fe0ff')}${M(800, 880, 'LIGHT SPEED ↑', 24, THEME.bpHi)}` },
- { id: 'univ', w: 'universe', t: 13.4, svg: `<g ${an('pulse', .9)}>${sfx(500, 830, 'MORE THAN THE UNIVERSE', -3, THEME.bpHi, 46, THEME.ink)}</g>${sfx(330, 950, 'ROCKETS: OUT', 3, '#ff5a4a', 60, '#fff')}` }
-]})));
-
-// ── 3 ION ENGINES — paper ───────────────────────────────────────────
-S.push(scene(THEME.paper, TTS.ions, comicScene({ badge: '3 — SWAP FIRE FOR IONS', badgeColor: THEME.accent2, groups: [
- { id: 'ion', w: 'ions', t: .4, svg: `${card(60, 90, 220, 140, '#e8eefc')}${T(170, 170, 'ION', 46, THEME.accent2)}${T(170, 210, 'ENGINE', 28)}${[0, 1, 2, 3, 4, 5].map(i => `<circle cx="290" cy="${110 + i * 22}" r="8" fill="#2c6bd5" ${an('drift', 1.2, i * .2, 'center', '--dx:160px;')}/>`).join('')}${T(500, 150, 'ATOMS OUT ~10× FASTER', 30, THEME.ink, 'start')}${T(500, 195, 'THAN A CHEMICAL ROCKET', 26, THEME.ink, 'start')}` },
- { id: 'tiny', w: 'tiny', t: 4.2, svg: `${arrow(640, 330, 820, 330, THEME.accent, 5)}${T(730, 300, '50 N', 40, THEME.accent)}<g ${an('wobble', .6)}>${sfx(560, 410, 'TINY PUSH', -4, THEME.accent, 56, '#fff')}</g>` },
- { id: 'jet', w: 'jumbo', t: 6.2, svg: `<ellipse cx="620" cy="800" rx="340" ry="58" fill="#fff" stroke="${THEME.ink}" stroke-width="6"/><polygon points="900,780 990,690 1010,690 960,800" fill="${THEME.accent}" stroke="${THEME.ink}" stroke-width="6" stroke-linejoin="round"/><polygon points="560,820 760,820 640,980 560,980" fill="#dfe3ea" stroke="${THEME.ink}" stroke-width="6" stroke-linejoin="round"/><ellipse cx="640" cy="945" rx="40" ry="22" fill="#9aa3ae" stroke="${THEME.ink}" stroke-width="5"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<circle cx="${400 + i * 46}" cy="790" r="9" fill="#7fc4ff" stroke="${THEME.ink}" stroke-width="3"/>`).join('')}${stickman(230, 1010, [-30, 20], [78, -60], { sweat: true, wide: false })}<g ${an('shake', .12)}><line x1="310" y1="912" x2="330" y2="800" stroke="${THEME.ink}" stroke-width="5"/></g>${T(620, 1060, '70-TON JUMBO JET', 28, THEME.ink, 'middle', FM, 'font-weight="bold"')}` },
- stat('s1', 60, 1150, 280, '70 TONS', 'THE SHIP', 11.2, 'newtons', THEME.ink),
- stat('s2', 360, 1150, 280, '50 N', 'ENGINE THRUST', 11.6, 'newtons', THEME.accent),
- stat('s3', 660, 1150, 300, '39 DAYS', 'TO 2.4 KM/S', 12.6, 'kilometers', THEME.accent2)
-]})));
-
-// ── 4 POWER — blueprint ─────────────────────────────────────────────
-const eng = (cx, cy, i) => `<g transform="translate(${cx} ${cy})">${dr('M-22 -30 H22 L34 20 H-34 Z', i * .06, .8, 3)}<g transform="translate(0 20)">${flameSvg(34, 12, .2)}</g></g>`;
-S.push(scene('#0f3d7a', TTS.power, comicScene({ badge: '4 — HUNGRY ENGINES', theme: 'blue', groups: [
- { id: 'frame', w: 'hungry', t: .2, svg: bpFrame('POWER SHEET 04') },
- { id: 'engs', w: 'hungry', t: .5, svg: `${[...Array(20)].map((_, i) => eng(130 + (i % 10) * 82, 190 + Math.floor(i / 10) * 110, i)).join('')}${M(500, 400, '20 ION ENGINES', 32, THEME.bpHi)}` },
- { id: 'plant', w: 'fifteen', t: 5, svg: `${plant(240, 760, 1.1)}${M(240, 900, '15 MILLION WATTS', 30, THEME.bpHi)}${arrow(240, 440, 240, 590, THEME.bpHi, 6)}` },
- { id: 'no', w: 'trick', t: 8.6, svg: `${dr('M90 560 L400 880 M400 560 L90 880', 0, .8, 12, '#ff5a4a')}${sfx(250, 1000, 'DON\'T CARRY IT', -3, '#ff5a4a', 50, '#fff')}` },
- { id: 'sun', w: 'sun', t: 11.4, svg: `${sunIcon(780, 700, 70)}${plant(780, 1010, .7)}${M(780, 1120, 'PARK THE POWER HERE', 26, THEME.bpHi)}${arrow(560, 620, 680, 680, THEME.bpHi, 6)}${M(560, 590, 'FLY TO IT', 26, THEME.bpLine)}` }
-]})));
-
-// ── 6 HEAT — blueprint ──────────────────────────────────────────────
-const layer = (x, w, col, label, y2 = 1060) => `${dr(`M${x} 440 H${x + w} V${y2} H${x} Z`, 0, 1.4, 4, col)}<rect x="${x}" y="440" width="${w}" height="${y2 - 440}" fill="${col}" opacity=".18"/>${M(x + w / 2, 420, label, 20, col)}`;
-S.push(scene('#0f3d7a', TTS.heat, comicScene({ badge: '6 — SURVIVE THE HEAT', theme: 'blue', groups: [
- { id: 'frame', w: 'heat', t: .2, svg: bpFrame('THERMAL SHEET 06') },
- { id: 'rays', w: 'heat', t: .5, svg: `${[560, 680, 800, 920].map((y, i) => `<line x1="60" y1="${y}" x2="230" y2="${y}" stroke="${THEME.bpHi}" stroke-width="8" stroke-linecap="round" ${an('flow dash', .6, i * .1)}/>`).join('')}${sunIcon(120, 300, 50)}` },
- { id: 'hot', w: 'cooks', t: 4.5, svg: `<g ${an('pulse', .9)}>${card(60, 1130, 300, 130, '#fff')}${T(210, 1195, '283°C', 62, '#e63946')}${T(210, 1235, 'PLAIN PANEL', 22, THEME.ink, 'middle', FM, 'font-weight="bold"')}</g>` },
- { id: 'parker', w: 'parker', t: 7, svg: `${card(400, 1130, 300, 130, '#fff')}${T(550, 1190, 'PARKER PROBE', 32, THEME.ink)}${T(550, 1235, 'SURVIVES WORSE', 24, THEME.accent, 'middle', FM, 'font-weight="bold"')}` },
- { id: 'shade', w: 'shade', t: 10.4, svg: `${layer(260, 60, '#cfd6de', 'SHADE')}` },
- { id: 'glass', w: 'glass', t: 12.4, svg: `${layer(380, 60, '#7fe0ff', 'GLASS')}${M(410, 1100, 'BOUNCES HEAT', 18, '#7fe0ff')}` },
- { id: 'panel', w: 'panel', t: 14, svg: `${layer(500, 90, '#2c6bd5', 'PANEL')}` },
- { id: 'water', w: 'pressurized', t: 14.4, svg: `${layer(650, 60, '#4dd0ff', 'WATER')}<line x1="680" y1="450" x2="680" y2="1050" stroke="#4dd0ff" stroke-width="8" ${an('flow dash', .6)}/>${M(680, 1100, 'LOOP', 18, '#4dd0ff')}` },
- { id: 'rad', w: 'radiator', t: 11, svg: `${layer(790, 120, '#ffb36b', 'RADIATOR')}${[500, 560, 620, 680, 740, 800, 860, 920, 980].map(y => `<line x1="790" y1="${y}" x2="910" y2="${y}" stroke="#ffb36b" stroke-width="4"/>`).join('')}` }
-]})));
-
-// ── 7 SCALE — paper ─────────────────────────────────────────────────
-S.push(scene(THEME.paper, TTS.scale, comicScene({ badge: '7 — NOW MAKE IT HUGE', badgeColor: THEME.accent, groups: [
- { id: 'ny', w: 'huge', t: .4, svg: `<rect x="60" y="200" width="265" height="265" fill="#e9d9b8" stroke="${THEME.ink}" stroke-width="6"/>${[0, 1, 2, 3, 4].map(i => `<rect x="${86 + i * 46}" y="${420 - (i % 3) * 40 - 30}" width="32" height="${70 + (i % 3) * 40}" fill="#8a8f96" stroke="${THEME.ink}" stroke-width="3"/>`).join('')}${T(192, 520, 'NEW YORK CITY', 26)}${T(192, 552, '783 KM²', 30, THEME.accent)}` },
- { id: 'st', w: 'thousand', t: 1.8, svg: `<rect x="400" y="185" width="300" height="300" fill="#2c4a8a" stroke="${THEME.ink}" stroke-width="6"/>${[...Array(5)].map((_, i) => `<line x1="${400 + i * 60}" y1="185" x2="${400 + i * 60}" y2="485" stroke="#9fc4ff" stroke-width="2"/><line x1="400" y1="${185 + i * 60}" x2="700" y2="${185 + i * 60}" stroke="#9fc4ff" stroke-width="2"/>`).join('')}${T(550, 520, 'ONE SOLAR FIELD', 26)}${T(550, 552, '1,000 KM²', 30, THEME.accent)}` },
- { id: 'tw', w: 'trillion', t: 6, svg: `<g ${an('pulse', 1.4)}>${card(60, 640, 880, 160, '#fff')}${T(500, 725, '5.5 TRILLION WATTS', 64, THEME.accent)}${T(500, 775, 'FROM A SINGLE STATION', 26, THEME.ink, 'middle', FM, 'font-weight="bold"')}</g>` },
- { id: 'third', w: 'third', t: 9, svg: `${T(500, 880, 'ALL HUMAN ENERGY USE', 28, THEME.ink, 'middle', FM, 'font-weight="bold"')}<rect x="80" y="900" width="840" height="60" rx="8" fill="#fff" stroke="${THEME.ink}" stroke-width="5"/><rect x="80" y="900" width="280" height="60" rx="8" fill="${THEME.accent}" stroke="${THEME.ink}" stroke-width="5" ${an('growx', 1.2, 0, 'left')}/>${T(220, 1000, '≈ ONE THIRD', 34, THEME.accent)}` },
- { id: 'years', w: 'two', t: 13, svg: `${card(80, 1060, 380, 190, '#fff')}${T(270, 1135, '4 STATIONS', 40)}${T(270, 1190, '× 2 YEARS', 40, THEME.accent2)}${arrow(480, 1155, 560, 1155, THEME.ink, 8)}${card(580, 1060, 340, 190, '#fff')}${T(750, 1135, '≈ 1 YEAR', 44, THEME.accent)}${T(750, 1190, 'OF WORLD ENERGY', 26, THEME.ink, 'middle', FM, 'font-weight="bold"')}` },
- { id: 'ton', w: 'ton', t: 16.5, svg: `<g ${an('pulse', .8)}>${sfx(500, 1340, 'FOR ONE TON!', -3, THEME.accent, 64, '#fff')}</g>` }
-]})));
-
-// ── 8 SHRINK — blueprint ────────────────────────────────────────────
-S.push(scene('#0f3d7a', TTS.shrink, comicScene({ badge: '8 — SHRINK THE PASSENGER', theme: 'blue', groups: [
- { id: 'frame', w: 'cheat', t: .2, svg: bpFrame('PAYLOAD SHEET 08') },
- { id: 'ship', w: 'passenger', t: 2.2, svg: `${dr('M200 560 H340 V760 H200 Z', 0, 1.2, 5)}${dr('M160 620 H200 M340 620 H380 M160 700 H200 M340 700 H380', .6, .8, 5, THEME.bpSoft)}${M(270, 810, 'BIG SHIP', 26)}${M(270, 845, '10 TONS', 30, THEME.bpHi)}` },
- { id: 'kg', w: 'kilogram', t: 3.6, svg: `${dr('M640 700 H700 V740 H640 Z', 0, .8, 4)}${dr('M620 620 H720 V700 H620 Z', .3, .8, 3, THEME.bpSoft)}${M(670, 810, 'PROBE', 26)}${M(670, 845, '1 KG', 30, THEME.bpHi)}` },
- { id: 'e', w: 'electricity', t: 9, svg: `<g ${an('pulse', 1.4)}>${card(60, 940, 880, 170, '#fff')}${T(500, 1025, '0.7 EXAJOULES', 64, THEME.accent)}${T(500, 1075, '≈ 2 DAYS OF THE WORLD\'S ELECTRICITY', 26, THEME.ink, 'middle', FM, 'font-weight="bold"')}</g>` },
- { id: 'few', w: 'few', t: 12, svg: `${M(500, 1180, 'STATIONS SAVE IT UP IN A FEW DAYS', 26, THEME.bpHi)}` },
- { id: 'swarm', w: 'swarm', t: 14, svg: `${[...Array(60)].map((_, i) => `<g ${an('drift', 4 + (i % 5), -i * .3, 'center', `--dx:${700 + (i % 7) * 40}px;`)}><circle cx="${60 + (i * 13) % 200}" cy="${1260 + (i % 6) * 18}" r="5" fill="${THEME.bpHi}"/></g>`).join('')}${M(420, 1345, 'A SWARM OF TINY PROBES', 30, THEME.bpLine)}` }
-]})));
-
-// ── 9 THE SHOVE — paper ─────────────────────────────────────────────
-const gbar = (id, x, h, col, big, sub, wd, t) => ({ id, x, y: 1320, w: wd, t, svg: `<rect x="-70" y="${-h}" width="140" height="${h}" rx="8" fill="${col}" stroke="${THEME.ink}" stroke-width="6" ${an('growy', 1.4, 0, 'bottom')}/>${T(0, -h - 70, big, 44, col === '#e63946' ? '#e63946' : THEME.ink)}${T(0, -h - 36, sub, 22, THEME.ink, 'middle', FM, 'font-weight="bold"')}` });
-S.push(scene(THEME.paper, TTS.shove, comicScene({ badge: '9 — THE SHOVE', badgeColor: THEME.accent, groups: [
- { id: 'axis', always: true, svg: `<line x1="40" y1="1320" x2="960" y2="1320" stroke="${THEME.ink}" stroke-width="6"/>${T(500, 1370, 'LOG SCALE · EACH STEP UP = 10× MORE', 22, THEME.ink, 'middle', FM, 'font-weight="bold"')}` },
- gbar('rail', 770, 1020, '#e63946', '4.5 BILLION G', 'THOUSAND-KM RAILGUN', 'railgun', .5),
- gbar('pilot', 170, 110, '#2c6b5a', '9 G', 'PILOT BLACKS OUT', 'pilot', 6),
- gbar('chip', 470, 560, '#ffb347', '~100,000 G', 'TOUGHEST CHIPS', 'chips', 8.5),
- { id: 'gentle', w: 'gentle', t: 12.5, svg: `<g ${an('pulse', .9)}>${sfx(300, 520, 'PUSH GENTLY. PUSH LONG.', -3, THEME.accent2, 46, '#fff')}</g>` }
-]})));
-
-// ── 11 TIME BENDS — blueprint ───────────────────────────────────────
-const clock = (cx, cy, label, hand, col) => `<circle cx="${cx}" cy="${cy}" r="170" fill="none" stroke="${THEME.bpLine}" stroke-width="6"/>${[...Array(12)].map((_, i) => `<line x1="${cx}" y1="${cy - 150}" x2="${cx}" y2="${cy - 130}" stroke="${THEME.bpSoft}" stroke-width="5" transform="rotate(${i * 30} ${cx} ${cy})"/>`).join('')}<g ${an('spin', hand, 0, [cx, cy])}><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 135}" stroke="${col}" stroke-width="9" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="12" fill="${col}"/>${M(cx, cy - 205, label, 32, col)}`;
-S.push(scene('#0f3d7a', TTS.time, comicScene({ badge: '11 — TIME BENDS', theme: 'blue', groups: [
- { id: 'frame', w: 'stretches', t: .2, svg: bpFrame('RELATIVITY SHEET 11') },
- { id: 'ce', w: 'slow', t: 3.6, svg: `${clock(270, 480, 'EARTH', 0.9, THEME.bpHi)}` },
- { id: 'cp', w: 'slow', t: 4, svg: `${clock(730, 480, 'PROBE', 8, '#7fe0ff')}` },
- { id: 'e4', w: 'four', t: 7.6, svg: `${M(270, 740, '4.5 YEARS', 48, THEME.bpHi)}` },
- { id: 'p6', w: 'six', t: 11, svg: `${M(730, 740, '6 MONTHS', 48, '#7fe0ff')}` },
- { id: 'sq', w: 'squeezed', t: 14.4, svg: `${M(500, 880, 'THE DISTANCE GETS SQUEEZED', 28, THEME.bpLine)}${M(150, 960, 'EARTH MEASURES', 22, THEME.bpSoft, 'start')}<rect x="150" y="980" width="760" height="40" fill="${THEME.bpHi}" ${an('growx', 1, 0, 'left')}/>${M(150, 1100, 'THE PROBE SEES', 22, THEME.bpSoft, 'start')}<rect x="150" y="1120" width="86" height="40" fill="#7fe0ff" ${an('growx', 1.6, .6, 'left')}/>${M(520, 1150, '÷ 9', 40, '#7fe0ff', 'start')}` }
-]})));
-
-// ── 13 DUST — paper ─────────────────────────────────────────────────
-S.push(scene(THEME.paper, TTS.dust, comicScene({ badge: '13 — DUST', badgeColor: '#e63946', groups: [
- { id: 'd1', w: 'dust', t: .4, svg: `<circle cx="150" cy="300" r="5" fill="${THEME.ink}"/>${T(150, 380, '1/1000 MM', 26, THEME.ink, 'middle', FM, 'font-weight="bold"')}` },
- { id: 'bullet', w: 'bullet', t: 3.6, svg: `${arrow(230, 300, 380, 300, THEME.ink, 7)}<g transform="translate(520 300)"><path d="M-70 -18 H30 Q80 -18 80 0 Q80 18 30 18 H-70 Z" fill="#c8a24a" stroke="${THEME.ink}" stroke-width="5"/></g>${T(520, 380, 'LIKE A BULLET', 34, THEME.accent)}` },
- { id: 'd2', w: 'hundredth', t: 6.6, svg: `<circle cx="150" cy="600" r="12" fill="${THEME.ink}"/>${T(150, 680, '1/100 MM', 26, THEME.ink, 'middle', FM, 'font-weight="bold"')}` },
- { id: 'gren', w: 'grenade', t: 8, svg: `${arrow(230, 600, 380, 600, THEME.ink, 7)}<g transform="translate(520 600)"><circle r="46" fill="#5d6b3a" stroke="${THEME.ink}" stroke-width="6"/><rect x="-14" y="-72" width="28" height="30" fill="#8a8f96" stroke="${THEME.ink}" stroke-width="5"/><path d="M14 -64 q40 -20 52 16" fill="none" stroke="${THEME.ink}" stroke-width="5"/></g>${T(520, 700, 'LIKE A HAND GRENADE', 34, THEME.accent)}` },
- { id: 'near', w: 'nearly', t: 11.4, svg: `<g ${an('pulse', .9)}>${sfx(500, 820, 'NEARLY EMPTY ≠ EMPTY', -3, '#e63946', 54, '#fff')}</g>` },
- { id: 'shield', w: 'shield', t: 13.4, svg: `<g transform="translate(330 1080)"><polygon points="0,-90 -60,0 0,90 40,60 40,-60" fill="#bfe6ff" stroke="${THEME.ink}" stroke-width="6" stroke-linejoin="round"/>${T(-10, 150, 'ICE SHIELD', 28)}${sparks(-70, 0, 8, THEME.fireHi, 26, .5)}</g><g transform="translate(460 1080)"><rect x="0" y="-60" width="120" height="120" fill="#c9ced6" stroke="${THEME.ink}" stroke-width="6"/><rect x="120" y="-40" width="26" height="80" fill="#2c6bd5" stroke="${THEME.ink}" stroke-width="5"/>${T(60, 150, 'PROBE', 28)}</g>` },
- { id: 'k', w: 'thousand', t: 16.2, svg: `${[...Array(40)].map((_, i) => `<circle cx="${640 + (i % 10) * 32}" cy="${1010 + Math.floor(i / 10) * 32}" r="9" fill="${i % 7 === 0 ? '#e63946' : THEME.accent2}" opacity="${i % 7 === 0 ? .35 : 1}"/>`).join('')}${T(800, 1170, 'SEND A THOUSAND', 30, THEME.ink)}${T(800, 1210, 'SOME WILL SURVIVE', 24, THEME.accent2, 'middle', FM, 'font-weight="bold"')}` }
-]})));
-
-// ── 15 PEOPLE — paper ───────────────────────────────────────────────
-S.push(scene(THEME.paper, TTS.people, comicScene({ badge: '15 — AND HUMANS?', badgeColor: THEME.accent2, groups: [
- { id: 'ax', w: 'human', t: .3, svg: `<line x1="100" y1="1180" x2="940" y2="1180" stroke="${THEME.ink}" stroke-width="6"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<line x1="${100 + i * 100}" y1="1170" x2="${100 + i * 100}" y2="1190" stroke="${THEME.ink}" stroke-width="4"/>${T(100 + i * 100, 1225, i, 24, THEME.ink, 'middle', FM, 'font-weight="bold"')}`).join('')}${T(520, 1275, 'LIGHT-YEARS FROM EARTH', 26, THEME.ink, 'middle', FM, 'font-weight="bold"')}<circle cx="100" cy="1180" r="24" fill="#2c6bd5" stroke="${THEME.ink}" stroke-width="5"/>${T(100, 1140, 'EARTH', 22)}` },
- { id: 'run', w: 'gentle', t: 3, svg: `${T(500, 400, 'RUNWAY FOR A GENTLE 1 G PUSH', 34, THEME.ink)}<rect x="100" y="430" width="700" height="80" rx="6" fill="${THEME.accent}" stroke="${THEME.ink}" stroke-width="5" ${an('growx', 1.6, 0, 'left')}/>${T(450, 485, '≈ 7 LIGHT-YEARS', 44, '#fff')}` },
- { id: 'star', w: 'farther', t: 8.4, svg: `<line x1="537" y1="540" x2="537" y2="1180" stroke="${THEME.accent2}" stroke-width="5" stroke-dasharray="14 10"/><polygon points="537,1100 549,1128 580,1132 556,1152 563,1182 537,1166 511,1182 518,1152 494,1132 525,1128" fill="${THEME.fireHi}" stroke="${THEME.ink}" stroke-width="4" transform="translate(0 -90)"/>${T(537, 960, 'NEAREST STAR: 4.4 LY', 28, THEME.accent2)}<g ${an('pulse', .9)}>${sfx(500, 700, 'LONGER THAN THE TRIP!', -3, '#e63946', 50, '#fff')}</g>` },
- { id: 'home', x: 150, y: 1010, w: 'stay', t: 12, svg: `${stickman(0, 0, [-30, 10], [56, -64], { wave: true, wide: true })}${T(40, 60, 'STAY HOME', 30, THEME.accent, 'middle')}` },
- { id: 'sw', x: 700, y: 930, w: 'swarm', t: 14, svg: `${[...Array(14)].map((_, i) => `<g ${an('drift', 2.4, -i * .2, 'center', '--dx:160px;')}><circle cx="${(i % 4) * 14}" cy="${Math.floor(i / 4) * 16}" r="5" fill="${THEME.accent2}"/></g>`).join('')}${T(60, 120, 'THE SWARM GOES FIRST', 26, THEME.accent2, 'middle', FM, 'font-weight="bold"')}` }
-]})));
-
-// ── 16 VERDICT + CTA — paper ────────────────────────────────────────
-const row = (id, y, label, val, col, wd, t) => ({ id, y, w: wd, t, svg: `${card(80, 0, 840, 120, '#fff')}${T(120, 74, label, 30, THEME.ink, 'start', FM, 'font-weight="bold"')}${T(880, 78, val, 40, col, 'end')}` });
-S.push(scene(THEME.paper, TTS.verdict, comicScene({ badge: 'SO… POSSIBLE?', badgeColor: THEME.accent, groups: [
- row('r1', 200, 'ON PAPER', 'YES', THEME.accent2, 'paper', .4),
- row('r2', 350, 'PHYSICS', 'ALLOWED', THEME.accent2, 'physics', 3.4),
- row('r3', 500, 'ENGINEERING', 'WILD', '#d98b00', 'engineering', 5.6),
- row('r4', 650, 'STARSHOT (REAL)', '20% LIGHT SPEED', THEME.accent, 'starshot', 11.6),
- { id: 'next', w: 'stop', t: 15.2, svg: `<g transform="translate(500 920)"><g ${an('pulse', 1)}>${card(-340, -60, 680, 120, THEME.highlight)}${T(0, 20, 'NEXT TIME: HOW DO YOU STOP?', 36)}</g></g>` },
- { id: 'sub', w: 'subscribe', t: 17.2, svg: `<g transform="translate(500 1180)"><g ${an('pulse', .8)}><rect x="-210" y="-48" width="420" height="96" rx="18" fill="${THEME.accent}" stroke="${THEME.ink}" stroke-width="7"/>${T(0, 20, 'SUBSCRIBE', 58, '#fff')}</g></g><g transform="translate(850 1150)"><g ${an('wobble', .5, 0, [0, -60])}><path d="M-44 20 L-44 -20 Q-44 -64 0 -64 Q44 -64 44 -20 L44 20 Z" fill="${THEME.highlight}" stroke="${THEME.ink}" stroke-width="7"/><circle cx="0" cy="34" r="12" fill="${THEME.ink}"/></g></g>` }
-]})));
-
-// ── cinematic scenes, interleaved with the explainer scenes ─────────
-const RING  = scene('#000', TTS.ring,  cinematicScene(CODE.ring));
-const LASER = scene('#000', TTS.laser, cinematicScene(CODE.laser));
-const VIEW  = scene('#000', TTS.view,  cinematicScene(CODE.view));
-const STOP  = scene('#000', TTS.stop,  cinematicScene(CODE.stop));
-// S so far = [hook, leave, trap, ions, power, heat, scale, shrink, shove, time, dust, people, verdict]
-const ORDER = [S[0], S[1], S[2], S[3], S[4], RING, S[5], S[6], S[7], S[8], LASER, S[9], VIEW, S[10], STOP, S[11], S[12]];
-
-// ── export ──────────────────────────────────────────────────────────
-const TRANS = ['fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'wipe-left', 'fade'];
 module.exports = {
-    output: { title: 'light-speed-99-percent', format: 'portrait', fps: 30, crf: 23, preset: 'medium' },
+    output: { title: 'space-elevator', format: 'portrait', fps: 30, crf: 23, preset: 'medium' },
     defaults: { voice: 'bm_george', speed: 0.94, transition: 'fade', transitionDuration: 0.3 },
-    scenes: ORDER.map((s, i) => Object.assign(s, { transition: TRANS[i] || 'fade' })),
+    scenes: ORDER.map((k, i) => scene('#000', TTS[k], cinematicScene(CODE[k]), TRANS[i])),
 };
