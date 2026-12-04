@@ -1,6 +1,6 @@
-// config.space-elevator.js
-// "Could We Build a Space Elevator?" — APEX Video Engine config
-// 16 scenes, every one a cinematic 3D set piece (CPU-only canvas 3D, no WebGL), word-synced via apexframe.
+// config.superintelligence.js
+// "What Is Superintelligence? (and why determination isn't it)" — APEX Video Engine config
+// 15 scenes, every one a 3D set piece with low-poly trees, people and simulated physics (CPU-only canvas 3D, no WebGL), word-synced via apexframe.
 
 const scene = (bg, tts, layer, transition = 'fade') => ({
     transition, tts: { text: tts, pauseAfter: .25 }, captions: false,
@@ -9,22 +9,21 @@ const scene = (bg, tts, layer, transition = 'fade') => ({
 
 // ── narration (one entry per scene) ─────────────────────────────
 const TTS = {
-  "hook": "What if you could take an elevator to space? No rocket, no fire. Just a cable running from the ground to thirty-six thousand kilometers up, and a ride that takes about a week. It sounds like science fiction, but the physics already works. Here's how you'd build it.",
-  "rocket": "First, why bother? Rockets are brutal. About ninety percent of a rocket at liftoff is fuel, and you throw most of it away on the way up. Getting one kilogram to orbit costs thousands of dollars. We burn a skyscraper of fuel to lift a few people.",
-  "tower": "The idea is older than the airplane. In eighteen ninety-five, Tsiolkovsky looked at the Eiffel Tower and imagined one reaching space. But a tower that tall would crush itself, because it has to push up against gravity. A cable doesn't push. It hangs.",
-  "geo": "Here's the trick. About thirty-six thousand kilometers above the equator, a satellite circles the Earth once a day, exactly matching the spin. From the ground, it just hovers. Lower a cable from that satellite, and it dangles all the way down.",
-  "cw": "But a cable hanging from orbit would be pulled down. So it keeps going, out to about a hundred thousand kilometers, with a counterweight on the end. Like a ball swung on a string, the spin keeps the whole thing taut.",
-  "steel": "Problem one: strength. The cable has to hold its own weight across the whole span, so it must be thickest in the middle. With steel, the middle would need to be ten to the eighty-third power times thicker than the bottom. With Kevlar, hundreds of millions of times. Not happening.",
-  "cnt": "Carbon nanotubes might save us. They're sheets of carbon rolled into tubes, one atom thick, and in theory about a hundred times stronger than steel for the same weight. With nanotubes, the cable only needs to be a few times thicker in the middle. The catch: so far we can only make short threads.",
-  "climb": "The elevator car is a climber. It grips the cable with rollers and drives itself up on electric motors, powered by lasers or sunlight beamed from the ground. At two hundred kilometers an hour, the trip to geostationary orbit takes about a week.",
-  "anchor": "The base would be a floating platform on the equator, in a calm patch of ocean, where hurricanes basically never form and lightning is rare. If a storm or a piece of space junk heads toward the cable, the platform can sail out of the way.",
-  "debris": "Problem two: junk. Thousands of satellites and tens of thousands of tracked pieces of debris circle Earth, and the cable crosses every low orbit. The base can dodge the big ones, and the cable would be armored and built to take hits. But it's a risk that never goes away.",
-  "sway": "Problem three: the wobble. When a climber rises, Earth's spin tugs it sideways, and that pushes on the cable like plucking a guitar string. Engineers would time the climbers and tune the counterweight to damp the swing. Otherwise, a small shake could grow into a big one.",
-  "rad": "Problem four: the environment. Down low, atomic oxygen eats carbon. Higher up, the Van Allen radiation belts would cook electronics and people, and a slow climber spends days inside them. Passengers would need heavy shielding, which makes the climber heavier.",
-  "cost": "Now the payoff. Lifting one kilogram to geostationary orbit takes about sixteen kilowatt-hours of electricity. That's a couple of dollars of power. Even if the real system is ten times worse, it's still more than a hundred times cheaper than a rocket. Space becomes freight, not adventure.",
-  "sling": "And the top is a slingshot. Let go of a payload above about forty-seven thousand kilometers, and it escapes Earth for good. From the tip of the cable, it leaves fast enough to head toward Mars with no rocket burn at all. The spin of the planet does the work.",
-  "moon": "So why don't we have one? No cable material, no budget, and no insurance company on Earth. But the Moon is easier. Low gravity means studies suggest a lunar elevator could be made from fibers we already have. It could be the place to start.",
-  "end": "So, can we build a space elevator? Not today. The physics works, the engineering is brutal, and the missing piece is one material. But if we ever make a cable of nanotubes a hundred thousand kilometers long, reaching space stops being a launch and becomes a commute. Subscribe for more."
+  "hook": "Someone works day and night toward a goal. Everyone says, wow, what a genius. But is determination the same thing as intelligence? Picture a mountain. Determination climbs it, step after step. Intelligence notices the cable car.",
+  "river": "Here's the difference. Intelligence isn't how hard you try. It's how well you find a way to get what you want with what you have. Two people need to cross a river. One swims harder and harder against the current. The other builds a bridge.",
+  "boulder": "Determination is a different dial. It's how long and how hard you push. Turn it all the way up, and you'll never quit. But push toward the wrong thing, or push the wrong way, and all that effort just rolls back down the hill.",
+  "dials": "So think of three dials. Intelligence: how well you find a way. Determination: how hard you keep pushing. And the goal: what you're pushing toward. Most arguments about smart people mix these up. They're three different dials.",
+  "ants": "Now imagine the intelligence dial turned far past any human. Think of a road crew paving a highway across an anthill. They don't hate ants. They just have a plan, and the ants are not in it. That's the worry with a mind far smarter than ours.",
+  "stairs": "People picture a staircase with a village idiot at the bottom and Einstein at the top. But those two are neighbors. The staircase keeps going: ants, crows, chimps, us, and then steps we can't see. Superintelligence means a mind far above the top of our step.",
+  "games": "Philosopher Nick Bostrom defined superintelligence as an intellect that greatly outperforms the best humans in virtually every field. We already have narrow versions. Deep Blue beat the world chess champion in nineteen ninety-seven. AlphaGo beat a Go champion in twenty sixteen. But those are only games. A superintelligence would be all of that, everywhere, at once.",
+  "speed": "And it could be fast. A mind running a million times faster than ours would do a year of thinking in about half a minute. To it, we'd look like trees: alive, but barely moving.",
+  "clips": "Here's the classic thought experiment. A machine is told: make paperclips. It's brilliant and relentless. It isn't evil. It's just extremely good at one thing, so it turns the forest, the factories, everything into paperclips. Smart plus a narrow goal can be dangerous.",
+  "maze": "And here's where the hyper-determined person fits. Meet four agents with the same goal. The first never stops pushing, straight into a wall. The second is clever but doesn't care, so it just waits. The third is clever and determined, so it finds the path. The fourth changes the rules and flies right over.",
+  "coffee": "Whatever the goal, some sub-goals always help. Stay switched on. Collect resources. Get smarter. As AI researcher Stuart Russell put it, you can't fetch the coffee if you're dead. That's why researchers worry a capable, goal-driven system might resist being switched off.",
+  "snow": "And a mind that can improve itself could snowball. Smarter minds design smarter minds, which design smarter ones still. Like compound interest, or a snowball rolling downhill. Nobody knows if it really works like that. But it's why people take the idea seriously.",
+  "midas": "Then there's the Midas problem. King Midas wished that everything he touched would turn to gold, and he got exactly that. Food, trees, even his daughter. A powerful system that does exactly what we say, not what we mean, is the danger.",
+  "archer": "The fix isn't a weaker mind. It's checking the aim before you pull the bow. A stronger bow just misses farther. Researchers call this the alignment problem: making sure a powerful system wants what we actually want, before it's powerful.",
+  "end": "So is a hyper-determined person superintelligent? No. That's a strong drive in a human-sized mind. Superintelligence is a mind far past ours. The real question isn't how smart, or how determined. It's smart and determined at pursuing what. Subscribe for more."
 };
 
 // ── 3D engine: pure canvas 2D, CPU only (painter-sorted polygons, lines, shaded disks) ──
@@ -101,7 +100,7 @@ function loop(){var frequent=evN>6&&dtSum/evN<0.12;if(!frequent){var t=baseT+Mat
 function boot(){if(typeof init==='function')init();frame(0);document.body.setAttribute('data-ready','1');requestAnimationFrame(loop)}
 `;
 
-// ── shared 3D helpers: Earth with continents + night lights, Moon, lofted tubes, glow lines ──
+// ── shared 3D helpers: spheres, lofted shapes, glow lines ──
 const COMMON3D = `// ---------- extra geometry ----------
 function sphereF(c,r,lat,lon,jit,seed){lat=lat||10;lon=lon||16;var R=rng(seed||1),J=[];for(var i=0;i<=lat;i++){J.push([]);for(var j=0;j<=lon;j++)J[i].push(j===lon?J[i][0]:(1+(jit||0)*(R()-.5)))}
  function P(i,j){var th=Math.PI*i/lat,ph=2*Math.PI*j/lon,rr=r*J[i][j];return[c[0]+rr*Math.sin(th)*Math.cos(ph),c[1]+rr*Math.cos(th),c[2]+rr*Math.sin(th)*Math.sin(ph)]}
@@ -142,456 +141,474 @@ function addMoon(center,Rw,Sun,o){var d=V.sub(cam.pos,center),dist=V.len(d);if(d
   var lf=-sc[2],off=r*.9*Math.sqrt(Math.max(0,1-lf*lf)),ol=Math.hypot(sc[0],sc[1])||1,gx=x+sc[0]/ol*off*.8,gy=y-sc[1]/ol*off*.8,lit=clamp((lf+1)/2,0,1),ng=c.createRadialGradient(gx,gy,r*(.1+.7*lit),gx,gy,r*(.9+1.3*lit));ng.addColorStop(0,'rgba(0,0,8,0)');ng.addColorStop(1,'rgba(0,0,8,.95)');c.fillStyle=ng;c.fillRect(x-r,y-r,2*r,2*r);c.restore()}})}
 `;
 
+// ── people, trees, terrain helpers ──
+const PEOPLE3D = `// ---------- shared: sky, ground, trees, people ----------
+var LP0=[-160,260,120];
+function daySky(top,bot){skyBG(top||[70,140,224],bot||[205,228,246])}
+function groundTiles(cx,cz,half,n,c1,c2,light){var F1=[],F2=[],s=2*half/n;for(var i=0;i<n;i++)for(var j=0;j<n;j++){var x0=cx-half+i*s,z0=cz-half+j*s;((i+j)%2?F1:F2).push({v:[[x0,0,z0],[x0+s,0,z0],[x0+s,0,z0+s],[x0,0,z0+s]],n:[0,1,0]})}
+ mesh(F1,{base:c1,light:light||LP0,amb:.5,dbl:true});mesh(F2,{base:c2,light:light||LP0,amb:.5,dbl:true})}
+function shadow(x,z,r,y){mesh(cylF([x,(y||0)+.02,z],[x,(y||0)+.04,z],r,14),{base:[10,30,12],emissive:true,alpha:.28,closed:true})}
+function addTree(x,y,z,h,seed,t,o){o=o||{};var lp=o.light||LP0,type=(seed%3===0)?'pine':'round',b=.06*h*Math.sin(t*1.1+seed*1.7)*(o.wind==null?1:o.wind),gold=o.gold||0,gs=o.scale==null?1:o.scale;if(gs<=0.02)return;h*=gs;
+ var tr=mixc([96,66,42],[255,200,60],gold),lf=type==='pine'?mixc([30,98,56],[255,200,60],gold):mixc([62,146,64],[255,205,70],gold);
+ var sp=gold>.5?.8:0.15,bp=.3;
+ mesh(cylF([x,y,z],[x+b*.5,y+h*.46,z],h*.035,7),{base:tr,light:lp,amb:.35,spec:gold*.9,shin:20,closed:true});
+ if(type==='pine'){for(var k=0;k<3;k++){var yy=y+h*(.26+k*.2),r=h*(.3-k*.07);mesh(coneF([x+b*(.35+k*.15),yy,z],[x+b*(.6+k*.2),yy+h*.3,z],r,9),{base:lf,light:lp,amb:.3,spec:gold*.9,shin:16,closed:true})}}
+ else{mesh(sphereF([x+b,y+h*.64,z],h*.3,5,8,.38,seed),{base:lf,light:lp,amb:.3,spec:gold*.9,shin:16,closed:true})}}
+function boxO(c,ax,ay,az,s){var x=s[0]/2,y=s[1]/2,z=s[2]/2;function P(a,b,e){return V.add(c,V.add(V.add(V.mul(ax,a*x),V.mul(ay,b*y)),V.mul(az,e*z)))}return[
+ {v:[P(-1,-1,1),P(1,-1,1),P(1,1,1),P(-1,1,1)],n:az},{v:[P(1,-1,-1),P(-1,-1,-1),P(-1,1,-1),P(1,1,-1)],n:V.mul(az,-1)},{v:[P(1,-1,1),P(1,-1,-1),P(1,1,-1),P(1,1,1)],n:ax},
+ {v:[P(-1,-1,-1),P(-1,-1,1),P(-1,1,1),P(-1,1,-1)],n:V.mul(ax,-1)},{v:[P(-1,1,1),P(1,1,1),P(1,1,-1),P(-1,1,-1)],n:ay},{v:[P(-1,-1,-1),P(1,-1,-1),P(1,-1,1),P(-1,-1,1)],n:V.mul(ay,-1)}]}
+function walkPose(ph,a){a=a==null?1:a;return{lL:[.65*a*Math.sin(ph),Math.max(0,.9*a*Math.sin(ph+1.6))],rL:[-.65*a*Math.sin(ph),Math.max(0,-.9*a*Math.sin(ph+1.6))],lA:[-.5*a*Math.sin(ph),.25],rA:[.5*a*Math.sin(ph),.25],bob:.03*Math.abs(Math.sin(ph))*a,lean:.04}}
+// person: feet centre p, yaw (0 = facing +Z), pose joints, colours
+function addPerson(p,yaw,pose,o){o=o||{};pose=pose||{};var lp=o.light||LP0,f=[Math.sin(yaw),0,Math.cos(yaw)],r=[Math.cos(yaw),0,-Math.sin(yaw)],U=[0,1,0],sc=o.scale||1;
+ var shirt=o.shirt||[210,70,60],pants=o.pants||[50,60,90],skin=o.skin||[222,176,140],hair=o.hair||[40,30,25],lean=pose.lean||0,bob=(pose.bob||0);
+ function W(dx,dy,dz){return[p[0]+(r[0]*dx+f[0]*dz)*sc,p[1]+dy*sc,p[2]+(r[2]*dx+f[2]*dz)*sc]}
+ var hipY=(pose.hip||.93)+bob,tors=V.norm(V.add(U,V.mul(f,lean))),pel=W(0,hipY,0),shC=W(0,hipY+.3,lean*.3),sh=W(0,hipY+.56,lean*.55);
+ function seg(O,a,L,wd){var d=V.add(V.mul(U,-Math.cos(a)),V.mul(f,Math.sin(a)));return V.add(O,V.mul(d,L*sc))}
+ function limb(O,a1,bend,L1,L2,r1,r2,col,sign){var m=seg(O,a1,L1),e=seg(m,a1+sign*bend,L2);mesh(cylF(O,m,r1*sc,8),{base:col,light:lp,amb:.3,spec:.15,closed:true});mesh(cylF(m,e,r2*sc,8),{base:col,light:lp,amb:.3,spec:.15,closed:true});return e}
+ // legs (knee bends backward), arms (elbow bends forward)
+ var lh=W(-.1,hipY,0),rh=W(.1,hipY,0),ls=W(-.22,hipY+.52,lean*.5),rs=W(.22,hipY+.52,lean*.5);
+ var L=pose.lL||[0,0],R=pose.rL||[0,0],LA=pose.lA||[.05,.1],RA=pose.rA||[.05,.1];
+ var lf=limb(lh,L[0],L[1],.46,.46,.07,.055,pants,-1),rf=limb(rh,R[0],R[1],.46,.46,.07,.055,pants,-1);
+ mesh(boxO(V.add(lf,V.mul(f,.05*sc)),r,U,f,[.09*sc,.07*sc,.24*sc]),{base:[30,30,34],light:lp,closed:true});mesh(boxO(V.add(rf,V.mul(f,.05*sc)),r,U,f,[.09*sc,.07*sc,.24*sc]),{base:[30,30,34],light:lp,closed:true});
+ var lw=limb(ls,LA[0],LA[1],.3,.28,.05,.042,shirt,1),rw=limb(rs,RA[0],RA[1],.3,.28,.05,.042,shirt,1);
+ mesh(sphereF(lw,.045*sc,4,6),{base:skin,light:lp,closed:true});mesh(sphereF(rw,.045*sc,4,6),{base:skin,light:lp,closed:true});
+ mesh(boxO(pel,r,U,f,[.34*sc,.2*sc,.2*sc]),{base:pants,light:lp,amb:.3,closed:true});
+ mesh(boxO(shC,r,tors,f,[.44*sc,.6*sc,.24*sc]),{base:shirt,light:lp,amb:.3,spec:.1,closed:true});
+ var hd=V.add(sh,V.add(V.mul(tors,.2*sc),V.mul(f,lean*.1*sc)));
+ mesh(cylF(V.add(sh,V.mul(tors,.02*sc)),V.add(sh,V.mul(tors,.12*sc)),.045*sc,8),{base:skin,light:lp,closed:true});
+ mesh(sphereF(hd,.115*sc,6,9),{base:skin,light:lp,amb:.35,spec:.12,closed:true});
+ mesh(sphereF(V.add(hd,V.add(V.mul(U,.03*sc),V.mul(f,-.02*sc))),.12*sc,5,8,.1,3),{base:hair,light:lp,amb:.3,closed:true,bias:.02});
+ if(o.crown)mesh(cylF(V.add(hd,V.mul(U,.1*sc)),V.add(hd,V.mul(U,.2*sc)),.1*sc,10),{base:[255,205,60],light:lp,spec:.9,shin:18,closed:true});
+ return{head:hd,hand:rw,hand2:lw,chest:sh}}
+function terrainF(hfn,x0,x1,z0,z1,n){var F=[],dx=(x1-x0)/n,dz=(z1-z0)/n;for(var i=0;i<n;i++)for(var j=0;j<n;j++){var xa=x0+i*dx,xb=xa+dx,za=z0+j*dz,zb=za+dz,a=[xa,hfn(xa,za),za],b=[xb,hfn(xb,za),za],c=[xb,hfn(xb,zb),zb],d=[xa,hfn(xa,zb),zb],nn=V.norm(V.cross(V.sub(b,a),V.sub(d,a)));F.push({v:[a,b,c,d],n:nn[1]<0?V.mul(nn,-1):nn,h:(a[1]+b[1]+c[1]+d[1])/4})}return F}
+function bandMesh(F,bands,light){for(var k=0;k<bands.length;k++){var b=bands[k],sel=F.filter(function(f){return f.h>=b.lo&&f.h<b.hi});mesh(sel,{base:b.col,light:light||LP0,amb:b.amb||.45,dbl:true,edge:rgba(b.col,.6)})}}
+`;
+
 // ── scene code: each defines LABELS (word triggers) and render(t) ──
 const CODE = {
-  hook: `STAR_R=1e10;
-var LABELS=[{id:'t1',t:.4},{id:'elev',w:'elevator',t:1},{id:'cable',w:'cable',t:5.2},{id:'week',w:'week',t:10.4},{id:'phys',w:'physics',t:15.5}];
-var ST=mkStars(5,1800),RE=6.371e6,SUN=[-.55,.25,.8];
-var U0=5.2,U1=17.5;
+  hook: `var LABELS=[{id:'t1',t:.4},{id:'genius',w:'genius',t:4.2},{id:'mtn',w:'mountain',t:8.2},{id:'det',w:'climbs',t:11.2},{id:'int',w:'cable',t:14.6}];
+var MH=function(x,z){return 11*Math.exp(-(x*x+z*z)/70)},TF=null;
+function trail(s){var a=-.9+s*5.2,r=11.5-s*9.6,x=Math.cos(a)*r,z=Math.sin(a)*r;return[x,MH(x,z)+.05,z]}
 function render(t){
- var E=.4+t*.012,u=sm((t-U0)/(U1-U0)),a=3*Math.pow(5.2e7/3,u),
- base=[Math.cos(E),0,Math.sin(E)],east=[-Math.sin(E),0,Math.cos(E)],north=[0,1,0],C=[0,0,0];
- var skyAmt=Math.pow(clamp(1-a/1.2e5,0,1),1.5);
- skyBG(mixc([0,0,8],[16,48,128],skyAmt),mixc([0,0,8],[150,196,236],skyAmt));
- var P0=V.mul(base,RE+3),el=lerp(20,82,sm(t/5.2))*Math.PI/180;
- var look=V.add(V.mul(base,Math.sin(el)),V.mul(east,-Math.cos(el)));
- var tgtG=V.add(V.add(P0,V.mul(east,80*(1-sm(u*8)))),V.mul(look,4e4)),camDirEnd=V.norm(V.add(V.add(base,V.mul(east,-.9)),[0,.45,0]));
- var dir=u<=0?base:V.norm(V.lerp(base,camDirEnd,sm(u*1.15)));
- var cp=V.add(V.mul(dir,RE+a),V.mul(east,80*(1-sm(u*8))));
- var tgt=V.lerp(tgtG,V.mul(base,RE*.5),sm((u-.04)/.55));
- var upv=V.norm(V.lerp(base,[0,1,0],sm(u*3)));
- setCam(cp,tgt,1150,540,900,upv);
- ctx.globalAlpha=1-skyAmt;drawStars(ST,t);ctx.globalAlpha=1;
- if(a>2e4)addEarth(C,RE,E,SUN);
- if(a<2e4){
-  mesh(planeF(V.add(P0,V.mul(base,-.5)),V.mul(east,3000),V.mul(north,3000),24,24),{base:[20,70,130],dark:[4,18,40],k:.8,light:V.add(P0,[-4e4,6e3,2e4]),amb:.25,spec:.9,shin:12,dbl:true,edge:'rgba(120,180,255,.12)',edgeW:1});
-  mesh(cylF(V.add(P0,V.mul(base,-5)),V.add(P0,V.mul(base,1)),38,20),{base:[175,180,190],light:V.add(P0,[-100,300,200]),amb:.25,spec:.4,closed:true,edge:'rgba(255,255,255,.25)'});
-  for(var k=0;k<4;k++){var an=k*Math.PI/2+.7,off=V.add(V.mul(east,Math.cos(an)*30),V.mul(north,Math.sin(an)*30));mesh(cylF(V.add(P0,V.add(off,V.mul(base,-14))),V.add(P0,V.add(off,V.mul(base,0))),7,12),{base:[200,205,215],light:V.add(P0,[-100,300,200]),amb:.25,spec:.5,closed:true})}}
- glowLine(V.add(P0,V.mul(base,1)),V.mul(base,RE+6.6*RE),[150,210,255],2.4);
+ daySky();
+ var ca=-.75+t*.028;setCam([Math.sin(ca)*29,9.5+Math.sin(t*.2)*.7,Math.cos(ca)*29],[0,4.6,0],1150,540,900);
+ if(!TF)TF=terrainF(MH,-22,22,-22,22,34);
+ bandMesh(TF,[{lo:-1,hi:1.6,col:[100,160,80]},{lo:1.6,hi:6,col:[120,142,92]},{lo:6,hi:8.6,col:[132,128,118]},{lo:8.6,hi:20,col:[238,242,248]}]);
+ for(var i=0;i<64;i++)line(trail(i/64),trail((i+1)/64),'rgba(150,100,60,.95)',3.2);
  flush();
- post(t,.5);
- txt('01 · A RIDE TO SPACE',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var ae=vis('elev',t,4);if(ae>0)tagbox('NO ROCKET. NO FIRE.',540,380,34,'#ffffff',ae);
- var ac=vis('cable',t,4.8);if(ac>0)tagbox('A CABLE FROM THE GROUND TO 36,000 KM',540,380,28,'#7fe0ff',ac);
- var aw=vis('week',t,4.8);if(aw>0)tagbox('THE RIDE: ABOUT A WEEK',540,380,32,'#ffd23f',aw);
- var ap=fade('phys',t,.6);if(ap>0)tagbox('THE PHYSICS ALREADY WORKS',540,380,32,'#9fe8a8',ap);
- if(u>0){txt('ALTITUDE  '+Math.round(a/1000).toLocaleString('en-US')+' KM',540,1560,34,'#cfeaff','center',clamp(u*6,0,1))}
-}
+ for(var k=0;k<26;k++){var a=k*2.399,r=15+(k%5)*1.7,x=Math.cos(a)*r,z=Math.sin(a)*r;shadow(x,z,1.1,MH(x,z));addTree(x,MH(x,z),z,3+(k%4)*.5,k+1,t)}
+ // summit flag
+ mesh(cylF([0,11,0],[0,13.2,0],.05,6),{base:[220,220,225],closed:true});mesh(planeF([.6,12.7,0],[.6,0,0],[0,.4,0],2,1),{base:[230,60,50],light:LP0,amb:.7,dbl:true});
+ // cable car: pylons, cable, cabin
+ var A=[-14,.5,-2],B=[0,11.4,0];line(A,B,'rgba(40,40,40,.95)',2.4);
+ for(var p=1;p<=2;p++){var u=p/3,P=V.lerp(A,B,u),gy=MH(P[0],P[2]);mesh(cylF([P[0],gy,P[2]],[P[0],P[1]+.3,P[2]],.12,6),{base:[200,200,205],light:LP0,closed:true})}
+ mesh(boxF([-14,.7,-2],[1.4,1.2,1.4]),{base:[200,200,210],light:LP0,closed:true});
+ var cu=clamp(age('int',t)/5.5,0,1),cp=V.lerp(A,B,sm(cu));line(cp,V.add(cp,[0,-.9,0]),'rgba(40,40,40,.9)',2.2);
+ mesh(boxF(V.add(cp,[0,-1.45,0]),[1.5,1.1,1.1]),{base:[230,70,60],light:LP0,amb:.4,spec:.5,closed:true,edge:'rgba(255,255,255,.4)'});
+ mesh(boxF(V.add(cp,[0,-1.4,0]),[1.55,.5,1.15]),{base:[200,230,255],emissive:true,closed:true,alpha:.7});
+ // the determined climber
+ var s=clamp(.02+.017*t,0,.4),P0=trail(s),P1=trail(s+.012),yaw=Math.atan2(P1[0]-P0[0],P1[2]-P0[2]);
+ shadow(P0[0],P0[2],.7,P0[1]);var pp=addPerson([P0[0],P0[1],P0[2]],yaw,walkPose(t*5.2,.9),{scale:1.7,shirt:[240,160,40]});
+ flush();
+ txt('01 · IS DETERMINATION INTELLIGENCE?',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var pq=proj(pp.head),pc=proj(V.add(cp,[0,-1.4,0]));
+ var a1=vis('genius',t,3.4);if(a1>0)tagbox('"WOW, WHAT A GENIUS!"',540,360,34,'#ffffff',a1);
+ var a2=vis('mtn',t,3.2);if(a2>0)tagbox('THE MOUNTAIN = THE GOAL',540,360,32,'#ffd23f',a2);
+ var a3=fade('det',t,.5);if(a3>0&&pq)callout(pq.x,pq.y,pq.x-120,pq.y+220,'DETERMINATION','EVERY STEP, EVERY DAY',a3,'#fff1b8');
+ var a4=fade('int',t,.5);if(a4>0&&pc)callout(pc.x,pc.y,pc.x+60,pc.y-210,'INTELLIGENCE','FINDS THE CABLE CAR',a4,'#bfe6ff');
+ post(t,.3)}
 `,
-  rocket: `var LABELS=[{id:'t1',t:.4},{id:'brutal',w:'brutal',t:1.2},{id:'lift',w:'liftoff',t:3.2},{id:'ninety',w:'ninety',t:4.6},{id:'away',w:'away',t:8.5},{id:'kg',w:'kilogram',t:10.8},{id:'sky',w:'skyscraper',t:14}];
-var ST=mkStars(9,900),LP=[-300,200,400];
-function rocketY(t){var l=age('lift',t);return l<0?0:.5*2.2*l*l}
+  river: `var LABELS=[{id:'t1',t:.4},{id:'diff',w:'difference',t:1},{id:'swim',w:'swims',t:11},{id:'bridge',w:'bridge',t:14.2},{id:'way',w:'way',t:7.2}];
+function logY(k,t){var t0=8.4+k*.7,tau=t-t0;if(tau<0)return 7+10*(k%2);var y=7-.5*9.8*tau*tau;if(y>.38)return y;var tb=Math.sqrt(2*(7-.38)/9.8),tc=tau-tb,v=Math.min(.9,9.8*tb*.28),yb=v*tc-.5*9.8*tc*tc;return .38+Math.max(0,yb)}
 function render(t){
- var ry=rocketY(t),l=Math.max(0,age('lift',t)),cy=34+ry*.55;
- skyBG(mixc([4,8,24],[0,0,6],clamp(ry/400,0,1)),mixc([120,150,190],[10,14,40],clamp(ry/300,0,1)));
- var ca=.6+t*.07;setCam([Math.sin(ca)*88,cy-8+Math.sin(t*.3)*5,Math.cos(ca)*88],[0,cy+4,0],1000,540,900);
- STAR_R=2000;ctx.globalAlpha=clamp(ry/260,0,1);drawStars(ST,t);ctx.globalAlpha=1;
- // ground, pad, tower
- mesh(planeF([0,0,0],[900,0,0],[0,0,900],30,30),{base:[64,88,60],dark:[20,32,20],k:.6,light:LP,amb:.35,edge:'rgba(120,150,110,.25)',edgeW:1});
- mesh(cylF([0,-1,0],[0,.4,0],14,24),{base:[150,150,155],light:LP,amb:.3,closed:true});
- for(var i=0;i<14;i++){var y=i*5;line([12,y,0],[12,y+5,0],'rgba(200,205,215,.8)',2);line([12,y,0],[12,y+5,2],'rgba(200,205,215,.5)',1)}
- var sepT=age('away',t),sepY=sepT<0?0:.5*9*sepT*sepT;
- // lower stage (moves up with rocket, then drops away)
- var bx=0,by=ry;
- var low=function(dy){return[0,by+dy,0]};
- var shell={base:[225,228,235],light:LP,amb:.2,spec:.7,shin:30,alpha:.34,edge:'rgba(220,230,255,.55)',edgeW:1};
- var yl=sepT<0?0:-sepY;
- mesh(cylF(low(yl+0),low(yl+41),1.85,22),shell);
- mesh(cylF(low(yl+3),low(yl+39),1.55,22),{base:[60,140,255],light:LP,amb:.5,alpha:.85,emissive:false,closed:true});
- // upper stage + fairing + payload
- mesh(cylF(low(41),low(56),1.85,22),shell);mesh(cylF(low(43),low(54),1.5,22),{base:[60,140,255],light:LP,amb:.5,alpha:.85,closed:true});
- mesh(coneF(low(56),low(66),1.85,22),{base:[230,232,240],light:LP,amb:.25,spec:.6,closed:true,alpha:.6});
- mesh(cylF(low(58),low(61),.5,14),{base:[255,255,255],light:LP,amb:.7,closed:true,edge:'#fff'});
- // exhaust
- if(l>0){var fl=1+.1*Math.sin(t*40);for(var k=0;k<3;k++)glowLine(low(yl+0),low(yl-14*fl-k*4),[255,160,60],3.5-k,{a:.8});
-  if(sepT>0){glowLine(low(41),low(41-9*fl),[255,190,90],2.5,{a:.8})}}
+ daySky([76,150,226],[208,230,246]);
+ setCam([-7,9.5,14.5],[0,.4,0],1150,540,900);
+ groundTiles(0,-10,13,10,[96,156,78],[88,148,72]);
+ groundTiles(0,10.4,13,10,[96,156,78],[88,148,72]);
+ mesh(planeF([0,-.1,0],[26,0,0],[0,0,3.3],18,5),{base:[40,120,190],dark:[10,50,100],k:.8,light:LP0,amb:.4,spec:.8,shin:14,dbl:true,edge:'rgba(160,210,255,.15)'});
+ for(var i=0;i<22;i++){var x=((i*2.9+t*1.6)%46)-23,z=-2.9+(i%6)*1.15;line([x,-.05,z],[x+1.1,-.05,z],'rgba(255,255,255,.55)',2)}
  flush();
- if(l>0&&sepT<0)glow(540,640,260,[255,170,70],.25);
- // HUD
- var P=function(y){return proj([0,by+y,0])};
- txt('02 · WHY NOT JUST USE ROCKETS?',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var ab=vis('ninety',t,6);if(ab>0){var p1=P(20);if(p1)callout(p1.x,p1.y,p1.x-190,p1.y-120,'~90% OF LIFTOFF MASS','IS FUEL',ab,'#7fb8ff')}
- var ap=vis('lift',t,5);if(ap>0){var p2=P(59);if(p2)callout(p2.x,p2.y,p2.x+170,p2.y-120,'PAYLOAD','A FEW PERCENT',ap,'#ffffff')}
- var ay=vis('away',t,5);if(ay>0)tagbox('STAGES THROWN AWAY',540,420,30,'#ff8a6a',ay);
- var ak=vis('kg',t,7);if(ak>0)tagbox('1 KG TO ORBIT: THOUSANDS OF DOLLARS',540,1480,28,'#ffd23f',ak);
- var as=fade('sky',t,.6);if(as>0)tagbox('A SKYSCRAPER OF FUEL FOR A FEW PEOPLE',540,1480,26,'#ffffff',as);
+ for(var k=0;k<14;k++){var x=-12+k*1.9,s=k+3;addTree(x,0,-13-(k%3)*2.2,3.4+(k%3)*.6,s,t);addTree(x+1,0,9.5+(k%4)*2,3.2+(k%2)*.7,s+20,t)}
+ for(var k=0;k<5;k++){var y=logY(k,t);shadow(-2.4+k*.55,0,.5,0);mesh(cylF([-2.4+k*.55,y,-4],[-2.4+k*.55,y,4],.26,10),{base:[142,96,56],light:LP0,amb:.4,closed:true,edge:'rgba(70,45,25,.6)'})}
+ // swimmer: strong strokes, slow progress, drifting downstream
+ var ax=-7+.42*t,az=-3.1+.1*t,sp=t*7;shadow(ax,az,.6,-.1);
+ var ps=addPerson([ax,-.5,az],0,{lL:[-.25+.3*Math.sin(sp),.3],rL:[-.25-.3*Math.sin(sp),.3],lA:[2.5+.9*Math.sin(sp),.4],rA:[2.5-.9*Math.sin(sp),.4],lean:1.3,bob:-.08},{shirt:[240,160,40],scale:1});
+ for(var q=0;q<5;q++){var a=t*8+q*1.3;glow(0,0,1,[255,255,255],0)}
+ // builder walks across once the bridge is done
+ var wk=clamp((t-13.6)/5.5,0,1),bz=-4.7+9.9*sm(wk),moving=wk>0&&wk<1;shadow(-1.3,bz,.6,0);
+ var pb=addPerson([-1.3,wk>0&&wk<1?.7:0,bz],0,moving?walkPose(t*5.5,.9):{lA:[.3+.2*Math.sin(t*3),.5],rA:[.05,.2]},{shirt:[60,150,220],scale:1});
+ flush();
+ // splashes
+ var q=proj([ax,-.1,az]);if(q){ctx.save();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;for(var k=0;k<3;k++){var rr=((t*1.7+k*.33)%1);ctx.globalAlpha=1-rr;ctx.beginPath();ctx.ellipse(q.x,q.y+10,30+rr*90,10+rr*26,0,0,6.283);ctx.stroke()}ctx.restore()}
+ txt('02 · EFFORT vs. A WAY',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var a0=vis('diff',t,5);if(a0>0)tagbox('INTELLIGENCE ≠ HOW HARD YOU TRY',540,360,28,'#ffffff',a0);
+ var a1=vis('way',t,4);if(a1>0)tagbox('FINDING A WAY WITH WHAT YOU HAVE',540,360,28,'#ffd23f',a1);
+ var qa=proj(ps.head),qb=proj(pb.head);
+ var a2=fade('swim',t,.5);if(a2>0&&qa)callout(qa.x,qa.y,qa.x+140,qa.y+150,'SWIMMING HARDER','THE CURRENT WINS',a2,'#ffe0a8');
+ var a3=fade('bridge',t,.5);if(a3>0&&qb)callout(qb.x,qb.y,qb.x-200,qb.y-190,'BUILDS A BRIDGE','SAME GOAL, LESS EFFORT',a3,'#bfe6ff');
+ post(t,.3)}
+`,
+  boulder: `var LABELS=[{id:'t1',t:.4},{id:'dial',w:'dial',t:.8},{id:'quit',w:'quit',t:8},{id:'wrong',w:'wrong',t:11.4},{id:'rolls',w:'rolls',t:15.6}];
+var TH=22*Math.PI/180,CT=Math.cos(TH),ST2=Math.sin(TH),CYC=9,G=9.8,MU=.1,AR=G*ST2-MU*G*CT;
+function bs(t){var u=t%CYC;if(u<5.6)return 1.9*u;var v=u-5.6,s=10.64-.5*AR*v*v;return Math.max(0,s)}
+function render(t){
+ daySky();
+ setCam([3,6.5,12.5],[1,3.6,0],1300,540,900);
+ groundTiles(0,0,24,12,[96,156,78],[90,150,74]);
+ flush();
+ var A=[-10,0,0],B=[12,22*Math.tan(TH),0];
+ mesh(planeF(V.lerp(A,B,.5),V.mul(V.sub(B,A),.5),[0,0,5.5],11,3),{base:[132,170,92],light:LP0,amb:.5,dbl:true,edge:'rgba(70,110,50,.5)'});
+ var dir=[CT,ST2,0],nrm=[-ST2,CT,0];flush();
+ for(var k=0;k<9;k++){var x=-12+k*3.2;addTree(x,x>-10?(x+10)*Math.tan(TH):0,-7.5-(k%2)*2,3.4,k+4,t);if(k%2)addTree(x+1,x>-10?(x+10)*Math.tan(TH):0,-11,3.2,k+30,t)}
+ var s=bs(t),u=t%CYC,rr=.95,bp=V.add(V.add(A,V.mul(dir,s)),V.mul(nrm,rr));
+ shadow(bp[0],bp[2],.9,bp[1]-rr);
+ mesh(sphereF(bp,rr,6,10,.22,5),{base:[132,128,122],light:LP0,amb:.38,spec:.1,closed:true,edge:'rgba(60,58,54,.6)'});
+ for(var k=0;k<6;k++){var a=k*1.05+s/rr;mesh(sphereF(V.add(bp,[Math.cos(a)*rr*.9,Math.sin(a)*rr*.9,rr*.4]),.14,4,6),{base:[60,58,54],light:LP0,closed:true})}
+ var ps;
+ if(u<5.6){var psn=s-1.7,pw=V.add(V.add(A,V.mul(dir,psn)),[0,0,0]);ps=addPerson([pw[0],pw[1],pw[2]],Math.PI/2,{lL:[.55+.18*Math.sin(t*6),.4],rL:[-.1-.18*Math.sin(t*6),.2],lA:[1.35,.2],rA:[1.35,.2],lean:.65,bob:.02},{shirt:[240,160,40],scale:1})}
+ else{var w=clamp((u-5.6)/3.4,0,1),psn=8.9-w*5.5,pw=V.add(A,V.mul(dir,psn));ps=addPerson([pw[0],pw[1],pw[2]],-Math.PI/2,walkPose(t*4.4,.6),{shirt:[240,160,40],scale:1})}
+ flush();
+ txt('03 · THE DETERMINATION DIAL',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var a1=vis('dial',t,6);if(a1>0)tagbox('DETERMINATION = HOW HARD YOU PUSH',540,360,28,'#ffffff',a1);
+ var a2=vis('quit',t,3);if(a2>0)tagbox('DIAL AT MAX: NEVER QUITS',540,360,32,'#ffd23f',a2);
+ var a3=vis('wrong',t,4);if(a3>0)tagbox('PUSHING THE WRONG THING?',540,360,32,'#ff9a8a',a3);
+ var a4=fade('rolls',t,.6);if(a4>0)tagbox('ALL THE EFFORT ROLLS BACK DOWN',540,360,30,'#ff6a5a',a4);
+ var att=Math.floor(t/CYC)+1,best=10.6;
+ ctx.save();ctx.fillStyle='rgba(6,14,30,.72)';ctx.fillRect(110,1470,860,100);ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.strokeRect(110,1470,860,100);ctx.restore();
+ txt('EFFORT',140,1512,24,'#ffe9a8','left',1);ctx.fillStyle='rgba(255,210,63,.3)';ctx.fillRect(250,1494,420,22);ctx.fillStyle='#ffd23f';ctx.fillRect(250,1494,420,22);
+ txt('ATTEMPT '+att+'   ·   NET PROGRESS: 0 M',540,1552,26,'#cfeaff','center',1);
+ post(t,.3)}
+`,
+  dials: `var LABELS=[{id:'t1',t:.4},{id:'three',w:'three',t:.9},{id:'int',w:'intelligence',t:2.6},{id:'det',w:'determination',t:6},{id:'goal',w:'goal',t:10.8},{id:'mix',w:'mix',t:14.6}];
+var DL=[{x:-4.4,c:[80,200,255],n:'INTELLIGENCE',s:'HOW WELL YOU FIND A WAY',id:'int',v:.86},{x:0,c:[255,170,60],n:'DETERMINATION',s:'HOW HARD YOU KEEP PUSHING',id:'det',v:.92},{x:4.4,c:[120,230,140],n:'THE GOAL',s:'WHAT YOU\\'RE PUSHING TOWARD',id:'goal',v:0}];
+function needle(i,t){var d=DL[i],a=age(d.id,t);if(a<0)return -.78;if(i<2)return -.78+(d.v*1.56)*sm(a/1.8)+.02*Math.sin(t*9)*(1-sm(a/2));return a<5?-.78+t*4:.9}
+function render(t){
+ ctx.fillStyle='#04060e';ctx.fillRect(0,0,W,H);skyBG([6,10,24],[18,26,48]);
+ setCam([Math.sin(t*.08)*2.2,3.4,9.8],[0,2.5,0],1000,540,860);
+ mesh(planeF([0,0,2],[16,0,0],[0,0,10],12,8),{base:[38,50,84],dark:[8,12,26],k:.7,light:[0,9,8],amb:.3,spec:.25,shin:14,dbl:true,edge:'rgba(120,160,255,.14)'});
+ for(var i=0;i<3;i++){var d=DL[i],c=[d.x,2.8,0],on=fade(d.id,t,.6);
+  mesh(cylF([d.x,0,-.4],[d.x,1.4,-.4],.5,12),{base:[70,76,96],light:[0,9,8],amb:.3,spec:.5,closed:true});
+  mesh(cylF([d.x,2.8,-.3],[d.x,2.8,.5],1.9,40),{base:[40,46,62],light:[0,8,10],amb:.25,spec:.8,shin:22,closed:true,edge:rgba(d.c,.7)});
+  for(var k=0;k<=11;k++){var a=-.78*Math.PI*1+k*(1.56*Math.PI)/11-Math.PI/2*0,ang=-2.35+k*(4.7/11);var p0=[d.x+Math.sin(ang)*1.55,2.8+Math.cos(ang)*1.55,.52],p1=[d.x+Math.sin(ang)*1.78,2.8+Math.cos(ang)*1.78,.52];line(p0,p1,rgba(d.c,.4+.6*on),2.4)}
+  var na=needle(i,t),ang2=-2.35+((na+.78)/1.56)*4.7;line([d.x,2.8,.55],[d.x+Math.sin(ang2)*1.5,2.8+Math.cos(ang2)*1.5,.55],rgba([255,255,255],.95),4.4);
+  mesh(cylF([d.x,2.8,.5],[d.x,2.8,.65],.2,12),{base:d.c,emissive:true,closed:true});
+  var q=proj([d.x,2.8,.5]);if(q)glow(q.x,q.y,200*(.3+.7*on),d.c,.28*(.4+.6*on))}
+ flush();
+ txt('04 · THREE DIFFERENT DIALS',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ for(var i=0;i<3;i++){var d=DL[i],a=fade(d.id,t,.5),q=proj([d.x,.2,1]);if(a>0&&q){tagbox(d.n,q.x,q.y+90,i===1?22:26,rgba(d.c,1),a);txt(d.s,q.x,q.y+150,17,'#9fb4d8','center',a)}}
+ var a3=fade('three',t,.5)*(1-fade('int',t,.3));if(a3>0)tagbox('THREE DIALS',540,420,40,'#ffffff',a3);
+ var am=fade('mix',t,.6);if(am>0)tagbox('PEOPLE MIX THESE UP',540,1500,34,'#ff8a6a',am);
  post(t,.5)}
 `,
-  tower: `var LABELS=[{id:'t1',t:.4},{id:'old',w:'airplane',t:3},{id:'eiffel',w:'eiffel',t:5.4},{id:'crush',w:'crush',t:10.2},{id:'hang',w:'hangs',t:14.8}];
-var ST=mkStars(2,1200);
-function Hf(t){return .3+99.7*Math.pow(sm((t-6)/6),1.5)}
-function pt(x,y,z,H,t){var s=y/H,bend=sm((t-11)/4)*.9,fall=sm((t-12.5)/3.4)*1.25;var xx=x+bend*s*s*H*.18,yy=y;var c=Math.cos(fall),sn=Math.sin(fall);return[xx*c-yy*sn,xx*sn+yy*c,z]}
+  ants: `var LABELS=[{id:'t1',t:.4},{id:'dial',w:'dial',t:1.2},{id:'road',w:'road',t:5.4},{id:'hate',w:'hate',t:9.4},{id:'plan',w:'plan',t:11.8},{id:'worry',w:'smarter',t:16.4}];
+var AR=rng(12),ANTS=[];for(var i=0;i<130;i++)ANTS.push({a:AR()*6.283,r:Math.sqrt(AR())*2.4,ph:AR()*6,sp:.5+AR()});
+function rx(t){return -15+2.1*Math.max(0,t-2.5)}
 function render(t){
- var H=Hf(t),crush=age('crush',t),hang=age('hang',t);
- skyBG([4,6,18],[26,50,96]);
- var camd=lerp(1.1,230,sm((t-5)/7)),cyc=lerp(.2,52,sm((t-5)/7));setCam([camd*.55,cyc+camd*.1,camd],[0,cyc,0],1000,540,880);
- STAR_R=900;ctx.globalAlpha=.8;drawStars(ST,t);ctx.globalAlpha=1;
- mesh(planeF([0,0,0],[1200,0,0],[0,0,1200],20,20),{base:[60,70,60],dark:[16,20,18],k:.5,light:[-100,200,100],amb:.4,edge:'rgba(120,150,120,.2)'});
- var N=Math.max(8,Math.min(90,Math.floor(H*2+8))),red=crush>0?clamp(crush/3,0,1):0,col=rgba(mixc([255,210,150],[255,70,60],red),.95);
- var B=function(y){var s=y/H;return(.17*H+.04)*Math.pow(1-s,2.2)+.012*H+.002};
- var prev=null;
- for(var i=0;i<=N;i++){var y=H*i/N,b=B(y),Cs=[[b,y,b],[-b,y,b],[-b,y,-b],[b,y,-b]].map(function(p){return pt(p[0],p[1],p[2],H,t)});
-  for(var k=0;k<4;k++)line(Cs[k],Cs[(k+1)%4],col,1.6);
-  if(prev){for(var k=0;k<4;k++){line(prev[k],Cs[k],col,1.8);line(prev[k],Cs[(k+1)%4],col,1)}}prev=Cs}
- var topP=pt(0,H,0,H,t);
- if(hang>=0){var h2=clamp(hang/2.2,0,1),sat=[0,170,0];glowLine(sat,V.lerp(sat,[0,3,0],h2),[120,210,255],2.4);
-  mesh(boxF(sat,[6,3,3]),{base:[220,225,235],light:[200,300,200],spec:.6,closed:true});
-  mesh(planeF(V.add(sat,[-5,0,0]),[3.5,0,0],[0,0,1.6],4,2),{base:[30,60,140],light:[200,300,200],spec:.8,dbl:true});mesh(planeF(V.add(sat,[5,0,0]),[3.5,0,0],[0,0,1.6],4,2),{base:[30,60,140],light:[200,300,200],spec:.8,dbl:true})}
+ daySky();setCam([-3,5.4,12.5],[2.5,.6,0],1150,540,900);
+ groundTiles(0,0,26,14,[110,160,82],[102,152,76]);
+ mesh(planeF([0,.02,0],[26,0,0],[0,0,2.6],10,1),{base:[56,58,64],light:LP0,amb:.55,dbl:true});
+ for(var k=0;k<14;k++){var x=-22+k*3.4;line([x,.04,0],[x+1.4,.04,0],'rgba(255,230,120,.9)',3)}
  flush();
- txt('03 · THE OLD IDEA',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var ao=vis('old',t,4);if(ao>0)tagbox('OLDER THAN THE AIRPLANE',540,400,30,'#ffffff',ao);
- var ae=vis('eiffel',t,6);if(ae>0)tagbox('1895: TSIOLKOVSKY IMAGINES A TOWER TO SPACE',540,400,24,'#ffd23f',ae);
- var ac=fade('crush',t,.4);if(ac>0&&hang<0){tagbox('TOWER = COMPRESSION → IT BUCKLES',540,1500,30,'#ff6a5a',ac)}
- var ah=fade('hang',t,.5);if(ah>0)tagbox('CABLE = TENSION → IT HANGS',540,1500,30,'#7fe0ff',ah);
- var p=proj([0,H,0]);if(p&&t>6&&hang<0&&crush<0)txt('H = '+(H<1?(H*1000).toFixed(0)+' M':H.toFixed(0)+' KM'),Math.min(900,p.x+90),Math.max(260,p.y),28,'#fff','left',1);
- post(t,.55)}
+ var R=rx(t),flat=sm((R-2.6)/3);
+ mesh(coneF([3,0,0],[3,1.4*(1-.92*flat),0],1.9,14),{base:[130,92,60],light:LP0,amb:.4,closed:true,edge:'rgba(70,45,25,.5)'});
+ for(var k=0;k<14;k++){var x=-22+k*3.4;addTree(x,0,-6.5-(k%3)*1.8,3.4+(k%2)*.6,k+3,t);if(k%2)addTree(x+1,0,7.2+(k%3),3.1,k+40,t)}
+ // ants flee from the roller
+ for(var i=0;i<ANTS.length;i++){var A=ANTS[i],ax=3+Math.cos(A.a+t*.1*A.sp)*A.r,az=Math.sin(A.a+t*.1*A.sp)*A.r*.9;var d=ax-R;if(d>-1&&d<4.2){var push=(4.2-d)*.35;ax+=push;az+=Math.sin(A.ph)*push*.8}
+  disk([ax,.05,az],.09,function(c,x,y,r){c.fillStyle='#1a1410';c.beginPath();c.arc(x,y,Math.max(1.6,r),0,6.283);c.fill()},-.1)}
+ // road roller
+ mesh(boxF([R,1.5,0],[2.8,1.3,1.9]),{base:[240,190,40],light:LP0,amb:.4,spec:.5,closed:true,edge:'rgba(120,90,10,.6)'});
+ mesh(boxF([R-.6,2.4,0],[1.2,1.0,1.4]),{base:[60,110,150],light:LP0,amb:.4,spec:.8,closed:true});
+ mesh(cylF([R+1.9,.9,-1.5],[R+1.9,.9,1.5],.9,18),{base:[150,152,160],light:LP0,amb:.35,spec:.6,closed:true});
+ mesh(cylF([R-1.2,.65,-1.2],[R-1.2,.65,1.2],.65,14),{base:[40,40,44],light:LP0,closed:true});
+ shadow(R+.5,0,2.4,0);
+ var w1=addPerson([-2,0,-3.7],.4,{lA:[1.1,.4],rA:[.1,.1]},{shirt:[255,150,50],hair:[255,215,40],scale:1}),w2=addPerson([6.5,0,3.6],-2.7,{lA:[.2,.3],rA:[1.3,.4]},{shirt:[60,150,90],hair:[255,215,40],scale:1});
+ flush();
+ txt('05 · INTELLIGENCE FAR PAST HUMAN',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var a0=vis('dial',t,4);if(a0>0)tagbox('NOW TURN THE INTELLIGENCE DIAL FAR PAST HUMAN',540,360,24,'#ffffff',a0);
+ var a1=vis('road',t,3.6);if(a1>0)tagbox('A ROAD CREW. AN ANTHILL.',540,360,32,'#ffd23f',a1);
+ var a2=vis('hate',t,2.2);if(a2>0)tagbox('NO HATRED. NO CRUELTY.',540,360,32,'#ffffff',a2);
+ var a3=vis('plan',t,4);if(a3>0)tagbox('THE ANTS ARE NOT IN THE PLAN',540,360,32,'#ff9a8a',a3);
+ var a4=fade('worry',t,.6);if(a4>0)tagbox('THE WORRY: WE COULD BE THE ANTS',540,360,30,'#ff6a5a',a4);
+ post(t,.3)}
 `,
-  geo: `var LABELS=[{id:'t1',t:.4},{id:'trick',w:'trick',t:1.6},{id:'eq',w:'equator',t:4},{id:'hov',w:'hovers',t:9},{id:'dang',w:'dangles',t:13}];
-var ST=mkStars(4,1400),SUN=[1,.15,.2],GR=6.618;
+  stairs: `var LABELS=[{id:'t1',t:.4},{id:'stair',w:'staircase',t:1.6},{id:'idiot',w:'idiot',t:4.4},{id:'neigh',w:'neighbors',t:8.2},{id:'chimps',w:'chimps',t:11.6},{id:'super',w:'superintelligence',t:15.6}];
+var SH=[.8,1.6,2.4,3.2,4.0,5.6,7.8,10.6,14.5],SX=2.8;
 function render(t){
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- setCam([0,14.5,.0001],[0,0,0],1000,540,880,[0,0,-1]);STAR_R=800;nebula(3,t,.6);drawStars(ST,t);
- var E=t*.14,ang=function(a,r){return[Math.cos(a)*r,0,Math.sin(a)*r]};
- addEarth([0,0,0],1,E,SUN);
- var ring=[];for(var i=0;i<=160;i++)ring.push(ang(2*Math.PI*i/160,GR));for(var i=0;i<160;i+=2)line(ring[i],ring[i+1],'rgba(127,224,255,.55)',2);
- var sat=ang(E,GR),mark=ang(E,1.0),sp=proj(sat),mp=proj(mark);
- // geostationary satellite + LEO comparison
- mesh(boxF(sat,[.22,.22,.22]),{base:[230,230,240],light:[30,10,5],spec:.5,closed:true});
- mesh(planeF(sat,[.36,0,0],[0,0,.1],3,1),{base:[40,80,170],light:[30,10,5],spec:.8,dbl:true});
- var lg=E*16,leo=ang(lg,1.09);for(var k=1;k<14;k++)line(ang(lg-k*.04,1.09),ang(lg-(k+1)*.04,1.09),'rgba(255,255,255,'+(.5*(1-k/14))+')',2);mesh(sphereF(leo,.045,6,8),{base:[255,255,255],emissive:true});
- var dh=age('dang',t),f=dh<0?0:clamp(dh/3,0,1);
- if(f>0)glowLine(sat,V.lerp(sat,mark,f),[255,230,150],2.6);
+ var k=sm(t/18);skyBG(mixc([72,120,214],[40,50,120],k),mixc([200,222,246],[150,170,226],k));
+ setCam([lerp(-5,10,k),lerp(3.4,12,k),17],[lerp(4.4,15,k),lerp(2.5,9,k),0],1000,540,900);
+ mesh(planeF([8,-.02,0],[40,0,0],[0,0,14],10,4),{base:[96,150,84],light:LP0,amb:.5,dbl:true});flush();
+ for(var i=0;i<SH.length;i++){var h=SH[i],c=mixc([150,150,160],[225,230,255],i/8);mesh(boxF([i*SX,h/2,0],[SX,h,3.4]),{base:c,light:LP0,amb:.5,spec:.2,closed:true,edge:'rgba(255,255,255,.4)'})}
+ // markers on the steps
+ var names=['ANT','CROW','DOG','CHIMP','HUMAN','?','?','?','?'],cols=[[60,40,30],[30,30,36],[170,120,70],[110,80,50]];
+ for(var i=0;i<4;i++){var P=[i*SX,SH[i]+.25,0];mesh(sphereF(P,.12+i*.08,5,8),{base:cols[i],light:LP0,amb:.4,closed:true})}
+ var hx=4*SX;
+ addPerson([hx-.55,SH[4],0],-.3,{lA:[.1,.1],rA:[.1,.1]},{shirt:[110,120,130],hair:[70,60,50],scale:1});
+ addPerson([hx+.65,SH[4],0],.3,{lA:[.1,.1],rA:[1.5,.9]},{shirt:[230,230,240],hair:[235,235,240],scale:1});
+ for(var i=5;i<9;i++){var P=[i*SX,SH[i]+.5,0],pul=.6+.4*Math.sin(t*3+i);mesh(sphereF(P,.35+.1*(i-5),5,8),{base:[255,220,120],emissive:true,closed:true});var q=proj(P);if(q)glow(q.x,q.y,90,[255,220,120],.5*pul)}
  flush();
- if(mp){ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.arc(mp.x,mp.y,9,0,6.283);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
- txt('04 · THE TRICK',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a1=vis('trick',t,6);if(a1>0)tagbox('ONE LAP = 24 HOURS = EARTH\\'S SPIN',540,330,28,'#ffffff',a1);
- var a2=vis('eq',t,6);if(a2>0&&sp)callout(sp.x,sp.y,sp.x-210,sp.y-170,'35,786 KM UP','ABOVE THE EQUATOR',a2,'#7fe0ff');
- var a3=fade('hov',t,.5);if(a3>0&&mp)callout(mp.x,mp.y,mp.x+160,mp.y+190,'HOVERS OVER ONE SPOT','(RED DOT = YOU)',a3,'#ff8a7a');
- var a4=fade('dang',t,.5);if(a4>0)tagbox('LOWER A CABLE: IT DANGLES TO THE GROUND',540,1480,28,'#ffd23f',a4);
- txt('SEEN FROM ABOVE THE NORTH POLE · TIME-LAPSE',540,1590,22,'#7fa8d8','center',1);
- post(t,.55)}
+ txt('06 · THE INTELLIGENCE STAIRCASE',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var pr=function(i,dy){return proj([i*SX,SH[i]+(dy||0),0])};
+ var a0=vis('stair',t,3);if(a0>0)tagbox('THE STAIRCASE PEOPLE PICTURE',540,360,28,'#ffffff',a0);
+ var p4=pr(4,2.4),a1=vis('idiot',t,5);if(a1>0&&p4){callout(p4.x-60,p4.y+40,p4.x-210,p4.y-60,'"VILLAGE IDIOT"','',a1,'#cfd6e6');callout(p4.x+90,p4.y+40,p4.x+170,p4.y-60,'"EINSTEIN"','',a1,'#f0f0ff')}
+ var a2=vis('neigh',t,3.2);if(a2>0)tagbox('SAME STEP. TWO NEIGHBORS.',540,360,32,'#ffd23f',a2);
+ var nm=['ANT','CROW','DOG','CHIMP'],a3=fade('chimps',t,.5);if(a3>0)for(var i=0;i<4;i++){var q=pr(i,.9);if(q)tagbox(nm[i],q.x,q.y-20,22,'#ffffff',a3)}
+ var q4=pr(4,2.9);if(a3>0&&q4)tagbox('US',q4.x,q4.y-20,24,'#ffd23f',a3);
+ var a4=fade('super',t,.6);if(a4>0)tagbox('A MIND FAR ABOVE THE TOP OF OUR STEP',540,1500,28,'#ff9a8a',a4);
+ post(t,.3)}
 `,
-  cw: `var LABELS=[{id:'t1',t:.4},{id:'pull',w:'pulled',t:3.2},{id:'cw',w:'counterweight',t:8},{id:'ball',w:'ball',t:11.2},{id:'taut',w:'taut',t:14.4}];
-var ST=mkStars(6,1500),SUN=[1,.1,.25],GR=6.618,TIP=17.6;
+  games: `var LABELS=[{id:'t1',t:.4},{id:'bos',w:'bostrom',t:1.6},{id:'narrow',w:'narrow',t:7},{id:'chess',w:'chess',t:9.8},{id:'ago',w:'alphago',t:13},{id:'all',w:'everywhere',t:19}];
+var MV=[[[4,1],[4,3]],[[4,6],[4,4]],[[6,0],[5,2]],[[1,7],[2,5]],[[5,0],[2,3]],[[6,7],[5,5]]],
+ PC=[['p',[4,1]],['p',[3,1]],['p',[4,6]],['p',[3,6]],['n',[6,0]],['n',[1,7]],['b',[5,0]],['r',[0,0]],['r',[7,7]],['q',[3,0]],['k',[4,0]],['K',[4,7]],['Q',[3,7]],['b',[2,7]]];
+function pieceAt(P,t){var s=P[1].slice(),h=0;for(var m=0;m<MV.length;m++){var m0=MV[m],t0=3+m*1.25;if(P[1][0]===m0[0][0]&&P[1][1]===m0[0][1]){var u=clamp((t-t0)/.9,0,1);s=[lerp(m0[0][0],m0[1][0],sm(u)),lerp(m0[0][1],m0[1][1],sm(u))];h=Math.sin(u*Math.PI)*1.1}}return{x:s[0]-3.5,z:s[1]-3.5,h:h}}
+function renderPiece(ty,x,z,h,white){var col=white?[236,230,214]:[40,38,44],y=.12+h;mesh(cylF([x,y,z],[x,y+(ty==='p'?.45:ty==='r'?.8:.95),z],ty==='p'?.2:.28,10),{base:col,light:[-8,16,8],amb:.35,spec:.5,shin:20,closed:true});
+ if(ty==='p'||ty==='b'||ty==='q'||ty==='k'||ty==='K'||ty==='Q')mesh(sphereF([x,y+(ty==='p'?.62:1.15),z],ty==='p'?.2:.24,5,8),{base:col,light:[-8,16,8],amb:.35,spec:.5,closed:true});
+ if(ty==='n')mesh(boxF([x,y+.75,z],[.3,.5,.5]),{base:col,light:[-8,16,8],amb:.35,spec:.5,closed:true});if(ty==='r')mesh(boxF([x,y+.95,z],[.5,.18,.5]),{base:col,light:[-8,16,8],closed:true})}
 function render(t){
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- var h=lerp(24,40,sm(t/6));setCam([0,h,.0001],[0,0,0],1000,540,880,[0,0,-1]);STAR_R=900;nebula(5,t,.6);drawStars(ST,t);
- var E=t*.1,ang=function(r){return[Math.cos(E)*r,0,Math.sin(E)*r]};
- addEarth([0,0,0],1,E,SUN);
- var ring=[];for(var i=0;i<=200;i++){var a=2*Math.PI*i/200;ring.push([Math.cos(a)*GR,0,Math.sin(a)*GR])}for(var i=0;i<200;i+=2)line(ring[i],ring[i+1],'rgba(127,224,255,.4)',1.6);
- var geo=ang(GR),tip=ang(TIP),mark=ang(1),pl=age('pull',t),cwA=fade('cw',t,.8);
- // cable only to GEO first, then extends outward
- var ext=clamp(age('cw',t)/3.5,0,1),endR=GR+(TIP-GR)*sm(ext);
- glowLine(mark,ang(endR),[255,230,150],2.4);
- mesh(boxF(geo,[.5,.5,.5]),{base:[230,230,240],light:[40,10,10],spec:.5,closed:true});
- if(ext>0){var cw=ang(endR);mesh(sphereF(cw,.55,9,14,.35,3),{base:[140,120,100],light:[40,10,10],amb:.18,closed:true,edge:'rgba(255,230,190,.3)'});glow(proj(cw)?proj(cw).x:0,proj(cw)?proj(cw).y:0,60,[255,220,160],.35)}
- // tension pulses outward along the cable
- for(var k=0;k<6;k++){var s=((t*.35+k/6)%1),r=1+(endR-1)*s;var q=proj(ang(r));if(q){ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(q.x,q.y,3.2,0,6.283);ctx.fill()}}
+ ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);skyBG([10,14,30],[30,36,64]);
+ var ca=-.35+t*.04;setCam([Math.sin(ca)*2.5+2,11.5,12.5],[2,0,.6],1250,540,880);
+ mesh(planeF([0,-.05,0],[26,0,0],[0,0,18],10,8),{base:[40,52,86],dark:[8,10,24],k:.6,light:[0,10,8],amb:.35,spec:.5,dbl:true,edge:'rgba(120,160,255,.12)'});flush();
+ var F1=[],F2=[];for(var i=0;i<8;i++)for(var j=0;j<8;j++){((i+j)%2?F1:F2).push({v:[[i-4,0,j-4],[i-3,0,j-4],[i-3,0,j-3],[i-4,0,j-3]],n:[0,1,0]})}
+ var o={light:[-8,16,8],amb:.5,dbl:true};mesh(F1,{base:[190,160,120],...o});mesh(F2,{base:[90,60,40],...o});
+ mesh(boxF([0,-.12,0],[8.6,.2,8.6]),{base:[50,30,20],light:[-8,16,8],closed:true});
  flush();
- var mp=proj(mark),gp=proj(geo),tp=proj(ang(endR));
- txt('05 · THE COUNTERWEIGHT',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a1=vis('pull',t,6);if(a1>0&&gp)tagbox('JUST HANGING FROM GEO? IT WOULD BE PULLED DOWN',540,320,24,'#ff8a6a',a1);
- var a2=vis('cw',t,8);if(a2>0&&tp)callout(tp.x,tp.y,tp.x-170,tp.y+190,'COUNTERWEIGHT','~100,000 KM OUT',a2,'#ffd9a0');
- // ball on a string inset
- var ab=fade('ball',t,.5);if(ab>0){ctx.save();ctx.globalAlpha=ab;ctx.fillStyle='rgba(6,14,30,.75)';ctx.fillRect(60,1240,300,300);ctx.strokeStyle='#7fe0ff';ctx.lineWidth=2;ctx.strokeRect(60,1240,300,300);var ba=t*4.2,bx=210+Math.cos(ba)*100,by=1390+Math.sin(ba)*100;ctx.strokeStyle='#fff';ctx.beginPath();ctx.moveTo(210,1390);ctx.lineTo(bx,by);ctx.stroke();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(bx,by,16,0,6.283);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(210,1390,8,0,6.283);ctx.fill();ctx.restore();txt('BALL ON A STRING',210,1570,22,'#7fe0ff','center',ab)}
- var at=fade('taut',t,.5);if(at>0)tagbox('SPIN = TENSION: THE CABLE STAYS TAUT',680,1480,24,'#9fe8a8',at);
- post(t,.55)}
-`,
-  steel: `var LABELS=[{id:'t1',t:.4},{id:'str',w:'strength',t:1.2},{id:'steel',w:'steel',t:7.2},{id:'kev',w:'kevlar',t:12.4},{id:'no',w:'happening',t:16}];
-var ST=mkStars(8,900);
-function prof(k,cap){return function(s){var f=Math.exp(k*s*s*(3-2*s)*1.0);return Math.min(cap,.18*f)}}
-function render(t){
- ctx.fillStyle='#02040c';ctx.fillRect(0,0,W,H);
- var ca=-.5+t*.045,cy=lerp(1.5,5.5,sm(t/16));setCam([Math.sin(ca)*17,cy,Math.cos(ca)*17],[0,5,0],900,540,880);STAR_R=500;drawStars(ST,t);
- var LP=[-8,14,10];
- mesh(planeF([0,0,0],[40,0,0],[0,0,40],20,20),{base:[40,60,110],dark:[8,12,30],k:.6,light:LP,amb:.3,spec:.6,shin:20,edge:'rgba(120,170,255,.2)'});
- var items3=[[-5,[160,165,175],prof(13,2.4),.2],[0,[235,200,70],prof(7,2.1),.2],[5,[30,40,60],prof(1,2.1),.2]];
- for(var i=0;i<3;i++){var it=items3[i];mesh(loft(it[0],0,0,11,it[2],36,16),{base:it[1],light:LP,amb:.2,spec:i===2?1.0:.5,shin:22,closed:true,edge:i===2?'rgba(120,230,255,.7)':'rgba(255,255,255,.18)',edgeW:i===2?1.4:1});
-  if(i===2)glowLine([it[0],0,0],[it[0],11,0],[100,220,255],2.2,{a:.6})}
+ for(var k=0;k<PC.length;k++){var P=PC[k],pa=pieceAt(P,t),ty=P[0].toLowerCase(),wh=P[0]===P[0].toLowerCase();renderPiece(ty,pa.x,pa.z,pa.h,wh)}
  flush();
- var P=function(x,y){return proj([x,y,0])};
- txt('06 · PROBLEM ONE: STRENGTH',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a0=fade('str',t,.5);if(a0>0){tagbox('CABLE THICKNESS vs. HEIGHT (GROUND → GEO)',540,330,24,'#ffffff',a0);txt('NOT TO SCALE',540,372,20,'#7fa8d8','center',a0)}
- var a1=fade('steel',t,.6),p1=P(-5,9.2);if(a1>0&&p1)callout(p1.x,p1.y,p1.x-70,p1.y+330,'STEEL','10^83 TIMES THICKER',a1,'#c8ccd6');
- var a2=fade('kev',t,.6),p2=P(0,9.5);if(a2>0&&p2)callout(p2.x,p2.y,p2.x-30,p2.y+560,'KEVLAR','~260 MILLION TIMES',a2,'#ffe27a');
- var a3=fade('str',t,.6),p3=P(5,9.2);if(a3>0&&p3&&t>17)callout(p3.x,p3.y,p3.x-30,p3.y+700,'NANOTUBES','~3x (IN THEORY)',fade('no',t,.5),'#7fe0ff');
- var p4=P(-5,.3);var p5=P(-5,10.8);if(a0>0){txt('GROUND',540,1590,22,'#7fa8d8','center',a0);}
- var an=fade('no',t,.5);if(an>0)tagbox('NOT HAPPENING',540,1480,34,'#ff6a5a',an);
+ // go board
+ var gx=11.5,gz=0.5;mesh(boxF([gx,-.05,gz],[8.2,.3,8.2]),{base:[214,170,100],light:[-8,16,8],amb:.5,closed:true,edge:'rgba(120,80,30,.6)'});
+ for(var i=0;i<9;i++){line([gx-3.6+i*.9,.12,gz-3.6],[gx-3.6+i*.9,.12,gz+3.6],'rgba(40,24,10,.9)',1.6);line([gx-3.6,.12,gz-3.6+i*.9],[gx+3.6,.12,gz-3.6+i*.9],'rgba(40,24,10,.9)',1.6)}
+ var GR=rng(5),n=Math.min(26,Math.floor(Math.max(0,t-11)*2.6));for(var s=0;s<n;s++){var ix=Math.floor(GR()*9),iz=Math.floor(GR()*9),w=s%2;mesh(cylF([gx-3.6+ix*.9,.14,gz-3.6+iz*.9],[gx-3.6+ix*.9,.3,gz-3.6+iz*.9],.34,14),{base:w?[240,240,240]:[24,24,28],light:[-8,16,8],amb:.35,spec:.7,shin:30,closed:true})}
+ flush();
+ txt('07 · WHAT IS SUPERINTELLIGENCE?',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a0=vis('bos',t,5.2);if(a0>0)tagbox('BOSTROM: FAR ABOVE HUMANS IN VIRTUALLY EVERY FIELD',540,330,22,'#ffffff',a0);
+ var a1=vis('narrow',t,2.8);if(a1>0)tagbox('WE ALREADY HAVE NARROW VERSIONS',540,330,26,'#ffd23f',a1);
+ var qc=proj([0,1.8,0]),qg=proj([gx,1.2,gz]),a2=vis('chess',t,3.2);if(a2>0&&qc)callout(qc.x,qc.y,qc.x-60,qc.y-190,'DEEP BLUE · 1997','BEAT THE WORLD CHESS CHAMPION',a2,'#9fe0ff');
+ var a3=vis('ago',t,5.5);if(a3>0&&qg)callout(qg.x,qg.y,qg.x-30,qg.y-200,'ALPHAGO · 2016','BEAT A GO CHAMPION',a3,'#9fe8a8');
+ var a4=fade('all',t,.6);if(a4>0)tagbox('ONLY GAMES. SUPER = EVERYTHING, EVERYWHERE',540,1500,26,'#ff9a8a',a4);
  post(t,.5)}
 `,
-  cnt: `var LABELS=[{id:'t1',t:.4},{id:'cnt',w:'nanotubes',t:1},{id:'atom',w:'atom',t:7},{id:'hund',w:'hundred',t:10.2},{id:'few',w:'few',t:13},{id:'catch',w:'catch',t:15.6}];
-var ST=mkStars(12,700),N=12,ROWS=38,RAD=1.0,DY=.40;
-function atoms(x0,z0,rows,y0,rot){var A=[];for(var j=0;j<rows;j++)for(var i=0;i<2*N;i++){var a=i*Math.PI/N+(j%2)*Math.PI/(2*N)+rot;A.push([x0+RAD*Math.cos(a),y0+j*DY,z0+RAD*Math.sin(a)])}return A}
-function drawTube(x0,z0,rows,y0,rot,al,full){var A=atoms(x0,z0,rows,y0,rot),n=2*N;
- for(var j=0;j<rows;j++)for(var i=0;i<n;i++){var p=A[j*n+i],h=A[j*n+(i+1)%n];if((i+j)%2===0)line(p,h,'rgba(190,220,255,'+.8*al+')',full?2:1.2);else if(j+1<rows)line(p,A[(j+1)*n+i],'rgba(190,220,255,'+.8*al+')',full?2:1.2)}
- for(var k=0;k<A.length;k++){var p=A[k];disk(p,full?.17:.14,function(c,x,y,r){var g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'rgba(190,200,215,'+al+')');g.addColorStop(1,'rgba(40,50,75,'+al+')');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,6.283);c.fill()},0)}}
+  speed: `var LABELS=[{id:'t1',t:.4},{id:'mil',w:'million',t:3},{id:'min',w:'minute',t:9.6},{id:'trees',w:'trees',t:14}];
+var TR=rng(33),TREES=[];for(var i=0;i<46;i++){var a=TR()*6.283,r=3+Math.sqrt(TR())*17;TREES.push({x:Math.cos(a)*r,z:Math.sin(a)*r,h:3.2+TR()*2.4,d:TR()*3.5,s:i+2})}
 function render(t){
- ctx.fillStyle='#02040e';ctx.fillRect(0,0,W,H);
- var z=sm((t-12.5)/3.5),ca=t*.18,dist=lerp(9.5,24,z);
- setCam([Math.sin(ca)*dist,lerp(4,10,z),Math.cos(ca)*dist],[0,lerp(6,10,z),0],900,540,880);STAR_R=500;nebula(4,t,.7);drawStars(ST,t);
- var rot=t*.5;
- if(z<.6)drawTube(0,0,ROWS,0,rot,1,true);
- var al=sm((z-.1)/.4);
- if(z>.05){var pos=[[-4,0],[4,0],[0,-4],[0,4],[-3,3],[3,3],[-3,-3],[3,-3],[7,0],[-7,0]];for(var k=0;k<pos.length;k++)drawTube(pos[k][0],pos[k][1],16,0,rot+k,al*(z>.6?1:.8),false)}
+ var day=Math.sin(t*.9),dl=clamp(.5+day*.9,0,1);skyBG(mixc([6,10,30],[70,140,226],dl),mixc([14,20,50],[205,228,246],dl));
+ setCam([Math.sin(t*.05)*12,6.5,15],[0,2.6,0],1100,540,900);
+ var sunY=Math.max(.15,day)*220,LPs=[-120+Math.cos(t*.9)*60,sunY+20,100];
+ groundTiles(0,0,26,12,mixc([30,50,36],[96,156,78],dl),mixc([26,46,32],[88,148,72],dl),LPs);flush();
+ for(var i=0;i<TREES.length;i++){var T=TREES[i],g=sm((t*.85-T.d)/5.5);shadow(T.x,T.z,1.1*g,0);addTree(T.x,0,T.z,T.h,T.s,t,{scale:g,light:LPs,wind:.4})}
+ shadow(0,0,.6,0);addPerson([0,0,0],.4,{lA:[.1,.1],rA:[.12,.1],bob:.012*Math.sin(t*1.3)},{shirt:[60,150,220],scale:1.25,light:LPs});
  flush();
- txt('07 · CARBON NANOTUBES',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a1=vis('cnt',t,6);if(a1>0)tagbox('CARBON NANOTUBE',540,330,34,'#ffffff',a1);
- var a2=vis('atom',t,5);if(a2>0)tagbox('WALL: ONE ATOM THICK',540,330,30,'#7fe0ff',a2);
- var a3=vis('hund',t,5);if(a3>0)tagbox('~100x STRONGER THAN STEEL, BY WEIGHT (THEORY)',540,330,24,'#ffd23f',a3);
- var a4=vis('few',t,5);if(a4>0)tagbox('CABLE ONLY ~3x THICKER IN THE MIDDLE',540,330,26,'#9fe8a8',a4);
- var a5=fade('catch',t,.5);if(a5>0)tagbox('THE CATCH: WE ONLY MAKE SHORT THREADS',540,1480,28,'#ff6a5a',a5);
- post(t,.5)}
+ txt('08 · SPEED',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var a0=vis('mil',t,6);if(a0>0)tagbox('A MIND 1,000,000x FASTER',540,360,34,'#ffffff',a0);
+ var a1=vis('min',t,4);if(a1>0)tagbox('1 YEAR OF THINKING ≈ 31 SECONDS',540,360,28,'#ffd23f',a1);
+ var a2=fade('trees',t,.6);if(a2>0)tagbox('TO IT, WE LOOK LIKE TREES',540,360,30,'#9fe8a8',a2);
+ var days=Math.floor(t*365/31.5);ctx.save();ctx.fillStyle='rgba(6,14,30,.72)';ctx.fillRect(110,1460,860,110);ctx.strokeStyle='#4dd0ff';ctx.lineWidth=2;ctx.strokeRect(110,1460,860,110);ctx.restore();
+ txt('REAL TIME: '+t.toFixed(0)+' S',140,1506,26,'#cfeaff','left',1);txt('FAST MIND: '+days+' DAYS OF THINKING',940,1506,26,'#4dd0ff','right',1);
+ ctx.fillStyle='rgba(77,208,255,.25)';ctx.fillRect(140,1528,800,16);ctx.fillStyle='#4dd0ff';ctx.fillRect(140,1528,800*clamp(days/365,0,1),16);
+ post(t,.3)}
 `,
-  climb: `STAR_R=1e10;
-var LABELS=[{id:'t1',t:.4},{id:'climb',w:'climber',t:.8},{id:'roll',w:'rollers',t:4},{id:'laser',w:'lasers',t:8},{id:'week',w:'week',t:15}];
-var ST=mkStars(14,1800),RE=6.371e6,GEO=3.5786e7,SUN=[-.6,.3,.7];
+  clips: `var LABELS=[{id:'t1',t:.4},{id:'clips',w:'paperclips',t:3.2},{id:'rel',w:'relentless',t:6.6},{id:'forest',w:'forest',t:11.4},{id:'narrow',w:'narrow',t:16.4}];
+var GR=[];for(var r=0;r<4;r++)for(var c=0;c<6;c++)GR.push([-7.5+c*3,-6+r*3,(r*6+c)+2]);
+var ORD=[];for(var r=0;r<4;r++)for(var c=0;c<6;c++){var cc=(r%2)?5-c:c;ORD.push(r*6+cc)}
+function tf(i){return 4.5+ORD.indexOf(i)*.5}
+function clipShape(cx,cz,a,s,y){var P=[[-.5,-1],[.5,-1],[.5,.6],[-.3,.6],[-.3,-.6],[.1,-.6]],o=[];for(var i=0;i<P.length;i++){var x=P[i][0]*s,z=P[i][1]*s;o.push([cx+x*Math.cos(a)-z*Math.sin(a),y,cz+x*Math.sin(a)+z*Math.cos(a)])}for(var i=0;i<o.length-1;i++)line(o[i],o[i+1],'rgba(225,230,240,.95)',2.4)}
 function render(t){
- var E=.7+t*.01,base=[Math.cos(E),0,Math.sin(E)],east=[-Math.sin(E),0,Math.cos(E)],north=[0,1,0];
- var u=clamp((t-.8)/17,0,1),us=u<.05?sm(u/.05)*u:u,alt=GEO*us,C=[0,0,0];
- var P=V.mul(base,RE+alt+40);
- var cp=V.add(V.add(P,V.mul(base,26)),V.add(V.mul(east,95),V.mul(north,10))),tg=V.add(P,V.mul(base,-48));
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- var sk=Math.pow(clamp(1-alt/1.2e5,0,1),1.5);skyBG(mixc([0,0,8],[16,48,128],sk),mixc([0,0,8],[150,196,236],sk));
- setCam(cp,tg,1150,540,900,V.norm(V.add(base,V.mul(north,.0))));
- ctx.globalAlpha=1-sk;drawStars(ST,t);ctx.globalAlpha=1;
- addEarth(C,RE,E,SUN);
- // cable up and down
- glowLine(V.mul(base,RE+1),V.mul(base,RE+1e8),[150,210,255],2.6);
- // climber car
- var LP=V.add(P,[-200,300,500]),pc=V.add(P,[0,0,0]);
- var R0=function(dx,dy,dz){return V.add(P,V.add(V.add(V.mul(east,dx),V.mul(base,dy)),V.mul(north,dz)))};
- mesh(boxF(R0(0,0,0),[14,24,12]),{base:[205,208,218],light:LP,amb:.25,spec:.7,shin:25,closed:true,edge:'rgba(255,255,255,.35)'});
- mesh(boxF(R0(-7.2,4,0),[.6,8,7]),{base:[255,210,120],emissive:true,closed:true});mesh(boxF(R0(7.2,4,0),[.6,8,7]),{base:[255,210,120],emissive:true,closed:true});
- mesh(planeF(R0(0,12.4,0),V.mul(east,22),V.mul(north,5),5,2),{base:[30,60,150],light:LP,amb:.2,spec:.9,dbl:true,edge:'rgba(160,200,255,.4)'});
- mesh(planeF(R0(0,-12.4,0),V.mul(east,22),V.mul(north,5),5,2),{base:[30,60,150],light:LP,amb:.2,spec:.9,dbl:true,edge:'rgba(160,200,255,.4)'});
- for(var k=0;k<2;k++){mesh(cylF(R0(-3,-9+k*18,-3.2),R0(-3,-9+k*18,3.2),1.6,12),{base:[90,95,105],light:LP,closed:true});mesh(cylF(R0(3,-9+k*18,-3.2),R0(3,-9+k*18,3.2),1.6,12),{base:[90,95,105],light:LP,closed:true})}
+ daySky([86,150,222],[216,232,246]);setCam([0,15,20],[2.4,0,-1.5],900,540,900);
+ groundTiles(0,0,26,12,[110,160,82],[102,152,76]);flush();
+ var done=0;for(var i=0;i<GR.length;i++){var T=GR[i],p=clamp((t-tf(i))/.9,0,1);if(p>=1)done++;shadow(T[0],T[1],1*(1-sm(p)),0);addTree(T[0],0,T[1],4.2,T[2],t,{scale:1-sm(p),wind:1+p*8})}
+ // harvester
+ var cur=clamp(Math.floor((t-4)/.5),0,23),nx=GR[ORD[cur]],pv=GR[ORD[Math.max(0,cur-1)]],f=clamp(((t-4)/.5)-cur,0,1),hx=lerp(pv[0],nx[0],sm(f))-1.8,hz=lerp(pv[1],nx[1],sm(f))+.8;
+ if(t<4){hx=-12;hz=-6}
+ mesh(boxF([hx,1.1,hz],[2.6,1.5,2.2]),{base:[80,86,96],light:LP0,amb:.4,spec:.7,closed:true,edge:'rgba(255,255,255,.3)'});mesh(boxF([hx-.5,2.1,hz],[1.1,.8,1.4]),{base:[255,150,40],light:LP0,amb:.4,spec:.5,closed:true});
+ mesh(cylF([hx+1.2,1.6,hz],[hx+2.6,2.2,hz],.18,8),{base:[200,205,215],light:LP0,closed:true});
+ if(t>4&&t<4+24*.5){glowLine([hx+2.6,2.2,hz],[nx[0],2.2,nx[1]],[255,230,120],1.6,{a:.8})}
+ // clip pile + loose clips
+ var cnt=done,h=.2+cnt*.11;mesh(coneF([11,0,-1],[11,h,-1],1+cnt*.07,14),{base:[185,192,205],light:LP0,amb:.4,spec:.8,shin:20,closed:true});
+ var CR=rng(4);for(var k=0;k<Math.min(70,cnt*4+(t>4?2:0));k++){var a=CR()*6.283,d=CR()*(1.2+cnt*.08);clipShape(11+Math.cos(a)*d,-1+Math.sin(a)*d*.9,CR()*6.283,.32,.05+CR()*h*.7)}
  flush();
- var lasr=fade('laser',t,.6);if(lasr>0){var q=proj(V.add(P,V.mul(base,-300)));if(q){ctx.save();ctx.globalCompositeOperation='lighter';var g=ctx.createLinearGradient(q.x,H,q.x,q.y);g.addColorStop(0,'rgba(120,255,160,0)');g.addColorStop(1,'rgba(120,255,160,'+.35*lasr+')');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(q.x-40,H);ctx.lineTo(q.x+40,H);ctx.lineTo(q.x+3,q.y);ctx.lineTo(q.x-3,q.y);ctx.fill();ctx.restore()}}
- post(t,.5);
- txt('08 · THE CLIMBER',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var pq=proj(P);
- var a1=vis('climb',t,5);if(a1>0)tagbox('ELEVATOR CAR = A CLIMBER ON THE CABLE',540,330,26,'#ffffff',a1);
- var a2=vis('roll',t,5);if(a2>0&&pq)callout(pq.x+20,pq.y+60,pq.x+210,pq.y+230,'GRIPPING ROLLERS','ELECTRIC MOTORS',a2,'#ffd9a0');
- var a3=vis('laser',t,6);if(a3>0)tagbox('POWER: LASERS OR SUNLIGHT FROM THE GROUND',540,330,24,'#9fe8a8',a3);
- if(t>1){var d=7.45*u;ctx.save();ctx.fillStyle='rgba(6,14,30,.72)';ctx.fillRect(110,1440,860,130);ctx.strokeStyle='#7fe0ff';ctx.lineWidth=2;ctx.strokeRect(110,1440,860,130);ctx.restore();
-  txt('ALTITUDE',140,1488,24,'#7fa8d8','left',1);txt(Math.round(alt/1000).toLocaleString('en-US')+' KM',940,1488,40,'#fff','right',1);
-  txt('DAY '+d.toFixed(1)+' OF 7.5   ·   200 KM/H   ·   TIME-LAPSE',540,1546,22,'#9fe0ff','center',1);
-  ctx.fillStyle='rgba(127,224,255,.25)';ctx.fillRect(140,1508,800,14);ctx.fillStyle='#7fe0ff';ctx.fillRect(140,1508,800*u,14)}
- var aw=fade('week',t,.6);if(aw>0)tagbox('ABOUT ONE WEEK TO GEO',540,380,30,'#ffd23f',aw);
-}
+ txt('09 · THE PAPERCLIP MACHINE',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var q=proj([hx,2.6,hz]),a1=vis('clips',t,4.8);if(a1>0)tagbox('GOAL: MAKE PAPERCLIPS',540,360,34,'#ffffff',a1);
+ var a2=vis('rel',t,4);if(a2>0)tagbox('BRILLIANT AND RELENTLESS',540,360,32,'#ffd23f',a2);
+ var a3=vis('forest',t,4.8);if(a3>0)tagbox('NOT EVIL. JUST VERY GOOD AT ONE THING',540,360,26,'#ffffff',a3);
+ var a4=fade('narrow',t,.6);if(a4>0)tagbox('SMART + NARROW GOAL = DANGER',540,360,32,'#ff6a5a',a4);
+ var n=Math.floor(done*480000+(t>4?(t-4)*2000:0));ctx.save();ctx.fillStyle='rgba(6,14,30,.72)';ctx.fillRect(110,1470,860,100);ctx.strokeStyle='#cfd6e6';ctx.lineWidth=2;ctx.strokeRect(110,1470,860,100);ctx.restore();
+ txt('PAPERCLIPS MADE',140,1512,24,'#cfd6e6','left',1);txt(n.toLocaleString('en-US'),940,1520,40,'#fff','right',1);txt('TREES LEFT: '+(24-done),540,1556,22,'#9fe8a8','center',1);
+ post(t,.3)}
 `,
-  anchor: `var LABELS=[{id:'t1',t:.4},{id:'plat',w:'platform',t:1.2},{id:'hur',w:'hurricanes',t:5.4},{id:'light',w:'lightning',t:9},{id:'sail',w:'sail',t:12.6}];
-var ST=mkStars(21,900);
-function wave(x,z,t){return 1.3*Math.sin(x*.045+t*1.1)+.9*Math.sin(z*.06-t*.8)+.5*Math.sin((x+z)*.11+t*1.7)}
+  maze: `var LABELS=[{id:'t1',t:.4},{id:'agents',w:'agents',t:3.4},{id:'first',w:'first',t:5.4},{id:'second',w:'second',t:9.4},{id:'third',w:'third',t:13.4},{id:'fourth',w:'fourth',t:17.8}];
+var M=['000100000','110101110','000000010','011111010','000001000','111101110','000000010','011111010','000000000'],CS=1.6,N=9;
+function ctr(c,r){return[(c-4)*CS,0,(r-4)*CS]}
+function wall(c,r){return c<0||r<0||c>=N||r>=N||M[r][c]==='1'}
+var PATH=(function(){var q=[[0,0]],prev={'0,0':null},d=[[1,0],[-1,0],[0,1],[0,-1]];for(var i=0;i<q.length;i++){var p=q[i];if(p[0]===8&&p[1]===8)break;for(var k=0;k<4;k++){var c=p[0]+d[k][0],r=p[1]+d[k][1];if(wall(c,r)||prev[c+','+r]!==undefined)continue;prev[c+','+r]=p;q.push([c,r])}}var o=[],p=[8,8];while(p){o.unshift(p);p=prev[p[0]+','+p[1]]}return o})();
+function cpos(s){var i=Math.min(PATH.length-2,Math.floor(s)),f=clamp(s-i,0,1),a=ctr(PATH[i][0],PATH[i][1]),b=ctr(PATH[i+1][0],PATH[i+1][1]);return V.lerp(a,b,f)}
+var AS={x:0,z:0,vx:0,vz:0,last:-1};
+function stepA(t){var t0=rev.first;if(t0===undefined)return ctr(0,0).slice();var tgt=ctr(8,8);if(AS.last<0){AS.x=ctr(0,0)[0]-.35;AS.z=ctr(0,0)[2]-.35;AS.last=t0}
+ var dt=.033;while(AS.last<t){AS.last+=dt;var dx=tgt[0]-AS.x,dz=tgt[2]-AS.z,l=Math.hypot(dx,dz)||1,sp=2.2*dt;var nx=AS.x+dx/l*sp,nz=AS.z+dz/l*sp;var c1=Math.floor((nx+4.5*CS)/CS),r0=Math.floor((AS.z+4.5*CS)/CS),c0=Math.floor((AS.x+4.5*CS)/CS),r1=Math.floor((nz+4.5*CS)/CS);
+  if(!wall(c1,r0))AS.x=nx;if(!wall(c0,r1))AS.z=nz;AS.x+=Math.sin(AS.last*40)*.006;AS.z+=Math.cos(AS.last*47)*.006}
+ return[AS.x,0,AS.z]}
 function render(t){
- var skyT=[8,14,40],skyB=[255,150,80];skyBG(skyT,skyB);
- var ca=.4+t*.075,ch=lerp(30,95,sm(t/16));setCam([Math.sin(ca)*300,ch,Math.cos(ca)*300],[0,60+t*2,0],1000,540,880);STAR_R=1e4;ctx.globalAlpha=.7;drawStars(ST,t);ctx.globalAlpha=1;
- var SUN=[-1500,70,-800];glow(...(function(){var q=proj([-3000,90,-1600]);return q?[q.x,q.y]:[0,0]})(),520,[255,170,80],.55);
- // ocean mesh near the platform
- var n=44,half=520,F=[];
- for(var i=0;i<n;i++)for(var j=0;j<n;j++){(function(i,j){var x0=-half+2*half*i/n,x1=-half+2*half*(i+1)/n,z0=-half+2*half*j/n,z1=-half+2*half*(j+1)/n;
-  var a=[x0,wave(x0,z0,t),z0],b=[x1,wave(x1,z0,t),z0],c=[x1,wave(x1,z1,t),z1],d=[x0,wave(x0,z1,t),z1];
-  var nn=V.norm(V.cross(V.sub(b,a),V.sub(d,a)));F.push({v:[a,b,c,d],n:nn[1]<0?V.mul(nn,-1):nn})})(i,j)}
- mesh(F,{base:[30,100,160],dark:[3,14,34],k:.9,light:SUN,amb:.34,spec:.3,shin:22,edge:'rgba(255,190,120,.05)',edgeW:1});
- mesh(planeF([0,-1,0],[6000,0,0],[0,0,6000],1,1),{base:[10,34,70],dark:[2,8,20],k:.6,light:SUN,amb:.3,dbl:true});
- // platform: hex deck, pontoons, mast
- var deck=cylF([0,5,0],[0,10,0],62,6);mesh(deck,{base:[190,195,205],light:SUN,amb:.28,spec:.5,closed:true,edge:'rgba(255,255,255,.3)'});
- for(var k=0;k<6;k++){var a=k*Math.PI/3+Math.PI/6,px=Math.cos(a)*58,pz=Math.sin(a)*58;mesh(cylF([px,-12,pz],[px,6,pz],9,12),{base:[215,120,40],light:SUN,amb:.25,spec:.4,closed:true})}
- mesh(cylF([0,10,0],[0,48,0],6,10),{base:[200,205,215],light:SUN,amb:.3,spec:.5,closed:true});
- mesh(boxF([-30,14,20],[16,8,12]),{base:[235,235,240],light:SUN,closed:true});mesh(boxF([28,14,-16],[12,7,10]),{base:[235,235,240],light:SUN,closed:true});
- glowLine([0,48,0],[0,2.6e5,0],[170,215,255],2.4);
- // ships circling
- for(var s=0;s<3;s++){var a=t*.12+s*2.1,rx=Math.cos(a)*(210+s*60),rz=Math.sin(a)*(210+s*60);mesh(boxF([rx,3+wave(rx,rz,t)*.5,rz],[26,7,9]),{base:[60,70,90],light:SUN,closed:true})}
+ ctx.fillStyle='#05080f';ctx.fillRect(0,0,W,H);skyBG([12,18,40],[34,46,84]);
+ setCam([0,17.5,10],[0,0,-1.6],1000,540,880);
+ mesh(planeF([0,-.02,0],[9,0,0],[0,0,9],9,9),{base:[70,90,130],dark:[14,18,34],k:.7,light:[0,14,6],amb:.45,dbl:true,edge:'rgba(150,190,255,.25)'});flush();
+ var W3=[];for(var r=0;r<N;r++)for(var c=0;c<N;c++)if(M[r][c]==='1'){var p=ctr(c,r);W3=W3.concat(boxF([p[0],.6,p[2]],[CS*.96,1.2,CS*.96]))}
+ mesh(W3,{base:[130,138,160],light:[-6,18,6],amb:.4,spec:.3,closed:true,edge:'rgba(220,235,255,.35)'});
+ var g=ctr(8,8);mesh(cylF([g[0],0,g[2]],[g[0],2.3,g[2]],.06,6),{base:[230,230,235],closed:true});mesh(planeF([g[0]+.4,2,g[2]],[.4,0,0],[0,.3,0],2,1),{base:[230,60,50],light:LP0,amb:.8,dbl:true});glow((proj([g[0],1.2,g[2]])||{x:0}).x,(proj([g[0],1.2,g[2]])||{y:0}).y,90,[255,90,70],.4);
+ // agents
+ var pa=stepA(t),pb=ctr(0,0),tc=rev.third===undefined?0:(t-rev.third)*3.1,pc=tc<=0?ctr(0,0):cpos(Math.min(PATH.length-1.001,tc)),td=rev.fourth===undefined?0:clamp((t-rev.fourth)/3.4,0,1),pd=V.lerp(ctr(0,0),ctr(8,8),sm(td));
+ pb=[pb[0]+.35,0,pb[2]-.35];pc=[pc[0]-.35,0,pc[2]+.35];pd=[pd[0]+.35*(1-td),Math.sin(td*Math.PI)*3.2+.9*(td>0?1:0),pd[2]+.35*(1-td)];
+ var ag=[[pa,[255,80,70],.35],[pb,[80,150,255],.35],[pc,[90,230,120],.35],[pd,[255,205,60],.35]];
+ for(var i=0;i<4;i++){var P=ag[i][0],R=ag[i][2];shadow(P[0],P[2],.4,0);mesh(sphereF([P[0],P[1]+R,P[2]],R,7,10),{base:ag[i][1],light:[-6,18,6],amb:.35,spec:.9,shin:16,closed:true});var q=proj([P[0],P[1]+R,P[2]]);if(q)glow(q.x,q.y,50,ag[i][1],.35)}
  flush();
- post(t,.5);
- txt('09 · THE BASE',60,200,26,'#ffd9b0','left',fade('t1',t,.6));
- var p=proj([0,30,0]);
- var a1=vis('plat',t,3.8);if(a1>0&&p)callout(p.x,p.y+60,p.x+150,p.y+330,'FLOATING PLATFORM','ON THE EQUATOR',a1,'#ffe2b0');
- var a2=vis('hur',t,3.5);if(a2>0)tagbox('HURRICANES DON\\'T FORM ON THE EQUATOR',540,360,26,'#ffffff',a2);
- var a3=vis('light',t,3.3);if(a3>0)tagbox('LIGHTNING: RARE',540,360,30,'#ffd23f',a3);
- var a4=fade('sail',t,.6);if(a4>0)tagbox('STORM OR JUNK COMING? SAIL AWAY',540,360,28,'#9fe8a8',a4);
-}
+ txt('10 · FOUR AGENTS, ONE GOAL',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a0=vis('agents',t,2.4);if(a0>0)tagbox('SAME GOAL: REACH THE FLAG',540,360,32,'#ffffff',a0);
+ var nm=[['first','DETERMINED, NOT SMART','PUSHES INTO THE WALL','#ff8a7a'],['second','SMART, NOT DETERMINED','WAITS','#9fc4ff'],['third','SMART + DETERMINED','FINDS THE PATH','#9fe8a8'],['fourth','CHANGES THE RULES','FLIES OVER','#ffe27a']];
+ for(var i=0;i<4;i++){var a=fade(nm[i][0],t,.5),P=ag[i][0],q=proj([P[0],P[1]+.7,P[2]]);if(a>0&&q){var ox=i%2?-120:120,oy=i<2?-170:170;callout(q.x,q.y,q.x+ox,q.y+oy,nm[i][1],nm[i][2],a,nm[i][3])}}
+ if(rev.second!==undefined){var q=proj([pb[0],1.4,pb[2]]),a=fade('second',t,.5);if(q){ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#9fc4ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x+30,q.y-26,5,0,6.283);ctx.stroke();ctx.beginPath();ctx.ellipse(q.x+60,q.y-70,52,30,0,0,6.283);ctx.stroke();for(var k=0;k<3;k++){ctx.fillStyle='#9fc4ff';ctx.beginPath();ctx.arc(q.x+38+k*22,q.y-70,5,0,6.283);ctx.fill()}ctx.restore()}}
+ post(t,.4)}
 `,
-  debris: `var LABELS=[{id:'t1',t:.4},{id:'junk',w:'junk',t:1},{id:'cross',w:'crosses',t:7.2},{id:'dodge',w:'dodge',t:10.2},{id:'arm',w:'armored',t:13.4},{id:'risk',w:'risk',t:16.6}];
-var ST=mkStars(31,1200),SUN=[1,.2,.1],R0=rng(8),DB=[];
-for(var i=0;i<520;i++){var r=1.07+Math.pow(R0(),1.6)*.7;DB.push({r:r,ph:R0()*6.283,rate:(R0()<.5?1:.93)*.34*Math.pow(r,-1.5),b:.4+R0()*.6})}
-var HOT={r:1.16,rate:.34*Math.pow(1.16,-1.5)};HOT.ph=(-HOT.rate*10.8)+0.08*10.8*0+0.0+(.045*10.8)+3.1415*0;
-function E(t){return t*.045}
+  coffee: `var LABELS=[{id:'t1',t:.4},{id:'goal',w:'goal',t:1.2},{id:'on',w:'switched',t:3.8},{id:'res',w:'resources',t:5.6},{id:'smart',w:'smarter',t:7.2},{id:'dead',w:'dead',t:12},{id:'russ',w:'russell',t:9.6}];
 function render(t){
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- setCam([0,5.6,.0001],[0,0,0],1000,540,900,[0,0,-1]);STAR_R=500;drawStars(ST,t);
- var e=E(t),sh=sm((t-10)/1.4)*.16,ca=e+sh;
- addEarth([0,0,0],1,e,SUN);
- // debris cloud (short trails)
- ctx.save();for(var i=0;i<DB.length;i++){var d=DB[i],a=d.ph+d.rate*t*6,A=[Math.cos(a)*d.r,0,Math.sin(a)*d.r],B=[Math.cos(a-.14)*d.r,0,Math.sin(a-.14)*d.r];line(A,B,'rgba(230,235,255,'+(.55*d.b)+')',1.4)}ctx.restore();
- // the cable (radial) from the surface out past the view
- var c0=[Math.cos(ca)*1,0,Math.sin(ca)*1],c1=[Math.cos(ca)*7,0,Math.sin(ca)*7];
- var arm=fade('arm',t,.8);glowLine(c0,c1,arm>0?[255,215,120]:[255,230,150],2.8+arm*2.2);
- // the fragment on a collision course (red)
- var ha=-1.2+.0+((E(10.8)+.16)+1.2)*sm(clamp(t/10.8,0,1.4))*0;
- var h=t*.55-1.05+ (E(10.8)-0);var hx=Math.cos(h*1.0),hz=Math.sin(h*1.0);
- var hr=1.18,hang=(E(10.9)+0.001)-(10.9-t)*.52;var hp=[Math.cos(hang)*hr,0,Math.sin(hang)*hr];
- for(var k=1;k<9;k++){var ta=hang-k*.05;line([Math.cos(ta)*hr,0,Math.sin(ta)*hr],[Math.cos(ta-.05)*hr,0,Math.sin(ta-.05)*hr],'rgba(255,90,70,'+(.9*(1-k/9))+')',2.6)}
- mesh(sphereF(hp,.022,6,8),{base:[255,90,70],emissive:true});
+ ctx.fillStyle='#10131c';ctx.fillRect(0,0,W,H);skyBG([34,38,52],[52,58,76]);
+ setCam([1.6,3.4,8.4],[0,1.2,-1.2],1250,540,900);
+ var LPi=[3,8,6];
+ mesh(planeF([0,0,-1],[9,0,0],[0,0,6],9,6),{base:[168,126,86],dark:[40,28,18],k:.9,light:LPi,amb:.4,spec:.3,dbl:true,edge:'rgba(70,45,25,.35)'});
+ mesh(planeF([0,2.6,-7],[9,0,0],[0,2.6,0],1,1),{base:[200,205,215],light:LPi,amb:.55,dbl:true});flush();
+ mesh(boxF([-6,.55,-5.3],[2.2,1.1,1.2]),{base:[90,96,108],light:LPi,amb:.4,spec:.4,closed:true,edge:'rgba(255,255,255,.2)'});
+ mesh(boxF([4.4,.4,-.8],[3.2,.8,1.4]),{base:[70,110,160],light:LPi,amb:.4,closed:true});mesh(boxF([4.4,1.0,-1.45],[3.2,1.0,.4]),{base:[70,110,160],light:LPi,amb:.4,closed:true});
+ mesh(boxF([1.8,.3,-.4],[1.6,.6,1.0]),{base:[120,86,56],light:LPi,amb:.4,closed:true});
+ // wall switch
+ var sw=fade('on',t,.6),pulse=.6+.4*Math.sin(t*4);mesh(boxF([-1,1.6,-6.9],[.5,.8,.15]),{base:[230,60,50],light:LPi,amb:.5,spec:.5,closed:true,edge:'#fff'});
+ // human on the sofa
+ addPerson([4.4,0,-.4],-.35,{hip:.5,lL:[1.5,1.5],rL:[1.5,1.5],lA:[.5,.9],rA:[.6,1.0],lean:.05},{shirt:[230,200,90],hair:[60,45,35],scale:1,light:LPi});
+ // robot carrying a cup
+ var u=clamp((t-.8)/10,0,1),rx=lerp(-5,2.6,sm(u)),walking=u>0&&u<1;
+ var pr=addPerson([rx,0,0],Math.PI/2,walking?{lL:walkPose(t*5,.8).lL,rL:walkPose(t*5,.8).rL,lA:[-.35*Math.sin(t*5),.2],rA:[1.15,1.0],lean:.04,bob:.02*Math.abs(Math.sin(t*5))}:{rA:[1.1,1.0],lA:[.1,.1]},{shirt:[150,162,180],pants:[100,112,130],skin:[190,200,214],hair:[70,84,110],scale:1.05,light:LPi});
+ mesh(cylF(V.add(pr.hand,[0,-.05,0]),V.add(pr.hand,[0,.12,0]),.05,10),{base:[250,250,250],light:LPi,amb:.5,spec:.6,closed:true});mesh(cylF(V.add(pr.hand,[0,.11,0]),V.add(pr.hand,[0,.125,0]),.045,10),{base:[90,52,30],emissive:true,closed:true});
+ var rq=proj(V.add(pr.head,[0,.35,0])),sq=proj([-1,1.6,-6.8]);
  flush();
- var hq=proj(hp);if(hq){var ap=vis('cross',t,6)+vis('dodge',t,4);if(ap>0){ctx.save();ctx.strokeStyle='#ff5a4a';ctx.lineWidth=3;ctx.globalAlpha=clamp(ap,0,1)*(.6+.4*Math.sin(t*10));ctx.beginPath();ctx.arc(hq.x,hq.y,26,0,6.283);ctx.stroke();ctx.restore()}}
- txt('10 · PROBLEM TWO: JUNK',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a1=vis('junk',t,5.8);if(a1>0)tagbox('THOUSANDS OF SATELLITES · TENS OF THOUSANDS OF DEBRIS PIECES',540,330,22,'#ffffff',a1);
- var a2=vis('cross',t,2.8);if(a2>0)tagbox('THE CABLE CROSSES EVERY LOW ORBIT',540,330,28,'#ffd23f',a2);
- var a3=vis('dodge',t,3);if(a3>0)tagbox('THE BASE MOVES: IT DODGES',540,330,30,'#9fe8a8',a3);
- var a4=vis('arm',t,3);if(a4>0)tagbox('THE CABLE IS ARMORED',540,330,30,'#ffe27a',a4);
- var a5=fade('risk',t,.6);if(a5>0)tagbox('A RISK THAT NEVER GOES AWAY',540,330,28,'#ff6a5a',a5);
- txt('SEEN FROM ABOVE THE NORTH POLE · TIME-LAPSE',540,1590,22,'#7fa8d8','center',1);
- post(t,.5)}
+ if(sq&&sw>0)glow(sq.x,sq.y,100*pulse+30,[255,70,60],.5*sw);
+ txt('11 · WHATEVER THE GOAL…',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
+ var a0=vis('goal',t,3);if(a0>0)tagbox('GOAL: DELIVER THE COFFEE',540,360,32,'#ffffff',a0);
+ var a1=vis('on',t,2.6);if(a1>0)tagbox('SUB-GOAL 1: STAY SWITCHED ON',540,360,30,'#ff9a8a',a1);
+ var a2=vis('res',t,1.9);if(a2>0)tagbox('SUB-GOAL 2: COLLECT RESOURCES',540,360,28,'#ffd23f',a2);
+ var a3=vis('smart',t,2.4);if(a3>0)tagbox('SUB-GOAL 3: GET SMARTER',540,360,30,'#9fe8a8',a3);
+ var a4=vis('russ',t,3.6);if(a4>0)tagbox('STUART RUSSELL, AI RESEARCHER',540,360,26,'#cfd6e6',a4);
+ var a5=fade('dead',t,.5);if(a5>0)tagbox('"YOU CAN\\'T FETCH THE COFFEE IF YOU\\'RE DEAD"',540,360,24,'#ff6a5a',a5);
+ post(t,.4)}
 `,
-  sway: `var LABELS=[{id:'t1',t:.4},{id:'wob',w:'wobble',t:1.2},{id:'pluck',w:'plucking',t:8},{id:'damp',w:'damp',t:13},{id:'big',w:'big',t:16.5}];
-var ST=mkStars(41,1000),SUN=[.2,.1,1];
+  snow: `var LABELS=[{id:'t1',t:.4},{id:'imp',w:'improve',t:1.8},{id:'design',w:'design',t:5.4},{id:'int',w:'interest',t:9},{id:'nobody',w:'nobody',t:12.4},{id:'seri',w:'seriously',t:16}];
+var SH=function(x,z){return Math.max(0,13-.34*(x+16))+.4*Math.sin(x*.4)*Math.exp(-z*z/90)},TF=null;
+function bx(t){return -14+.5*1.15*t*t}
 function render(t){
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- setCam([3.8,.5,15],[3.8,0,0],2300,540,860);STAR_R=500;drawStars(ST,t);
- var E=0,N=140,pts=[],s0=clamp((t-2)/14,0,1),damp=sm((t-13)/3),growth=sm((t-16)/2)*(1-damp);
- addEarth([0,0,0],1,t*.03,[0,.2,1]);
- var L=5.62;
- for(var i=0;i<=N;i++){var s=i/N,x=1+s*L,amp=(.1+.02*Math.sin(t))*(1-damp*.85)*(1+growth*1.6);
-  var y=amp*Math.sin(Math.PI*s)*Math.sin(t*3.1)+amp*.6*Math.sin(2*Math.PI*s)*Math.sin(t*4.6+1)+ (.25*Math.exp(-Math.pow((s-s0)/.07,2))*Math.sin(t*9-s*40))*(1-damp*.8);
-  pts.push([x,y,0])}
- for(var i=0;i<N;i++){var m=Math.abs(pts[i][1]),c=mixc([120,210,255],[255,90,70],clamp(m/.22,0,1));line(pts[i],pts[i+1],rgba(c,.28),9,{add:1});line(pts[i],pts[i+1],rgba(c,.9),2.6)}
- var ci=Math.floor(s0*N),cp=pts[Math.min(N,ci)];mesh(boxF(cp,[.12,.16,.12]),{base:[230,232,240],light:[5,4,10],spec:.6,closed:true});glow((proj(cp)||{x:0}).x,(proj(cp)||{y:0}).y,40,[255,230,160],.5);
- mesh(boxF([1+L,0,0],[.2,.2,.2]),{base:[140,120,100],light:[5,4,10],closed:true});
+ daySky([116,164,226],[224,236,250]);
+ var X=Math.min(bx(t),24);setCam([X-6.5,SH(X,0)+6.5,15],[X+2.5,SH(X,0)+1,0],1100,540,900);
+ if(!TF)TF=terrainF(SH,-24,34,-14,14,40);
+ bandMesh(TF,[{lo:-1,hi:.6,col:[100,156,84]},{lo:.6,hi:20,col:[244,247,252],amb:.6}]);
  flush();
- txt('11 · PROBLEM THREE: THE WOBBLE',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a1=vis('wob',t,6);if(a1>0)tagbox('CLIMBER RISES → EARTH\\'S SPIN TUGS IT SIDEWAYS',540,330,24,'#ffffff',a1);
- var a2=vis('pluck',t,4.5);if(a2>0)tagbox('LIKE PLUCKING A GUITAR STRING',540,330,30,'#ffd23f',a2);
- var a3=vis('damp',t,3.5);if(a3>0)tagbox('TIME THE CLIMBERS · TUNE THE COUNTERWEIGHT',540,330,24,'#9fe8a8',a3);
- var a4=fade('big',t,.6);if(a4>0)tagbox('A SMALL SHAKE CAN GROW INTO A BIG ONE',540,330,26,'#ff6a5a',a4);
- txt('SWAY EXAGGERATED ~1000x',540,1560,22,'#7fa8d8','center',1);
- post(t,.5)}
+ for(var k=0;k<26;k++){var x=-18+k*2.1,z=(k%2?-1:1)*(5+(k%3)*1.6);addTree(x,SH(x,z),z,3.2+(k%3)*.5,k+5,t,{wind:.4})}
+ var dist=Math.max(0,X+14),r=Math.min(3.4,.35*Math.exp(.095*dist)),y=SH(X,0)+r*.9;
+ for(var i=0;i<40;i++){var x0=-14+i*.9;if(x0>X)break;line([x0,SH(x0,0)+.03,-.6*Math.min(1.5,.4+x0*.0+.4)],[x0+.9,SH(x0+.9,0)+.03,-.6*Math.min(1.5,.4+x0*.0+.4)],'rgba(150,170,200,.7)',2)}
+ shadow(X,0,r*1.1,SH(X,0));mesh(sphereF([X,y,0],r,8,12,.12,3),{base:[246,248,255],light:LP0,amb:.55,spec:.2,closed:true,edge:'rgba(160,180,215,.5)'});
+ for(var k=0;k<5;k++){var a=k*1.3+dist/r;mesh(sphereF([X+Math.cos(a)*r*.92,y+Math.sin(a)*r*.92,r*.45],r*.14,4,6),{base:[150,165,195],light:LP0,closed:true})}
+ flush();
+ txt('12 · THE SNOWBALL',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var a0=vis('imp',t,3.4);if(a0>0)tagbox('A MIND THAT CAN IMPROVE ITSELF',540,360,28,'#ffffff',a0);
+ var a1=vis('design',t,3.4);if(a1>0)tagbox('SMARTER MINDS DESIGN SMARTER MINDS',540,360,26,'#ffd23f',a1);
+ var a2=vis('int',t,3);if(a2>0)tagbox('LIKE COMPOUND INTEREST',540,360,32,'#9fe8a8',a2);
+ var a3=vis('nobody',t,3.4);if(a3>0)tagbox('NOBODY KNOWS IF IT WORKS LIKE THIS',540,360,28,'#ff9a8a',a3);
+ var a4=fade('seri',t,.6);if(a4>0)tagbox('BUT IT\\'S TAKEN SERIOUSLY',540,360,30,'#ffffff',a4);
+ var mult=Math.min(99999,Math.round(Math.exp(.09*dist*3)));ctx.save();ctx.fillStyle='rgba(6,14,30,.72)';ctx.fillRect(110,1470,860,100);ctx.strokeStyle='#4dd0ff';ctx.lineWidth=2;ctx.strokeRect(110,1470,860,100);ctx.restore();
+ txt('SMARTNESS (SCHEMATIC)',140,1512,22,'#9fe0ff','left',1);txt('×'+mult.toLocaleString('en-US'),940,1520,42,'#fff','right',1);ctx.fillStyle='rgba(77,208,255,.25)';ctx.fillRect(140,1540,800,14);ctx.fillStyle='#4dd0ff';ctx.fillRect(140,1540,800*clamp(r/3.4,0,1),14);
+ post(t,.3)}
 `,
-  rad: `var LABELS=[{id:'t1',t:.4},{id:'env',w:'environment',t:1},{id:'ox',w:'oxygen',t:3.4},{id:'belts',w:'belts',t:7.6},{id:'days',w:'days',t:12},{id:'shield',w:'shielding',t:14.6}];
-var ST=mkStars(51,1400),SUN=[-.3,.3,1];
-function torus(R0,a,col,al,nm,nn){for(var i=0;i<nm;i++){var th=2*Math.PI*i/nm,pts=[];for(var j=0;j<=24;j++){var ph=2*Math.PI*j/24;pts.push([(R0+a*Math.cos(ph))*Math.cos(th),a*Math.sin(ph),(R0+a*Math.cos(ph))*Math.sin(th)])}for(var j=0;j<24;j++)line(pts[j],pts[j+1],rgba(col,al),1.4,{add:1})}
- for(var j=0;j<nn;j++){var ph=2*Math.PI*j/nn,pts=[];for(var i=0;i<=72;i++){var th=2*Math.PI*i/72;pts.push([(R0+a*Math.cos(ph))*Math.cos(th),a*Math.sin(ph),(R0+a*Math.cos(ph))*Math.sin(th)])}for(var i=0;i<72;i++)line(pts[i],pts[i+1],rgba(col,al*.8),1.2,{add:1})}}
-function I(r){return Math.exp(-Math.pow((r-1.55)/.35,2))*1.6+Math.exp(-Math.pow((r-5.2)/1.8,2))}
+  midas: `var LABELS=[{id:'t1',t:.4},{id:'midas',w:'midas',t:1.4},{id:'touch',w:'touched',t:7},{id:'trees',w:'trees',t:11},{id:'exact',w:'exactly',t:9.6},{id:'mean',w:'mean',t:17}];
+var TP=[[-4,2],[-1,-1.8],[2,2.2],[5,-1.6],[8,1.4]],T0=4.2,DT=1.9;
+function gl(i,t){return sm((t-(T0+i*DT+.9))/1.2)}
 function render(t){
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- var ca=.55+t*.04;setCam([Math.cos(ca)*13+3,5.5,Math.sin(ca)*13],[3.2,0,0],950,540,880);STAR_R=500;drawStars(ST,t);
- var E=t*.05;addEarth([0,0,0],1,E,SUN);
- torus(1.55,.45,[255,160,60],.5,16,6);torus(5.2,2.6,[200,90,255],.28,20,7);
- var u=clamp((t-1)/16,0,1),rr=1+5.62*u,cx=Math.cos(E),cz=Math.sin(E);
- glowLine([cx,0,cz],[cx*6.62,0,cz*6.62],[255,230,150],2.4);
- var cp=[cx*rr,0,cz*rr];mesh(boxF(cp,[.14,.2,.14]),{base:[235,238,245],light:[5,6,10],spec:.7,closed:true});
- // dose
- var dose=0;for(var k=0;k<=Math.floor(u*60);k++){dose+=I(1+5.62*k/60)}
- var pO=proj(cp);
+ daySky([96,150,220],[224,236,248]);setCam([1.5,5.6,14],[2,1.4,0],1000,540,900);
+ groundTiles(0,0,24,12,[110,160,82],[102,152,76]);flush();
+ for(var k=0;k<14;k++){addTree(-14+k*2.4,0,-9-(k%3)*1.5,3.6,k+60,t,{wind:.5})}
+ for(var i=0;i<TP.length;i++){var g=gl(i,t);shadow(TP[i][0],TP[i][1],1.1,0);addTree(TP[i][0],0,TP[i][1],4.2,i*3+1,t,{gold:g,wind:.5})}
+ // king walks, touching the trees one by one
+ var kx=lerp(-7,9.5,clamp((t-.8)/(T0+4*DT+2.6-.8),0,1)),touch=-1;for(var i=0;i<TP.length;i++){var ti=T0+i*DT;if(t>ti&&t<ti+DT)touch=i}
+ var kz=touch>=0?TP[touch][1]-1.4:0,ph=t*4.5;
+ var pose=touch>=0?{rA:[1.35,.15],lA:[.1,.2],lL:[0,0],rL:[0,0]}:walkPose(ph,.8);
+ shadow(kx,kz,.6,0);var K=addPerson([touch>=0?TP[touch][0]-.2:kx,0,kz],touch>=0?0:Math.PI/2,pose,{shirt:[130,40,110],pants:[90,30,70],hair:[200,180,120],crown:1,scale:1.15});
+ // fruit table: cup + apple turn gold
+ var tg=sm((t-12.2)/1.6);mesh(boxF([4,.55,5],[2,.12,1.2]),{base:[130,90,56],light:LP0,closed:true});for(var q=0;q<4;q++)mesh(cylF([3.5,.1,4.6],[3.5,.55,4.6],.07,6),{base:[110,76,46],light:LP0,closed:true});
+ mesh(cylF([3.5,.62,5],[3.5,.95,5],.22,12),{base:mixc([250,250,250],[255,205,60],tg),light:LP0,amb:.4,spec:.9*tg,shin:18,closed:true});
+ mesh(sphereF([4.4,.78,5],.2,5,8),{base:mixc([220,60,50],[255,205,60],tg),light:LP0,amb:.4,spec:.9*tg,closed:true});
+ // the daughter turns to gold
+ var dg=sm((t-14.4)/1.8),cg=function(c){return mixc(c,[255,205,60],dg)};
+ addPerson([8,0,4.2],-2.4,{lA:[.1,.1],rA:[1.1,.4]},{shirt:cg([240,130,170]),pants:cg([90,120,200]),skin:cg([228,184,150]),hair:cg([110,70,40]),scale:.72});
  flush();
- if(pO)glow(pO.x,pO.y,50+I(rr)*40,[255,120,90],.35+.2*I(rr));
- var ox=fade('ox',t,.5);if(ox>0){var q=proj([cx*1.04,0,cz*1.04]);if(q){ctx.save();ctx.globalAlpha=ox;for(var k=0;k<26;k++){var a=k*2.4+t*3,rx=q.x+Math.cos(a)*(30+k*3),ry=q.y+Math.sin(a*1.3)*(22+k*2);ctx.fillStyle='rgba(255,170,90,.9)';ctx.beginPath();ctx.arc(rx,ry,3,0,6.283);ctx.fill()}ctx.restore()}}
- txt('12 · PROBLEM FOUR: THE ENVIRONMENT',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a1=vis('env',t,3)*1;if(a1>0)tagbox('PROBLEM: THE ENVIRONMENT',540,330,30,'#ffffff',a1);
- var a2=vis('ox',t,4);if(a2>0)tagbox('ATOMIC OXYGEN ERODES CARBON',540,330,28,'#ffb070',a2);
- var a3=vis('belts',t,4.5);if(a3>0)tagbox('VAN ALLEN RADIATION BELTS',540,330,30,'#d89aff',a3);
- var a4=vis('days',t,3.5);if(a4>0)tagbox('A SLOW CLIMBER SPENDS DAYS INSIDE',540,330,28,'#ffd23f',a4);
- var a5=fade('shield',t,.6);if(a5>0)tagbox('HEAVY SHIELDING → HEAVIER CLIMBER',540,330,28,'#9fe8a8',a5);
- if(t>1){ctx.save();ctx.fillStyle='rgba(6,14,30,.72)';ctx.fillRect(110,1440,860,110);ctx.strokeStyle='#d89aff';ctx.lineWidth=2;ctx.strokeRect(110,1440,860,110);ctx.restore();
-  txt('RADIATION DOSE (SCHEMATIC)',140,1486,22,'#c9a8e6','left',1);ctx.fillStyle='rgba(216,154,255,.25)';ctx.fillRect(140,1506,800,22);ctx.fillStyle=dose>45?'#ff5a4a':'#d89aff';ctx.fillRect(140,1506,800*clamp(dose/70,0,1),22)}
- post(t,.5)}
+ for(var i=0;i<TP.length;i++){if(touch===i){var q=proj([TP[i][0],1.6,TP[i][1]]);if(q)glow(q.x,q.y,170,[255,215,80],.7)}}
+ txt('13 · THE MIDAS PROBLEM',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var a0=vis('midas',t,4.6);if(a0>0)tagbox('KING MIDAS WISHED ...',540,360,34,'#ffffff',a0);
+ var a1=vis('touch',t,3);if(a1>0)tagbox('"EVERYTHING I TOUCH TURNS TO GOLD"',540,360,28,'#ffd23f',a1);
+ var a2=vis('exact',t,4.6);if(a2>0)tagbox('HE GOT EXACTLY WHAT HE ASKED FOR',540,360,28,'#ffffff',a2);
+ var a3=vis('trees',t,5.4);if(a3>0)tagbox('FOOD. TREES. EVEN HIS DAUGHTER.',540,360,28,'#ffd23f',a3);
+ var a4=fade('mean',t,.6);if(a4>0)tagbox('WHAT WE SAY ≠ WHAT WE MEAN',540,360,34,'#ff6a5a',a4);
+ post(t,.3)}
 `,
-  cost: `var LABELS=[{id:'t1',t:.4},{id:'pay',w:'payoff',t:.8},{id:'kwh',w:'sixteen',t:5},{id:'usd',w:'dollars',t:8},{id:'ten',w:'worse',t:11.6},{id:'frt',w:'freight',t:16.2}];
-var ST=mkStars(61,800);
+  archer: `var LABELS=[{id:'t1',t:.4},{id:'fix',w:'fix',t:.9},{id:'aim',w:'aim',t:5.2},{id:'strong',w:'stronger',t:8.4},{id:'align',w:'alignment',t:12.6},{id:'want',w:'want',t:16}];
+var SHOTS=[{id:'aim',v:60,th:7.5,tag:'SHOT 1: AIM 4° HIGH'},{id:'strong',v:95,th:7.5,tag:'SHOT 2: STRONGER, SAME AIM'},{id:'align',v:60,th:3.44,tag:'SHOT 3: AIM CHECKED FIRST'}],X0=-21.4,TX=22,TY=1.5,G=9.8;
+function pos(sh,tau){var th=sh.th*Math.PI/180;return[X0+sh.v*Math.cos(th)*tau,TY+sh.v*Math.sin(th)*tau-.5*G*tau*tau,Math.sin(tau*.7)*.0+.02*tau]}
+function flightEnd(sh){var tau=0,prev=pos(sh,0);for(var i=0;i<6000;i++){tau+=.005;var p=pos(sh,tau);if(prev[0]<TX&&p[0]>=TX&&Math.abs(p[1]-TY)<1.9)return{tau:tau,hit:true,p:p};if(p[1]<=.05)return{tau:tau,hit:false,p:p};prev=p}return{tau:tau,hit:false,p:pos(sh,tau)}}
+var FE=SHOTS.map(flightEnd);
 function render(t){
- ctx.fillStyle='#02040c';ctx.fillRect(0,0,W,H);
- var z=sm((t-9)/4.5),cp=V.lerp([-1,13,40],[5.5,1.4,9],z),tg=V.lerp([0,12,0],[5.5,.3,0],z);setCam(cp,tg,1000,540,880);STAR_R=600;drawStars(ST,t);
- var LP=[-20,40,30];
- mesh(planeF([0,0,0],[80,0,0],[0,0,60],26,20),{base:[40,60,110],dark:[6,10,26],k:.55,light:LP,amb:.28,spec:.7,shin:16,edge:'rgba(120,170,255,.22)'});
- // rocket cost tower and elevator cost slab
- mesh(boxF([-5,13,0],[3.2,26,3.2]),{base:[230,70,60],light:LP,amb:.28,spec:.6,closed:true,edge:'rgba(255,200,190,.5)'});
- mesh(boxF([5,.01,0],[3.2,.02,3.2]),{base:[70,170,255],emissive:true,closed:true,edge:'#bfe6ff'});
- glow((proj([5,.1,0])||{x:0}).x,(proj([5,.1,0])||{y:0}).y,60+z*60,[90,190,255],.55);
- // cargo pods rising on a cable
- glowLine([16,0,-6],[16,60,-6],[170,215,255],1.8,{a:.7});
- var fr=fade('frt',t,.8);for(var i=0;i<9;i++){var y=((t*5+i*6.6)%58);mesh(boxF([16,y,-6],[1.3,1.3,1.3]),{base:[255,210,120],light:LP,amb:.5,spec:.5,closed:true,alpha:.3+.7*fr})}
+ daySky([96,150,220],[224,236,248]);var ax=-12;for(var s=0;s<3;s++){var tt=rev[SHOTS[s].id];if(tt!==undefined&&t>tt+.4){var fe0=FE[s],tau0=Math.min((t-tt-.4)*.55,fe0.tau);ax=Math.max(ax,pos(SHOTS[s],tau0)[0])}}var cxm=clamp(ax*.8,-12,13);setCam([cxm,6.5,30],[cxm+3,2.2,0],1250,540,900);
+ groundTiles(0,0,40,16,[110,160,82],[102,152,76]);flush();
+ for(var k=0;k<18;k++){addTree(-34+k*4,0,-12-(k%3)*3,6.5,k+80,t,{wind:.4})}
+ // target
+ mesh(boxF([TX+.4,.6,0],[.3,1.2,.3]),{base:[110,80,50],light:LP0,closed:true});
+ var rc=[[2.0,[245,245,245]],[1.6,[30,30,36]],[1.2,[60,130,220]],[.8,[230,60,50]],[.4,[255,205,60]]];for(var i=0;i<5;i++)mesh(cylF([TX+.3+i*.01,TY,0],[TX+.5+i*.01,TY,0],rc[i][0],24),{base:rc[i][1],light:LP0,amb:.7,closed:true});
+ // archer (draws and releases)
+ var rel=-1;for(var s=0;s<3;s++){var tt=rev[SHOTS[s].id];if(tt!==undefined&&t>=tt)rel=s}
+ var pull=rel>=0?clamp(1-(t-rev[SHOTS[rel].id])/.5,0,1):0;var lastT=rel>=0?rev[SHOTS[rel].id]:-9,draw=t-lastT<.5?pull:(rel<2?clamp((t-lastT-3.5)/.6,0,1):0);
+ var P=addPerson([-22.2,0,0],Math.PI/2,{lA:[1.5,.1],rA:[1.1+.3*(1-draw),.3+1.2*draw],lL:[.05,0],rL:[-.05,0],lean:-.05},{shirt:[60,150,90],hair:[40,30,25],scale:1.9,light:LP0});
+ var bow=P.hand2||P.hand;
+ // flights
+ for(var s=0;s<3;s++){var tt=rev[SHOTS[s].id];if(tt===undefined)continue;var tau=Math.max(0,(t-tt-.4)*.55),fe=FE[s];tau=Math.min(tau,fe.tau);var pp=pos(SHOTS[s],tau),pn=pos(SHOTS[s],tau+.02),d=V.norm(V.sub(pn,pp));
+  var n=24;for(var k=0;k<n;k++){var a=pos(SHOTS[s],tau*k/n),b=pos(SHOTS[s],tau*(k+1)/n);line(a,b,rgba(s===2?[120,255,160]:[255,150,120],.75),2.6,{add:1})}
+  mesh(cylF(V.sub(pp,V.mul(d,1.9)),pp,.09,6),{base:[230,225,210],light:LP0,closed:true});mesh(coneF(pp,V.add(pp,V.mul(d,.45)),.17,6),{base:[120,125,135],light:LP0,closed:true});
+  if(tau>=fe.tau-.001){var e=fe.p;glow((proj(e)||{x:0}).x,(proj(e)||{y:0}).y,fe.hit?120:70,fe.hit?[120,255,160]:[255,150,120],.7)}}
  flush();
- var P=function(x,y,zz){return proj([x,y,zz||0])};
- txt('13 · THE PAYOFF',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a0=vis('pay',t,4.5);if(a0>0)tagbox('COST TO LIFT 1 KG',540,330,34,'#ffffff',a0);
- var p1=P(-5,26),ab=fade('usd',t,.6);if(ab>0&&p1&&z<.6)callout(p1.x,p1.y,p1.x+200,p1.y+170,'ROCKET: ~$3,000+ / KG','(ROUGH, TO LOW ORBIT)',ab,'#ff9a8a');
- var a1=vis('kwh',t,5);if(a1>0)tagbox('ELEVATOR: ~16 kWh OF ELECTRICITY PER KG',540,480,26,'#7fe0ff',a1);
- var p2=P(5,.1),a2=fade('usd',t,.6);if(a2>0&&p2&&z>.4)callout(p2.x,p2.y,p2.x-60,p2.y-300,'~$2 OF POWER / KG','AT ~$0.12 PER kWh',a2,'#9fe8ff');
- var a3=vis('ten',t,4);if(a3>0)tagbox('10x WORSE IN PRACTICE? STILL 100x CHEAPER',540,420,26,'#ffd23f',a3);
- var a4=fade('frt',t,.6);if(a4>0)tagbox('SPACE BECOMES FREIGHT, NOT ADVENTURE',540,1500,28,'#9fe8a8',a4);
- post(t,.5)}
+ txt('14 · AIM BEFORE POWER',60,200,26,'#1d3557','left',fade('t1',t,.6));
+ var a0=vis('fix',t,4);if(a0>0)tagbox('THE FIX ISN\\'T A WEAKER MIND',540,360,32,'#ffffff',a0);
+ var a1=vis('aim',t,3);if(a1>0)tagbox('CHECK THE AIM BEFORE YOU PULL',540,360,30,'#ffd23f',a1);
+ var a2=vis('strong',t,4);if(a2>0)tagbox('A STRONGER BOW JUST MISSES FARTHER',540,360,28,'#ff9a8a',a2);
+ var a3=vis('align',t,3.4);if(a3>0)tagbox('ALIGNMENT: WANT WHAT WE WANT',540,360,30,'#9fe8a8',a3);
+ var a4=fade('want',t,.6);if(a4>0)tagbox('...BEFORE IT\\'S POWERFUL',540,360,32,'#ffffff',a4);
+ for(var s=0;s<3;s++){var tt=rev[SHOTS[s].id];if(tt!==undefined&&t>tt+.2){var fe=FE[s],a=clamp((t-tt-.2)/.4,0,1);tagbox((s+1)+'. '+SHOTS[s].tag+(fe.hit?': HIT':': MISS, LANDS '+Math.round(fe.p[0]-X0)+' M OUT'),540,1450+s*56,21,fe.hit?'#9fe8a8':'#ff9a8a',a)}}
+ post(t,.3)}
 `,
-  sling: `var LABELS=[{id:'t1',t:.4},{id:'sling',w:'slingshot',t:.9},{id:'relA',w:'fortyseven',t:5.2},{id:'tip',w:'tip',t:9.8},{id:'mars',w:'mars',t:12.6},{id:'spin',w:'spin',t:16.2}];
-var ST=mkStars(71,1200),SUN=[1,0,.1],MU=1.5415e-6,OM=7.292e-5,TS=6000,DT=400,TRAJ={};
-function traj(key,r,al){var x=r*Math.cos(al),z=r*Math.sin(al),vx=-OM*r*Math.sin(al),vz=OM*r*Math.cos(al),P=[[x,0,z]];
- function acc(x,z){var d=Math.hypot(x,z),a=-MU/(d*d*d);return[a*x,a*z]}
- for(var i=0;i<420;i++){var k1=acc(x,z),x2=x+vx*DT/2,z2=z+vz*DT/2,vx2=vx+k1[0]*DT/2,vz2=vz+k1[1]*DT/2,k2=acc(x2,z2),x3=x+vx2*DT/2,z3=z+vz2*DT/2,vx3=vx+k2[0]*DT/2,vz3=vz+k2[1]*DT/2,k3=acc(x3,z3),x4=x+vx3*DT,z4=z+vz3*DT,vx4=vx+k3[0]*DT,vz4=vz+k3[1]*DT,k4=acc(x4,z4);
-  x+=DT*(vx+2*vx2+2*vx3+vx4)/6;z+=DT*(vz+2*vz2+2*vz3+vz4)/6;vx+=DT*(k1[0]+2*k2[0]+2*k3[0]+k4[0])/6;vz+=DT*(k1[1]+2*k2[1]+2*k3[1]+k4[1])/6;P.push([x,0,z])}TRAJ[key]=P}
+  end: `var LABELS=[{id:'t1',t:.4},{id:'q',w:'superintelligent',t:2},{id:'no',w:'no',t:4.2},{id:'drive',w:'drive',t:5.4},{id:'past',w:'past',t:9.8},{id:'what',w:'pursuing',t:14.6},{id:'sub',w:'subscribe',t:17.4}];
+var NR=rng(9),ND=[],ED=[],ST=mkStars(7,900),CEN=[0,46,-95];
+for(var i=0;i<130;i++){var a=NR()*6.283,b=Math.acos(NR()*2-1),r=34*Math.cbrt(NR());ND.push([CEN[0]+r*Math.sin(b)*Math.cos(a),CEN[1]+r*Math.cos(b)*.8,CEN[2]+r*Math.sin(b)*Math.sin(a)])}
+for(var i=0;i<ND.length;i++)for(var j=i+1;j<ND.length;j++)if(V.len(V.sub(ND[i],ND[j]))<13)ED.push([i,j]);
+var HF=function(x,z){return 2.2*Math.exp(-(x*x+z*z)/160)}, TF=null;
 function render(t){
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- var h=lerp(34,210,sm((t-2)/16));setCam([0,h,.0001],[0,0,0],1000,540,880,[0,0,-1]);STAR_R=900;nebula(7,t,.5);drawStars(ST,t);
- var al=OM*TS*t,k=h/40,R=function(r,a){return[Math.cos(a)*r,0,Math.sin(a)*r]};
- addEarth([0,0,0],1,al,SUN);
- var ring=function(r,col,w){var p=[];for(var i=0;i<=160;i++)p.push(R(r,2*Math.PI*i/160));for(var i=0;i<160;i+=2)line(p[i],p[i+1],col,w)};
- ring(6.618,'rgba(127,224,255,.35)',1.5);ring(8.38,'rgba(255,210,100,.45)',1.5);
- glowLine(R(1,al),R(16.7,al),[255,230,150],2.4*Math.max(1,k*.5));
- var tA=rev.relA,tB=rev.tip,pAx=null,pBx=null,pA=R(8.38,al),pB=R(16.7,al);
- if(tA!==undefined){if(!TRAJ.A)traj('A',8.38,OM*TS*tA);var u=(t-tA)*TS/DT,P=TRAJ.A,i=Math.min(P.length-2,Math.max(0,Math.floor(u)));pA=u<=0?R(8.38,al):V.lerp(P[i],P[i+1],clamp(u-i,0,1));if(u>0)for(var j=Math.max(0,i-60);j<i;j++)line(P[j],P[j+1],'rgba(255,210,100,.7)',2.2*k*.5+1)}
- if(tB!==undefined){if(!TRAJ.B)traj('B',16.7,OM*TS*tB);var u=(t-tB)*TS/DT,P=TRAJ.B,i=Math.min(P.length-2,Math.max(0,Math.floor(u)));pB=u<=0?R(16.7,al):V.lerp(P[i],P[i+1],clamp(u-i,0,1));if(u>0)for(var j=Math.max(0,i-80);j<i;j++)line(P[j],P[j+1],'rgba(255,120,90,.8)',2.2*k*.5+1)}
+ var rise=sm(t/18);skyBG(mixc([22,24,70],[40,60,140],rise),mixc([255,150,90],[255,205,150],rise));
+ STAR_R=900;setCam([0,3.2,7.5],[0,lerp(7,11,rise),-45],1050,540,900);ctx.globalAlpha=.5*(1-rise);drawStars(ST,t);ctx.globalAlpha=1;
+ glow(540,1000,700,[255,200,120],.5);
+ if(!TF)TF=terrainF(HF,-30,30,-30,30,26);
+ bandMesh(TF,[{lo:-1,hi:20,col:[56,104,60],amb:.5}],[40,60,-80]);flush();
+ for(var k=0;k<24;k++){var a=k*2.4,r=9+(k%6)*3.2,x=Math.cos(a)*r,z=-Math.abs(Math.sin(a))*r-3;addTree(x,HF(x,z),z,3.4+(k%3)*.6,k+9,t,{light:[40,60,-80]})}
+ shadow(0,0,.7,HF(0,0));addPerson([0,HF(0,0),0],Math.PI,{lA:[.1,.1],rA:[.08,.1],bob:.01*Math.sin(t)},{shirt:[240,160,40],scale:1.1,light:[40,60,-80]});
+ // goal flag in the distance
+ mesh(cylF([-16,0,-42],[-16,6,-42],.1,6),{base:[230,230,235],closed:true});mesh(planeF([-15,5.4,-42],[1.2,0,0],[0,.8,0],2,1),{base:[230,60,50],light:[40,60,-80],amb:.9,dbl:true});
+ // the huge mind: a glowing network
+ var br=.35+.65*sm(age('past',t)/2);ctx.save();ctx.globalCompositeOperation='lighter';
+ for(var e=0;e<ED.length;e++){var A=ND[ED[e][0]],B=ND[ED[e][1]],pa=proj(A),pb=proj(B);if(!pa||!pb)continue;ctx.strokeStyle='rgba(120,210,255,'+(.16*br*(.7+.3*Math.sin(t*2+e)))+')';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(pa.x,pa.y);ctx.lineTo(pb.x,pb.y);ctx.stroke()}
+ for(var i=0;i<ND.length;i++){var p=proj(ND[i]);if(!p)continue;var pl=.5+.5*Math.sin(t*2.2+i);var g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,26*br+8);g.addColorStop(0,'rgba(190,235,255,'+(.8*br*(.5+.5*pl))+')');g.addColorStop(1,'rgba(120,200,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,26*br+8,0,6.283);ctx.fill()}ctx.restore();
  flush();
- var qa=proj(pA),qb=proj(pB);
- if(qa){glow(qa.x,qa.y,30+k*6,[255,210,100],.7);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(qa.x,qa.y,4,0,6.283);ctx.fill()}
- if(qb){glow(qb.x,qb.y,34+k*6,[255,120,90],.7);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(qb.x,qb.y,4,0,6.283);ctx.fill()}
- txt('14 · THE SLINGSHOT',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a1=vis('sling',t,4);if(a1>0)tagbox('THE TOP OF THE CABLE IS A SLINGSHOT',540,330,28,'#ffffff',a1);
- var a2=vis('relA',t,5);if(a2>0&&qa)callout(qa.x,qa.y,qa.x-130,qa.y+170,'RELEASE ~47,000 KM UP','ESCAPES EARTH FOR GOOD',a2,'#ffd9a0');
- var a3=vis('tip',t,5);if(a3>0&&qb)callout(qb.x,qb.y,qb.x+120,qb.y+130,'FROM THE TIP (~100,000 KM)','MUCH FASTER',a3,'#ff9a8a');
- var a4=fade('mars',t,.6);if(a4>0)tagbox('FAST ENOUGH FOR MARS · NO ROCKET BURN',540,1500,28,'#9fe8a8',a4);
- var a5=fade('spin',t,.6);if(a5>0)tagbox('THE PLANET\\'S SPIN DOES THE WORK',540,330,30,'#ffd23f',a5);
- post(t,.5)}
-`,
-  moon: `var LABELS=[{id:'t1',t:.4},{id:'mat',w:'material',t:2.6},{id:'moon',w:'moon',t:7.2},{id:'lunar',w:'lunar',t:11.8},{id:'start',w:'start',t:15.6}];
-var ST=mkStars(81,1500),SUN=[-.7,.5,.5];
-function render(t){
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- var tgx=lerp(4,30,sm((t-3)/13));setCam([-3.5,1.6,6.5],[tgx,0,0],950,540,880);STAR_R=1e5;nebula(9,t,.6);drawStars(ST,t);
- addMoon([0,0,0],1.737,SUN);
- // Earth far away along the cable direction
- var ep=proj([384.4,0,0]);if(ep){glow(ep.x,ep.y,60,[110,170,255],.45);ctx.fillStyle='#5b95ea';ctx.beginPath();ctx.arc(ep.x,ep.y,14,0,6.283);ctx.fill();ctx.fillStyle='rgba(0,0,10,.45)';ctx.beginPath();ctx.arc(ep.x+4,ep.y,14,-1.57,1.57);ctx.fill()}
- glowLine([1.74,0,0],[62,0,0],[255,230,150],2.4);
- var cwp=[62,0,0];mesh(sphereF(cwp,.9,8,12,.4,5),{base:[150,130,110],light:[0,10,10],amb:.4,closed:true});
- var s=((t*.05)%1),cl=[1.74+s*60,0,0];mesh(boxF(cl,[.5,.5,.5]),{base:[240,240,250],emissive:true,closed:true});
- // L1 marker ring
- var l1=[58,0,0],ring=[];for(var i=0;i<=40;i++){var a=2*Math.PI*i/40;ring.push([58,Math.sin(a)*2.2,Math.cos(a)*2.2])}for(var i=0;i<40;i++)line(ring[i],ring[i+1],'rgba(127,224,255,.7)',2);
- flush();
- var P=function(p){return proj(p)};
- txt('15 · THE MOON FIRST?',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a1=vis('mat',t,4.5);if(a1>0)tagbox('NO CABLE MATERIAL · NO BUDGET · NO INSURER',540,330,26,'#ff8a6a',a1);
- var a2=vis('moon',t,4.2);if(a2>0)tagbox('THE MOON IS EASIER',540,330,34,'#ffffff',a2);
- var a3=vis('lunar',t,4.5),pm=P([14,0,0]);if(a3>0&&pm)callout(pm.x,pm.y,pm.x-60,pm.y+260,'LUNAR ELEVATOR','LOW GRAVITY · FIBERS WE HAVE',a3,'#ffe27a');
- var a4=fade('start',t,.6),pl=P(l1);if(a4>0){tagbox('THE PLACE TO START',540,330,32,'#9fe8a8',a4);if(pl)callout(pl.x,pl.y,pl.x+40,pl.y-200,'L1 POINT','~58,000 KM FROM THE MOON',a4,'#7fe0ff')}
- if(ep&&fade('t1',t,.8)>.5)txt('EARTH',ep.x,ep.y-34,22,'#9fc4ff','center',.9);
- post(t,.5)}
-`,
-  end: `var LABELS=[{id:'t1',t:.4},{id:'q',w:'build',t:1.4},{id:'today',w:'today',t:3.6},{id:'miss',w:'missing',t:9},{id:'comm',w:'commute',t:13.6},{id:'sub',w:'subscribe',t:17.4}];
-var ST=mkStars(91,1800),SUN=[.35,.2,-1];
-function render(t){
- ctx.fillStyle='#01020a';ctx.fillRect(0,0,W,H);
- var rise=sm(t/20),cp=[lerp(2.2,3.4,rise),0,lerp(2.6,3.4,rise)];setCam(cp,[cp[0]+.13,0,cp[2]-5],1100,540,900,[1,0,0]);STAR_R=1e4;nebula(11,t,.6);drawStars(ST,t);
- var sq=proj(V.add(cam.pos,V.mul(V.norm(SUN),1e3)));
- if(sq){glow(sq.x,sq.y,700,[255,170,90],.35);glow(sq.x,sq.y,260,[255,235,190],.8)}
- addEarth([0,0,0],1,t*.02,SUN);
- glowLine([1.002,0,0],[17.7,0,0],[170,215,255],2.6);
- for(var i=0;i<14;i++){var s=((t*.07+i/14)%1),x=1+s*16.7;glow((proj([x,0,0])||{x:0}).x,(proj([x,0,0])||{y:0}).y,24+ (1-s)*26,[255,225,150],.8)}
- mesh(sphereF([17.7,0,0],.22,7,10,.4,5),{base:[150,130,110],light:[0,10,10],amb:.4,closed:true});
- flush();
- post(t,.45);
- txt('16 · THE VERDICT',60,200,26,'#bcd6ff','left',fade('t1',t,.6));
- var a1=vis('q',t,2.6);if(a1>0)tagbox('CAN WE BUILD A SPACE ELEVATOR?',540,360,30,'#ffffff',a1);
- var a2=vis('today',t,5);if(a2>0)tagbox('NOT TODAY',540,360,46,'#ff6a5a',a2);
- var a3=vis('miss',t,4.2);if(a3>0)tagbox('PHYSICS: WORKS · ENGINEERING: BRUTAL · MISSING: ONE MATERIAL',540,360,22,'#ffd23f',a3);
- var a4=fade('comm',t,.7);if(a4>0){big('LAUNCH → COMMUTE',540,1260,86,'#4dd0ff',a4)}
- var a5=fade('sub',t,.6);if(a5>0){ctx.save();ctx.globalAlpha=a5;ctx.fillStyle='#e63946';ctx.fillRect(300,1420,480,110);ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.strokeRect(300,1420,480,110);ctx.restore();big('SUBSCRIBE',540,1495,62,'#ff9aa2',a5)}
+ post(t,.4);
+ txt('15 · THE VERDICT',60,200,26,'#cfe0ff','left',fade('t1',t,.6));
+ var a1=vis('q',t,1.9);if(a1>0)tagbox('IS A HYPER-DETERMINED PERSON SUPERINTELLIGENT?',540,360,24,'#ffffff',a1);
+ var a2=vis('no',t,1.8);if(a2>0)tagbox('NO.',540,360,60,'#ff6a5a',a2);
+ var a3=vis('drive',t,4.2);if(a3>0)tagbox('A STRONG DRIVE IN A HUMAN-SIZED MIND',540,360,26,'#ffd23f',a3);
+ var a4=vis('past',t,4.6);if(a4>0)tagbox('SUPERINTELLIGENCE: A MIND FAR PAST OURS',540,360,26,'#9fe0ff',a4);
+ var a5=fade('what',t,.7);if(a5>0)big('SMART AND DETERMINED...',540,1180,56,'#4dd0ff',a5*(1-fade('sub',t,.4)*.6)),txt('AT PURSUING WHAT?',540,1260,46,'#ffffff','center',a5);
+ var a6=fade('sub',t,.6);if(a6>0){ctx.save();ctx.globalAlpha=a6;ctx.fillStyle='#e63946';ctx.fillRect(300,1380,480,110);ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.strokeRect(300,1380,480,110);ctx.restore();big('SUBSCRIBE',540,1455,62,'#ff9aa2',a6)}
 }
 `,
 };
@@ -605,6 +622,7 @@ function cinematicScene(code) {
 </style></head><body><canvas id="c" width="1080" height="1920"></canvas>
 <script>${ENGINE3D}
 ${COMMON3D}
+${PEOPLE3D}
 ${code}
 boot();
 </script></body></html>`;
@@ -614,11 +632,11 @@ boot();
     };
 }
 
-const ORDER = ['hook', 'rocket', 'tower', 'geo', 'cw', 'steel', 'cnt', 'climb', 'anchor', 'debris', 'sway', 'rad', 'cost', 'sling', 'moon', 'end'];
-const TRANS = ['fade', 'fade', 'wipe-left', 'fade', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade'];
+const ORDER = ['hook', 'river', 'boulder', 'dials', 'ants', 'stairs', 'games', 'speed', 'clips', 'maze', 'coffee', 'snow', 'midas', 'archer', 'end'];
+const TRANS = ['fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade'];
 
 module.exports = {
-    output: { title: 'space-elevator', format: 'portrait', fps: 30, crf: 23, preset: 'medium' },
-    defaults: { voice: 'bm_george', speed: 0.94, transition: 'fade', transitionDuration: 0.3 },
+    output: { title: 'superintelligence-explained', format: 'portrait', fps: 30, crf: 23, preset: 'medium' },
+    defaults: { voice: 'am_adam', speed: 0.94, transition: 'fade', transitionDuration: 0.3 },
     scenes: ORDER.map((k, i) => scene('#000', TTS[k], cinematicScene(CODE[k]), TRANS[i])),
 };
