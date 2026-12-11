@@ -790,7 +790,7 @@ const TRANS = ['fade','fade','wipe-left','fade','fade','wipe-up','fade','fade','
 function build(img) {
     return {
         output: { title: 'atom-storage', format: 'portrait', fps: 30, crf: 23, preset: 'medium' },
-        defaults: { voice: 'am_adam', speed: 0.94, transition: 'fade', transitionDuration: 0.3 },
+        defaults: { voice: 'bm_george', speed: 0.94, transition: 'fade', transitionDuration: 0.3 },
         scenes: ORDER.map((k, i) => ({ transition: TRANS[i], tts: { text: TTS[k], pauseAfter: .25 }, captions: false,
             layers: [{ type: 'background', color: '#000' }, cinematicScene(CODE[k], cardsHtml(k, img))] })),
     };
