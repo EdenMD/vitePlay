@@ -1,126 +1,182 @@
 /**
- * config.mosquito.js — "The life cycle of a mosquito"
- * Portrait explainer, ~65 s. Chatterbox voice (cloned from a public sample)
- * + SDXL images generated on Kaggle (no Pollinations unless Kaggle fails).
+ * config.stickman-try.js — try-out: a ~55 s second-person stickman survival-comedy Short
  *
- * Run: gh workflow run "Generate Video" -f config=config.mosquito.js && gh run watch
+ * What it tests
+ *   • Hybrid look: flat-cartoon AI backgrounds (Kaggle SDXL) + the engine's own stickman characters
+ *   • One scene that is 100 % native (no AI image) so you can compare
+ *   • Stickman actions (idle / walk / run / jump / dance), expressions, gestures, speech bubbles, lip-sync
+ *   • Prompt structure used by stickman channels: FIXED style block + scene block (never change the style block)
+ *   • Pacing: a new visual every 4–8 s, word-synced captions, quiet beat, varied transitions
  *
- * Log lines to confirm the right backends were used:
- *   [ImageGen] Generating 9 image(s) on remote GPU     -> SDXL on Kaggle (not Pollinations)
- *   [TTS] ✓ (Chatterbox)                               -> Chatterbox voice (not Kokoro)
- * If you see "Spawning Python generator" or "Chatterbox unavailable", Kaggle failed.
+ * Original script (second person: "you" are the main character).
  *
- * VOICE SAMPLE
- * LibriSpeech clip (derived from public-domain LibriVox recordings, CC BY 4.0).
- * Credit in the video description: "Voice sample: LibriSpeech (CC BY 4.0)".
- * Swap SAMPLE_URL for your own recording any time. Alternatives on the same host:
- *   103-1240-0000.wav (female), 1069-133699-0000.wav (female), 1081-125237-0000.wav (male)
- *   https://homepages.inf.ed.ac.uk/htang2/notes/speech-samples/<name>
+ * Run:  gh workflow run "Generate Video" -R EdenMD/vitePlay -f config=config.stickman-try.js
+ * Without Kaggle it still renders (Kokoro CPU voice, Pollinations backgrounds).
+ *
+ * Tweaks: swap voice with  defaults.ttsEngine = 'chatterbox'  (and a voiceSample) · change the seeds
+ *         to re-roll a background · set output.format = 'landscape' for 16:9.
  */
-const fs   = require('fs');
-const path = require('path');
-const { spawnSync } = require('child_process');
 
-const SAMPLE_URL = 'https://homepages.inf.ed.ac.uk/htang2/notes/speech-samples/1034-121119-0000.wav';
-const SAMPLE_WAV = path.resolve('voices', 'mosquito-voice.wav');
+// ── Fixed style block: keep it IDENTICAL in every prompt so all backgrounds match ──────────
+const STYLE = 'flat 2D cartoon illustration, thick clean black outlines, simple shapes, warm limited palette, ' +
+              'no text, no people, vector style, minimal shading';
 
-// Download the sample once, convert to clean mono WAV (max 15 s). Falls back to the URL.
-async function prepareVoiceSample() {
-    if (fs.existsSync(SAMPLE_WAV) && fs.statSync(SAMPLE_WAV).size > 10000) return SAMPLE_WAV;
-    try {
-        fs.mkdirSync(path.dirname(SAMPLE_WAV), { recursive: true });
-        const res = await fetch(SAMPLE_URL, { signal: AbortSignal.timeout(30000) });
-        if (!res.ok) throw new Error(`download HTTP ${res.status}`);
-        const raw = SAMPLE_WAV.replace(/\.wav$/, '.raw.wav');
-        fs.writeFileSync(raw, Buffer.from(await res.arrayBuffer()));
-        const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', raw,
-            '-af', 'silenceremove=start_periods=1:start_threshold=-45dB',
-            '-ac', '1', '-ar', '24000', '-t', '15', SAMPLE_WAV], { timeout: 60000 });
-        if (r.status !== 0 || !fs.existsSync(SAMPLE_WAV)) throw new Error('ffmpeg conversion failed');
-        console.log(`[Config] Voice sample ready: ${SAMPLE_WAV}`);
-        return SAMPLE_WAV;
-    } catch (e) {
-        console.warn(`[Config] Voice sample prep failed (${e.message}) — using the original URL`);
-        return SAMPLE_URL;
-    }
-}
-
-const CAPTIONS = {
-    style: 'highlight', position: 'bottom', fontSize: 60, color: '#ffffff',
-    highlightColor: '#ffdd00', bgColor: 'rgba(0,0,0,0.55)', wordsPerChunk: 3, maxWidth: 0.88,
-};
-
-const NEG = 'text, letters, watermark, logo, cartoon, deformed, extra legs, extra wings, blurry, low quality';
-
-// One helper so every scene shares the same look.
-// label = on-screen stage tag (kept as a text layer because AI images garble text).
-const scene = (text, prompt, seed, label, transition = 'fade') => ({
-    transition, transitionDuration: 0.5,
-    tts: { text },
-    captions: CAPTIONS,
-    layers: [
-        { type: 'ai-image', prompt, style: 'cinematic', negative: NEG,
-          genWidth: 768, genHeight: 1344, seed,
-          x: 0, y: 0, width: 1080, height: 1920, fit: 'cover',
-          kenBurns: seed % 2 ? 'zoom-in' : 'zoom-out', kenBurnsAmount: 0.1 },
-        { type: 'gradient', gradientType: 'linear', colors: ['rgba(0,0,0,0.45)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.6)'], angle: 180 },
-        ...(label ? [{ type: 'text', text: label, x: 540, y: 220, fontSize: 64, color: '#ffffff',
-                       fontFamily: 'Arial Black, sans-serif', align: 'center',
-                       stroke: true, strokeColor: '#000000', strokeWidth: 6 }] : []),
-    ],
+const bg = (scenePrompt, seed, kb = 'zoom-in') => ({
+    type: 'ai-image',
+    prompt: `${scenePrompt}, ${STYLE}`,
+    style: 'illustration',
+    genWidth: 768, genHeight: 1344, seed,
+    negative: 'text, letters, watermark, people, characters, photo, realistic',
+    x: 0, y: 0, width: 1080, height: 1920, fit: 'cover',
+    kenBurns: kb, kenBurnsAmount: 0.05,           // gentle: the stickmen stay put, so keep the camera calm
 });
 
-module.exports = async () => {
-    const MY_VOICE = await prepareVoiceSample();
-    return {
-        output: {
-            title: 'mosquito-life-cycle', format: 'portrait', fps: 30, crf: 22,
-            beat: { bpm: 80, bars: 8, genre: 'lofi', key: 'Amin', vol: 0.12 },
-            postProcess: { vignette: true, vignetteStrength: 0.3 },
+const CAPTIONS = {
+    style: 'highlight', position: 'bottom', fontSize: 64, color: '#ffffff',
+    highlightColor: '#ffd23f', bgColor: 'rgba(0,0,0,0.6)', wordsPerChunk: 3, maxWidth: 0.9,
+};
+
+// "You" — the viewer's stand-in, same look in every scene
+const YOU = (extra = {}) => ({
+    id: 'you', x: 420, y: 1560, scale: 1.25, skin: 'light', name: 'YOU',
+    outfit: { shirt: '#d98b2b', pants: '#6b4423', shoes: '#3b2a1a', hair: '#2b1b10' },
+    ...extra,
+});
+
+module.exports = {
+    output: {
+        title: 'stickman-try', format: 'portrait', fps: 30, crf: 22,
+        beat: { bpm: 96, bars: 8, genre: 'lofi', key: 'Dmin', vol: 0.14 },     // quiet bed under the voice
+        postProcess: { vignette: true, vignetteStrength: 0.25 },
+    },
+
+    defaults: { voice: 'am_adam', transition: 'fade', transitionDuration: 0.4 },
+
+    scenes: [
+        // 1 ── HOOK: shortest possible setup, immediate stakes
+        {
+            transition: 'zoom-in',
+            tts: { text: 'You wake up in the Stone Age. No phone. No Wi-Fi. And a truly terrible mattress.', emotion: 'excited' },
+            captions: CAPTIONS,
+            layers: [
+                bg('stone age cave entrance at sunrise, grassy valley, tiny rocks, big orange sun', 11),
+                { type: 'stickman', characters: [ YOU({
+                    sequence: [ { t: 0, action: 'idle' }, { t: 2.2, action: 'jump', duration: 0.8 }, { t: 3.4, action: 'idle' } ],
+                    expression: 'surprised',
+                    speechBubble: { text: 'WHERE AM I?!', type: 'speech', startAt: 0.4, duration: 2.2 },
+                }) ] },
+            ],
         },
 
-        defaults: {
-            ttsEngine: 'chatterbox',
-            chatterbox: { voiceSample: MY_VOICE, exaggeration: 0.45, cfgWeight: 0.5 },
-            voice: 'am_adam',                       // Kokoro fallback only
+        // 2 ── Rule one: comedic calm
+        {
+            transition: 'slide-left',
+            tts: { text: 'Rule one: do not panic. Panicking burns calories, and you are going to need every single one.' },
+            captions: CAPTIONS,
+            layers: [
+                bg('open prehistoric savanna with a lone tree and distant hills, soft clouds', 12, 'zoom-out'),
+                { type: 'stickman', characters: [ YOU({
+                    action: { type: 'idle' }, expression: 'thinking', gesture: 'crossed-arms', lipSync: true,
+                }) ] },
+            ],
         },
 
-        scenes: [
-            scene('A mosquito starts life as a tiny speck on water. Within about a week, it becomes one of the deadliest animals on Earth.',
-                  'extreme macro photograph of a female mosquito perched on a green leaf, backlit by golden sunrise, water droplets, shallow depth of field',
-                  101, null, 'fade'),
+        // 3 ── Problem: food (a mammoth is NOT food-shaped)
+        {
+            transition: 'wipe-right',
+            tts: { text: 'Your first problem is food. And there is a mammoth right there. The mammoth does not look hungry. That is worse.' },
+            captions: CAPTIONS,
+            layers: [
+                bg('giant woolly mammoth standing in a golden grassland, huge curved tusks, side view, wide shot', 13),
+                { type: 'stickman', characters: [ YOU({
+                    x: 300, action: { type: 'idle' }, expression: 'nervous', gesture: 'point-right', lipSync: true,
+                    speechBubble: { text: 'Nice... mammoth?', type: 'speech', startAt: 3.5, duration: 2.5 },
+                }) ] },
+            ],
+        },
 
-            scene('It begins as an egg. A female lays up to a few hundred, on still water or damp ground that will soon flood.',
-                  'macro photograph of tiny dark mosquito eggs floating together on the surface of still pond water, ripples, soft light',
-                  102, 'STAGE 1 · EGG', 'zoom-in'),
+        // 4 ── Escalation: the classic mistake
+        {
+            transition: 'glitch', transitionDuration: 0.3,
+            tts: { text: 'So you try the classic approach. You throw a rock. The rock travels about four steps. The mammoth turns around.' },
+            captions: CAPTIONS,
+            layers: [
+                bg('grassland with scattered rocks, a big dusty brown mammoth far away, dramatic orange sky', 14),
+                { type: 'stickman', characters: [ YOU({
+                    x: 280,
+                    sequence: [ { t: 0, action: 'idle' }, { t: 2.5, action: 'jump', duration: 0.7 }, { t: 5.2, action: 'idle' } ],
+                    expression: 'shout', gesture: 'arms-up',
+                    speechBubble: { text: 'OH NO.', type: 'speech', startAt: 5.6, duration: 1.8 },
+                }) ] },
+            ],
+        },
 
-            scene('Within a day or two, the eggs hatch into larvae, nicknamed wrigglers.',
-                  'underwater macro photograph of many tiny translucent mosquito larvae wriggling just below the water surface, bokeh background',
-                  103, 'STAGE 2 · LARVA', 'slide-left'),
+        // 5 ── Action beat (100 % native scene: no AI image, for comparison)
+        {
+            transition: 'iris', transitionDuration: 0.4,
+            tts: { text: 'Run. Everyone runs. Honestly, even the mammoth is surprised by how fast you can go.' },
+            captions: CAPTIONS,
+            layers: [
+                { type: 'gradient', gradientType: 'linear', colors: ['#ffb347', '#ffe8b0'], angle: 180 },
+                { type: 'weather', effect: 'sunny', intensity: 0.9, rays: true, sunX: 880, sunY: 260 },
+                { type: 'scene-prop', propType: 'tree', x: 930, y: 1540 },
+                { type: 'scene-prop', propType: 'road', x: 540, y: 1640, length: 1080, scroll: true },
+                { type: 'stickman', characters: [ YOU({
+                    x: 120,
+                    sequence: [ { t: 0, action: 'run', style: 2, toX: 900, duration: 4.5 }, { t: 4.6, action: 'idle' } ],
+                    expression: 'shout',
+                }) ] },
+            ],
+        },
 
-            scene('Larvae hang under the surface, breathing through a tiny tube, and feed on microscopic food. They shed their skin four times as they grow.',
-                  'macro photograph of a mosquito larva hanging head down from the water surface by its breathing tube, side view, clear water, detailed',
-                  104, null, 'fade'),
+        // 6 ── Rescue: a second character appears
+        {
+            transition: 'fade',
+            tts: { text: 'Safe, tired, and very hungry. Then a stranger walks up and hands you a stick. With fire on the end.' },
+            captions: CAPTIONS,
+            layers: [
+                bg('campfire at dusk near a cave, purple and orange sky, stars appearing, logs and stones', 16, 'zoom-in'),
+                { type: 'stickman', characters: [
+                    YOU({ x: 300, action: { type: 'idle' }, expression: 'surprised', gesture: 'shrug' }),
+                    { id: 'grug', x: 740, y: 1560, scale: 1.25, skin: 'brown', name: 'GRUG', facing: -1,
+                      outfit: { shirt: '#8a5a2b', pants: '#4a3320', shoes: '#2b1b10', hair: '#111' },
+                      sequence: [ { t: 0, action: 'walk', toX: 620, duration: 2.5 }, { t: 2.6, action: 'idle' } ],
+                      expression: 'happy', gesture: 'point-left',
+                      speechBubble: { text: 'FIRE. GOOD.', type: 'speech', startAt: 3.2, duration: 2.2 } },
+                ] },
+            ],
+        },
 
-            scene('Then comes the pupa, shaped like a comma. It stops eating and tumbles through the water while its body is rebuilt.',
-                  'macro photograph of comma-shaped mosquito pupae floating under the water surface, glossy brown bodies, sunlit pond',
-                  105, 'STAGE 3 · PUPA', 'zoom-in'),
+        // 7 ── Punchline
+        {
+            transition: 'zoom-out',
+            tts: { text: 'Congratulations. You just invented dinner.', emotion: 'excited' },
+            captions: CAPTIONS,
+            layers: [
+                bg('cosy campfire with a roasting spit, warm glow, cave in the background, night sky', 17, 'zoom-in'),
+                { type: 'particles', particleType: 'sparks', rate: 18 },
+                { type: 'stickman', characters: [
+                    YOU({ x: 330, sequence: [ { t: 0.2, action: 'dance', style: 'hype', duration: 2.5 } ], expression: 'laugh', gesture: 'thumbsup' }),
+                    { id: 'grug', x: 760, y: 1560, scale: 1.25, skin: 'brown', facing: -1,
+                      outfit: { shirt: '#8a5a2b', pants: '#4a3320', shoes: '#2b1b10', hair: '#111' },
+                      action: { type: 'idle' }, expression: 'happy' },
+                ] },
+            ],
+        },
 
-            scene('After one to four days, the skin splits. The adult climbs out and rests on the water while its wings dry.',
-                  'macro photograph of a newly emerged adult mosquito standing on the water surface beside its empty pupal skin, wings still folded, morning light',
-                  106, 'STAGE 4 · ADULT', 'wipe-right'),
-
-            scene('Males feed on nectar. Females do too, but they need blood to make eggs.',
-                  'extreme macro photograph of a female mosquito on human skin, proboscis touching the skin, dramatic lighting, sharp detail',
-                  107, null, 'fade'),
-
-            scene('After a blood meal, she lays her eggs, and the whole cycle starts again.',
-                  'macro photograph of a female mosquito with a swollen abdomen hovering over still water at dusk, warm orange light, reflections',
-                  108, null, 'zoom-in'),
-
-            scene('In warm weather, it can take just seven to ten days. Tip out standing water once a week, and the cycle never gets started.',
-                  'a tipped over bucket and flower pot pouring out water onto dry ground in a sunny backyard, hopeful warm light, wide shot',
-                  109, 'BREAK THE CYCLE', 'fade'),
-        ],
-    };
+        // 8 ── Call to action (kept short)
+        {
+            transition: 'fade',
+            tts: { text: 'Follow for more ways to survive history. Barely.' },
+            captions: CAPTIONS,
+            layers: [
+                { type: 'gradient', gradientType: 'radial', colors: ['#3a1c05', '#120800'] },
+                { type: 'neon-text', text: 'SURVIVE HISTORY', x: 540, y: 820, fontSize: 96 },
+                { type: 'text', text: 'FOLLOW FOR MORE', x: 540, y: 980, fontSize: 56, color: '#ffd23f' },
+                { type: 'stickman', characters: [ YOU({
+                    x: 540, y: 1500, action: { type: 'idle' }, expression: 'wink', gesture: 'wave-right',
+                }) ] },
+            ],
+        },
+    ],
 };
