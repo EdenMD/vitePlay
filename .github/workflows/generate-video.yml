@@ -368,7 +368,11 @@ jobs:
         run: bash scripts/install-local-ai.sh
 
       - name: Generate video
-        run: node engine-ci.js
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          node engine-ci.js 2>&1 | tee logs/engine.log
         env:
           VIDEO_CONFIG:           ${{ github.event.inputs.config || 'config.js' }}
           # Speed knobs (remove a line to restore the old behaviour)
@@ -430,8 +434,48 @@ jobs:
           esac
           python3 scripts/kaggle-stop-all.py || true
 
+      # Config hook: runs right after the render, BEFORE the built-in upload, with the real
+      # video file + the engine log. Return truthy from afterRender(ctx) to say "delivered".
+      - name: Config hook — afterRender
+        if: success() && env.APEX_HAS_HOOKS == 'true'
+        timeout-minutes: 30
+        continue-on-error: true
+        env:
+          APEX_ALL_SECRETS: ${{ toJSON(secrets) }}
+          VIDEO_CONFIG: ${{ github.event.inputs.config || 'config.js' }}
+        run: node scripts/run-hooks.js afterRender "$VIDEO_CONFIG"
+
+      # Optional: keep the MP4 in GitHub's own storage (config key output.artifact = true or { days })
+      - name: Keep video as GitHub artifact (output.artifact)
+        if: success() && env.APEX_KEEP_ARTIFACT == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.run_number }}
+          path: work/*.mp4
+          retention-days: ${{ env.APEX_ARTIFACT_DAYS }}
+          if-no-files-found: error
+
+      # Safety for output.deliver = 'file' (built-in upload disabled): if nothing delivered the
+      # video, keep it as a temporary artifact so it is not lost, then fail loudly.
+      - name: Rescue — keep undelivered video as artifact
+        if: success() && env.APEX_UPLOAD_MODE == 'never' && env.HOOK_DELIVERED != 'true' && env.APEX_KEEP_ARTIFACT != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: undelivered-video-${{ github.run_number }}
+          path: work/*.mp4
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Fail — video was not delivered
+        if: success() && env.APEX_UPLOAD_MODE == 'never' && env.HOOK_DELIVERED != 'true' && env.APEX_KEEP_ARTIFACT != 'true'
+        run: |
+          echo "❌ output.deliver is 'file' (built-in upload off) but the afterRender hook did not deliver the video."
+          echo "   The video was saved as artifact 'undelivered-video-${{ github.run_number }}' (3 days)."
+          echo "   Fix the hook (return a truthy value / { url } when delivered), or use deliver: 'file-or-url'."
+          exit 1
+
       - name: Upload video (5-platform fallback chain)
-        if: success()
+        if: success() && env.APEX_UPLOAD_MODE != 'never' && !(env.APEX_UPLOAD_MODE == 'ifHookFails' && env.HOOK_DELIVERED == 'true')
         timeout-minutes: 6
         run: |
           divider() { echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"; }
@@ -577,6 +621,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: debug-logs-${{ github.run_number }}
-          path: work/tts/
+          path: |
+            work/tts/
+            logs/engine.log
           retention-days: 3
           if-no-files-found: ignore
