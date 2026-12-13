@@ -22,7 +22,13 @@ on:
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 150   # Pollinations is fast — 5 images ~2min, full render ~15min
+    timeout-minutes: 360   # includes optional scheduled wait + Kaggle queue wait + render
+    # One run at a time: a second run waits instead of pushing a 2nd Kaggle notebook
+    # (Kaggle allows only 2 GPU sessions; queued ones count). NOTE: GitHub keeps only
+    # ONE waiting run per group — a third trigger replaces the waiting one.
+    concurrency:
+      group: apex-kaggle-gpu
+      cancel-in-progress: false
 
     steps:
 
@@ -59,6 +65,24 @@ jobs:
         with:
           python-version: '3.12'
 
+      # ── Run plan from the config (models to load, Kaggle wait, schedule, hooks) ──
+      - name: Read run plan from config
+        run: |
+          CONFIG_FILE="${{ github.event.inputs.config || 'config.js' }}"
+          node scripts/config-plan.js "$CONFIG_FILE" | tee /tmp/plan.env
+          cat /tmp/plan.env >> $GITHUB_ENV
+
+      # config → schedule: { at: '03:00' | '+90m' | ISO time }. Sleeping on a public
+      # runner costs nothing; capped at 3 h.
+      - name: Wait until scheduled time (if the config asks)
+        if: env.APEX_RUN_AT != ''
+        run: |
+          NOW=$(date +%s); WAIT=$(( APEX_RUN_AT - NOW ))
+          if [ "$WAIT" -le 0 ]; then echo "⏱ Scheduled time already passed — starting now"; exit 0; fi
+          [ "$WAIT" -gt 10800 ] && { echo "⚠️ Scheduled time is >3 h away — waiting 3 h only"; WAIT=10800; }
+          echo "⏳ Waiting $(( WAIT / 60 )) min until $(date -u -d @$(( NOW + WAIT )) '+%Y-%m-%d %H:%M UTC')"
+          sleep "$WAIT"
+
       # ── Optional remote GPU (Kaggle) ──────────────────────────────────────
       # Started FIRST so the model download/load on Kaggle overlaps with the
       # apt/pip/npm setup below. Entirely optional — with none of these
@@ -77,24 +101,15 @@ jobs:
         run: |
           if [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ]; then
             KEY=$(openssl rand -hex 24); TOPIC="apex-$(openssl rand -hex 12)"
-            # Load only the models this config uses (faster Kaggle startup).
-            CONFIG_FILE="${{ github.event.inputs.config || 'config.js' }}"
-            NEED=$(node -e '
-              const c = require(require("path").resolve(process.argv[1]));
-              Promise.resolve(typeof c === "function" ? c() : c).then(cfg => {
-                const j = JSON.stringify(cfg), n = new Set();
-                if (/"type":"ai-image"/.test(j)) n.add("image");
-                if (/"tts":\{/.test(j)) n.add("tts");
-                if (/"(subtitleBurn|lyricsTiming)":"(whisperx|precise)"/.test(j)) n.add("align");
-                if (/"(engine|ttsEngine)":"chatterbox"/.test(j)) { n.add("chatterbox"); n.add("tts"); }
-                console.log([...n].join(",") || "tts");
-              }).catch(() => console.log("image,tts,align,chatterbox"));
-            ' "$CONFIG_FILE" 2>/dev/null || echo "image,tts,align,chatterbox")
-            echo "🧠 Kaggle will load: $NEED"
+            NEED="${APEX_NEED:-image,tts,align,chatterbox}"
+            WAIT_MIN="${APEX_WAIT_MIN:-45}"
+            echo "🧠 Kaggle will load: $NEED   (will wait up to ${WAIT_MIN} min for a GPU slot)"
+            # The notebook refuses to start after this moment (queued-too-long guard)
+            VALID_UNTIL=$(( $(date +%s) + (WAIT_MIN + 20) * 60 ))
             echo "::add-mask::$KEY"; echo "::add-mask::$TOPIC"
             [ -n "$NGROK_AUTHTOKEN" ] && echo "::add-mask::$NGROK_AUTHTOKEN"
             mkdir -p /tmp/kgl
-            sed -e "s/__APEX_GPU_KEY__/$KEY/" -e "s/__APEX_NTFY_TOPIC__/$TOPIC/" -e "s/__APEX_NEED__/$NEED/" -e "s|__APEX_NGROK_TOKEN__|$NGROK_AUTHTOKEN|" \
+            sed -e "s/__APEX_GPU_KEY__/$KEY/" -e "s/__APEX_NTFY_TOPIC__/$TOPIC/" -e "s/__APEX_NEED__/$NEED/" -e "s/__APEX_VALID_UNTIL__/$VALID_UNTIL/" -e "s|__APEX_NGROK_TOKEN__|$NGROK_AUTHTOKEN|" \
                 -e "s/^IDLE_MINUTES   = 30/IDLE_MINUTES   = 10/" -e "s/^MAX_RUNTIME_MIN = 120/MAX_RUNTIME_MIN = 75/" \
               kaggle/apex_gpu_server.py > /tmp/kgl/apex_gpu_server.py
             cat > /tmp/kgl/kernel-metadata.json <<JSON
@@ -120,13 +135,27 @@ jobs:
             # Stale sessions from earlier runs hold the GPU slot and make the new
             # kernel wait in Kaggle's queue — clear them before pushing.
             python3 scripts/kaggle-stop-all.py || true
-            if kaggle kernels push -p /tmp/kgl; then
+            # The Kaggle CLI prints errors but can still exit 0, so read its output.
+            # "Maximum batch GPU session count" = both slots busy → wait and retry.
+            PUSH_DEADLINE=$(( $(date +%s) + WAIT_MIN * 60 )); PUSHED=false
+            while [ "$(date +%s)" -lt "$PUSH_DEADLINE" ]; do
+              OUT=$(kaggle kernels push -p /tmp/kgl 2>&1) || true; echo "$OUT"
+              if echo "$OUT" | grep -qiE "maximum batch|session count"; then
+                echo "⏳ Both Kaggle GPU slots busy — retrying in 60 s"; sleep 60; continue
+              elif echo "$OUT" | grep -qiE "error|failed|unauthori[sz]ed|forbidden"; then
+                break
+              else PUSHED=true; break; fi
+            done
+            if [ "$PUSHED" = "true" ]; then
               echo "GPU_MODE=auto" >> $GITHUB_ENV
               echo "APEX_GPU_KEY=$KEY" >> $GITHUB_ENV
               echo "APEX_NTFY_TOPIC=$TOPIC" >> $GITHUB_ENV
+              echo "GPU_PUSHED_AT=$(date +%s)" >> $GITHUB_ENV
+              echo "KAGGLE_REF=${KAGGLE_USERNAME}/apex-gpu-server" >> $GITHUB_ENV
               echo "🚀 Kaggle GPU kernel pushed"
             else
-              echo "⚠️ Kaggle push failed — continuing on local fallbacks"
+              echo "⚠️ Kaggle push did not succeed — continuing on local fallbacks"
+              [ "$APEX_ON_TIMEOUT" = "fail" ] && { echo "❌ config says onTimeout:'fail' — failing the run"; exit 1; }
             fi
           elif [ -n "$MANUAL_TOPIC" ] && [ -n "$MANUAL_KEY" ]; then
             echo "GPU_MODE=manual" >> $GITHUB_ENV
@@ -290,26 +319,49 @@ jobs:
 
       - name: Connect to Kaggle GPU server (optional)
         if: env.GPU_MODE == 'auto' || env.GPU_MODE == 'manual'
-        timeout-minutes: 20
+        timeout-minutes: 260
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
         run: |
-          # auto: wait up to ~15 min for the fresh kernel to boot + load models
-          # manual: take the latest URL your cell announced in the last 12h
-          if [ "$GPU_MODE" = "auto" ]; then TRIES=90; SINCE=1h; else TRIES=3; SINCE=12h; fi
-          URL=""
-          for i in $(seq 1 $TRIES); do
+          # auto  : wait up to APEX_WAIT_MIN (from the config, default 45) counted from the
+          #         moment the notebook was pushed — covers Kaggle's queue + startup.
+          # manual: take the latest URL your own cell announced in the last 12 h.
+          # Waiting is free on a public runner. Status lines show queued vs running.
+          if [ "$GPU_MODE" = "auto" ]; then
+            DEADLINE=$(( ${GPU_PUSHED_AT:-$(date +%s)} + ${APEX_WAIT_MIN:-45} * 60 )); SINCE=6h
+          else
+            DEADLINE=$(( $(date +%s) + 30 )); SINCE=12h
+          fi
+          URL=""; LAST_STATUS=0; TRIED=0
+          while [ "$(date +%s)" -lt "$DEADLINE" ] || [ "$TRIED" -eq 0 ]; do
+            TRIED=1
             URL=$(curl -s --max-time 15 "https://ntfy.sh/${APEX_NTFY_TOPIC}/json?poll=1&since=${SINCE}" \
                   | jq -r 'select(.event=="message") | .message' 2>/dev/null | tail -n 1) || URL=""
-            case "$URL" in ERROR*) echo "❌ Kaggle reported: $URL"; echo "⚠️ Using local fallbacks"
-              curl -s --max-time 10 -d STOP "https://ntfy.sh/${APEX_NTFY_TOPIC}-ctl" >/dev/null || true; exit 0;; esac
+            case "$URL" in ERROR*)
+              echo "❌ Kaggle reported: $URL"
+              curl -s --max-time 10 -d STOP "https://ntfy.sh/${APEX_NTFY_TOPIC}-ctl" >/dev/null || true
+              [ "$APEX_ON_TIMEOUT" = "fail" ] && exit 1
+              echo "⚠️ Using local fallbacks"; exit 0;; esac
             if [ -n "$URL" ] && curl -sf --max-time 20 -H "x-apex-key: $APEX_GPU_KEY" "$URL/health" >/dev/null; then
               echo "APEX_GPU_URL=$URL" >> $GITHUB_ENV
               echo "✅ GPU server online: $URL"; exit 0
             fi
+            # every ~60 s: tell the user what Kaggle is doing
+            NOW=$(date +%s)
+            if [ "$GPU_MODE" = "auto" ] && [ $(( NOW - LAST_STATUS )) -ge 60 ]; then
+              LAST_STATUS=$NOW
+              ST=$(kaggle kernels status "$KAGGLE_REF" 2>&1 | tr '\n' ' ' | cut -c1-160) || ST="(status unavailable)"
+              echo "⏳ Kaggle: ${ST}  | waited $(( (NOW - GPU_PUSHED_AT) / 60 )) of ${APEX_WAIT_MIN:-45} min"
+            fi
             sleep 10
           done
-          echo "⚠️ GPU server not reachable — engine will use local fallbacks"
-          # Don't leave an unreachable kernel burning quota
+          echo "⚠️ GPU server not ready within ${APEX_WAIT_MIN:-45} min"
+          # Cancel the queued notebook (its expiry guard also stops it if it starts later)
           curl -s --max-time 10 -d STOP "https://ntfy.sh/${APEX_NTFY_TOPIC}-ctl" >/dev/null || true
+          if [ "$APEX_ON_TIMEOUT" = "fail" ]; then
+            echo "❌ config says onTimeout:'fail' — failing the run so you can retry later"; exit 1
+          fi
+          echo "↩️ Continuing with local fallbacks (lower quality)"
 
       - name: Install local AI fallbacks (GPU server unreachable)
         if: env.GPU_MODE != '' && env.APEX_GPU_URL == ''
@@ -391,6 +443,8 @@ jobs:
             echo "⏱  Expiry   : $n"
             echo "📹 URL      : $u"
             divider
+            echo "UPLOAD_URL=$u" >> $GITHUB_ENV
+            echo "UPLOAD_PLATFORM=$p" >> $GITHUB_ENV
           }
 
           VIDEO_FILE=$(ls work/*.mp4 2>/dev/null | head -n 1)
@@ -498,6 +552,26 @@ jobs:
           fi
 
      
+      # ── Config hooks: code your config runs AFTER the video exists ───────
+      # (module.exports.hooks = { afterVideo(ctx){…}, onFailure(ctx){…} }) — see scripts/run-hooks.js
+      - name: Config hook — afterVideo
+        if: success() && env.APEX_HAS_HOOKS == 'true'
+        timeout-minutes: 15
+        continue-on-error: true
+        env:
+          APEX_ALL_SECRETS: ${{ toJSON(secrets) }}
+          VIDEO_CONFIG: ${{ github.event.inputs.config || 'config.js' }}
+        run: node scripts/run-hooks.js afterVideo "$VIDEO_CONFIG"
+
+      - name: Config hook — onFailure
+        if: failure() && env.APEX_HAS_HOOKS == 'true'
+        timeout-minutes: 15
+        continue-on-error: true
+        env:
+          APEX_ALL_SECRETS: ${{ toJSON(secrets) }}
+          VIDEO_CONFIG: ${{ github.event.inputs.config || 'config.js' }}
+        run: node scripts/run-hooks.js onFailure "$VIDEO_CONFIG"
+
       - name: Upload debug logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
