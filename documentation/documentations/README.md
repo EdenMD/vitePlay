@@ -24,7 +24,7 @@
   <a href="#frame-perfect-animation">Animation guide</a>
 </p>
 
-> **New here?** Start with [Using_ApexVUltra.md](Using_ApexVUltra.md) — copy-paste recipes for narrated videos, cloned voice, lyric videos and more. GPU/Kaggle details: [Ultra_Internals.md](Ultra_Internals.md). 3D scenes: [APEX_3D_Cookbook.md](APEX_3D_Cookbook.md).
+> **New here?** Start with [Using_ApexVUltra.md](Using_ApexVUltra.md) — copy-paste recipes for narrated videos, cloned voice, lyric videos and more. GPU/Kaggle details: [Ultra_Internals.md](Ultra_Internals.md). 3D scenes: [APEX_3D_Cookbook.md](APEX_3D_Cookbook.md). Schedule, Kaggle patience and hooks: [Config_Automation.md](Config_Automation.md).
 
 ---
 

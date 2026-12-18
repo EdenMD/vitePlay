@@ -2350,3 +2350,5 @@ the workflow apt-get install step.
 ## ApexVUltra: Kaggle GPU + parallel render
 **How to use it:** [documentations/Using_ApexVUltra.md](documentations/Using_ApexVUltra.md) · starter config: `config.template.js`  
 How it works inside (optional): [documentations/Ultra_Internals.md](documentations/Ultra_Internals.md)
+
+Schedule, Kaggle patience and after-video hooks: [documentations/Config_Automation.md](documentations/Config_Automation.md)

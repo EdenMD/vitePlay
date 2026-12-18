@@ -413,6 +413,35 @@ gh run list --limit 5                                            # recent runs
 
 ---
 
+### Let the config run itself: schedule, patience, after-video actions
+Because a config is code, it can also tell the workflow *when* to run, *how patient* to
+be with Kaggle, and *what to do after* the video exists. All three are optional.
+```js
+module.exports = async () => ({
+  schedule: { at: '03:00' },                       // next 03:00 UTC · '+90m' · '+2h' · ISO time
+  output:   { gpu: { maxWaitMinutes: 60, onTimeout: 'fail' }, /* …usual output… */ },
+  scenes: [ /* … */ ],
+});
+module.exports.hooks = {
+  async afterVideo(ctx) { await ctx.fetch(`https://ntfy.sh/${ctx.secrets.MY_NTFY_TOPIC}`,
+                           { method: 'POST', body: `Done: ${ctx.uploadUrl}` }); },
+  async onFailure(ctx)  { ctx.log('run failed'); },
+};
+```
+- **`schedule.at`**: the run waits (free on a public runner, max 3 h), then starts.
+- **`gpu.maxWaitMinutes`** (default 45, max 240): how long to wait for a Kaggle GPU slot
+  when Kaggle is busy. The log shows `⏳ Kaggle: queued … waited N of M min`.
+- **`gpu.onTimeout`**: `'fallback'` (default) = render with lower-quality local voice/images;
+  `'fail'` = fail the run so you can retry later.
+- **Hooks** get the **real video file**, the log and your secrets, and never fail the run.
+  `afterRender(ctx)` can deliver the file to your own server before the built-in upload;
+  `output.deliver` chooses file, link, both, or file-with-link-fallback.
+- Full example: `config.hooks-example.js`.
+- **Everything about this, in detail:** [Config_Automation.md](Config_Automation.md).
+- Only one run uses Kaggle at a time; a second run waits its turn (GitHub keeps one waiting run — a third trigger replaces it).
+
+---
+
 ## 12. Problems and fixes
 
 | What you see | What to do |
@@ -421,7 +450,8 @@ gh run list --limit 5                                            # recent runs
 | Voice isn't my clone | Log shows `Chatterbox unavailable … using Kokoro` — check `voiceSample` path and that the Kaggle log says `chatterbox ready` |
 | Images look low quality / not from Kaggle | Look for `Generating N image(s) on remote GPU`; if absent, Kaggle didn't connect |
 | Kaggle didn't connect | The run continues with local fallbacks. Check the **Start Kaggle GPU server** step: is `🚀 Kaggle GPU kernel pushed` there? If not, re-check `KAGGLE_USERNAME` / `KAGGLE_KEY` (keep `KGAT_`) and phone verification |
-| Slow Kaggle start | Kaggle queues GPUs when busy; it's usually 1–3 minutes |
+| Slow Kaggle start / queued | The run now waits up to `gpu.maxWaitMinutes` (default 45) and prints the queue status; raise it or use `onTimeout: 'fail'` |
+| `Maximum batch GPU session count` | Old notebooks still hold your 2 Kaggle slots; the run retries every minute. Stop stuck sessions at kaggle.com → Active Events |
 | Words don't line up with the voice | Add `lyricsTiming: 'whisperx'` to that scene |
 | Lyrics drift | Cut the song into one scene per verse/chorus; use the exact lyrics |
 | Out of memory / render crashes | Set `APEX_RENDER_WORKERS` to `2` (or `1`) and `APEX_HTML_CONCURRENCY` to `1` |
