@@ -1,187 +1,161 @@
-// drop-XX-f22-raptor.js — rename XX to your next sequential drop number
-// "The F-22 Raptor" — locked 4-scene formula: Hook → Creator → Design
-// Philosophy → CTA. Chatterbox TTS voice, SerpAPI stills w/ Ken Burns 0.30-0.34,
-// NARA footage in Scene 3, no bg music, highlight captions (#f5c518, 60px, 3 words/chunk).
-//
-// Run with:  gh workflow run "Generate Video" -f config=drop-XX-f22-raptor.js
+/**
+ * config.story-lantern.js — "The Lantern on Hollow Bridge"
+ * Anime-style story video: original story, Chatterbox cloned narrator, AI images, word captions.
+ *
+ * VOICE: the narrator is cloned from public-domain LJSpeech recordings (Linda Johnson / LibriVox —
+ *        "no restrictions on its use", https://keithito.com/LJ-Speech-Dataset/). The config downloads two
+ *        short clips at run time and joins them into ./voices/narrator.wav (~19 s). Only clone voices you
+ *        own or have permission to use; to use your own voice, set VOICE_CLIPS = [] and put
+ *        voices/narrator.wav in the repo.
+ *
+ * NEEDS: Kaggle GPU with 'image' + 'tts' + 'chatterbox' (config-plan.js detects these automatically).
+ *        If Chatterbox is unavailable the engine falls back to the Kokoro voice (see docs).
+ *
+ * Run:   gh workflow run "Generate Video" -f config=config.story-lantern.js
+ *
+ * Consistency: SDXL cannot guarantee identical faces between images. The lever is the fixed
+ * CHARACTER strings below, which are pasted word-for-word into every prompt that shows that character.
+ */
+const fs   = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
 
-const NARA_SEARCH = 'https://catalog.archives.gov/api/v2/records/search';
+// ── voice clone source (public domain) ──────────────────────────────────────
+const LJ = 'https://raw.githubusercontent.com/coqui-ai/TTS/dev/tests/data/ljspeech/wavs/';
+const VOICE_CLIPS = [LJ + 'LJ001-0001.wav', LJ + 'LJ001-0003.wav'];       // 9.7 s + 9.7 s
+const VOICE_FILE  = './voices/narrator.wav';
 
-async function resolveNaraClip(query) {
+async function ensureVoice() {
+    if (!VOICE_CLIPS.length) return fs.existsSync(VOICE_FILE) ? VOICE_FILE : undefined;
+    const out = path.resolve(VOICE_FILE);
+    if (fs.existsSync(out) && fs.statSync(out).size > 100000) return VOICE_FILE;       // engine loads config twice
     try {
-        const res = await fetch(
-            `${NARA_SEARCH}?q=${encodeURIComponent(query)}&limit=20&resultTypes=video`
-        );
-        if (!res.ok) return null;
-        const data = await res.json();
-        const hits = data?.body?.hits?.hits || [];
-
-        for (const hit of hits) {
-            const record = hit?._source?.record;
-            const objects = record?.digitalObjects || [];
-            const videoObj = objects.find(o =>
-                (o.objectType || '').toLowerCase().includes('video') ||
-                (o.objectFilename || '').match(/\.(mp4|mov|mpg|mpeg)$/i)
-            );
-            if (videoObj?.objectUrl) {
-                return videoObj.objectUrl;
-            }
+        fs.mkdirSync(path.dirname(out), { recursive: true });
+        const parts = [];
+        for (let i = 0; i < VOICE_CLIPS.length; i++) {
+            const res = await fetch(VOICE_CLIPS[i]);
+            if (!res.ok) throw new Error('HTTP ' + res.status + ' ' + VOICE_CLIPS[i]);
+            const p = path.join(path.dirname(out), `_clip${i}.wav`);
+            fs.writeFileSync(p, Buffer.from(await res.arrayBuffer()));
+            parts.push(p);
         }
-        return null;
-    } catch (err) {
-        console.warn(`[NARA] lookup failed for "${query}":`, err.message);
-        return null;
+        const args = ['-y', '-loglevel', 'error'];
+        parts.forEach(p => args.push('-i', p));
+        args.push('-filter_complex', `${parts.map((_, i) => `[${i}:a]`).join('')}concat=n=${parts.length}:v=0:a=1[a]`,
+                  '-map', '[a]', '-ar', '24000', '-ac', '1', out);
+        const r = spawnSync('ffmpeg', args, { encoding: 'utf8' });
+        if (r.status !== 0) throw new Error('ffmpeg: ' + (r.stderr || '').slice(-300));
+        parts.forEach(p => fs.rmSync(p, { force: true }));
+        console.log('[story] voice sample ready:', VOICE_FILE);
+        return VOICE_FILE;
+    } catch (e) {
+        console.warn('[story] ⚠ could not build the voice sample (' + e.message + ') — using Chatterbox default voice');
+        return undefined;
     }
 }
 
-module.exports = (async () => {
-    const naraUrl =
-        (await resolveNaraClip('F-22 Raptor flight demonstration')) ||
-        (await resolveNaraClip('F-22 Raptor Air Force'));
+// ── look & characters (pasted into every prompt, word for word) ─────────────
+const STYLE =
+    'anime style, 2d illustration, cel shading, clean lineart, soft painterly background, ' +
+    'Studio Ghibli inspired, warm cinematic lighting, highly detailed, vertical composition';
+const NEGATIVE =
+    'photo, photorealistic, 3d render, realistic skin, text, letters, watermark, signature, logo, ' +
+    'lowres, blurry, deformed hands, extra fingers, bad anatomy, multiple heads, duplicate, cropped face';
 
-    const designPhilosophyVisual = naraUrl
-        ? {
-              type: 'video',
-              url: naraUrl,
-              maxDuration: 6,
-              fps: 30,
-              loop: true,
-              x: 0, y: 0, width: 1080, height: 1920, fit: 'cover',
-          }
-        : {
-              type: 'stock-image',
-              query: 'F-22 Raptor stealth fighter jet',
-              source: 'serpapi',
-              fit: 'cover',
-              kenBurns: 'zoom-in',
-              kenBurnsAmount: 0.32,
-          };
+const MIKA = 'Mika, a 12-year-old Japanese girl with short black bob hair, big brown eyes, a red scarf and a white blouse';
+const HARU = 'Haru, an elderly Japanese man with white hair, kind wrinkled face, round glasses and an indigo yukata';
+const LANTERN = 'a glowing orange paper lantern';
+const BRIDGE  = 'an old arched wooden bridge over a dark river';
+
+const shot = (subject) => `${subject}, ${STYLE}`;
+
+// ── the story: narration + the image prompt for each scene ──────────────────
+const STORY = [
+    {   // 1 — hook
+        text: 'Every night for twenty years, an old man climbed Hollow Bridge to light a single paper lantern. No one in the village knew why.',
+        prompt: shot(`${HARU} climbing worn stone steps onto ${BRIDGE} at dusk, carrying ${LANTERN}, small seaside village with tiled roofs behind him, purple and orange sunset sky`),
+        ken: 'zoom-in', mood: 0.45,
+    },
+    {   // 2
+        text: 'His granddaughter, Mika, hated that lantern. It stole him away from dinner, from stories, from her.',
+        prompt: shot(`${MIKA} sitting alone at a low wooden dining table in a cozy old house, two steaming bowls of rice, an empty cushion across from her, she pouts with her chin on her hand, warm evening window light`),
+        ken: 'pan-right', mood: 0.4,
+    },
+    {   // 3
+        text: 'One cold night, she followed him. The wind was bitter, and the river below was as black as ink.',
+        prompt: shot(`${MIKA} peeking from behind a wooden post on ${BRIDGE} at night, her scarf blowing in the wind, far ahead a small figure with ${LANTERN}, moonlight on dark water`),
+        ken: 'zoom-in', mood: 0.5,
+    },
+    {   // 4 — the reveal
+        text: '"Grandpa, who is it for?" she whispered. He smiled, without turning. "For your father. So the sea remembers the way home."',
+        prompt: shot(`${HARU} and ${MIKA} standing side by side at the railing of ${BRIDGE}, ${LANTERN} between them, looking out over a moonlit ocean, gentle warm light on their faces, emotional quiet moment, seen from behind and the side`),
+        ken: 'zoom-out', mood: 0.55,
+    },
+    {   // 5 — flashback
+        text: 'Years ago, her father\'s boat had vanished in a storm. Haru believed that a light kept burning might guide him back.',
+        prompt: shot('a small wooden fishing boat tossed on huge dark waves under a violent thunderstorm, lightning splitting the sky, dramatic, desaturated blue and grey colors, flashback scene'),
+        ken: 'pan-left', mood: 0.7,
+    },
+    {   // 6
+        text: 'That winter, Haru fell ill. And on the stormiest night of the year, Mika climbed the bridge alone, matches shaking in her hands.',
+        prompt: shot(`${MIKA} alone on ${BRIDGE} in a violent storm, heavy rain and wind whipping her red scarf, holding ${LANTERN} against her chest and shielding it with her body, determined worried face`),
+        ken: 'zoom-in', mood: 0.8,
+    },
+    {   // 7
+        text: 'The wind blew it out three times. Three times she lit it again, until her fingers ached and her tears fell on the flame.',
+        prompt: shot(`close-up of Mika's small hands striking a match to light ${LANTERN} in the rain, a tear falling, golden glow on her wet face, shallow depth of field, emotional, rain streaks`),
+        ken: 'zoom-in', mood: 0.85,
+    },
+    {   // 8 — the miracle
+        text: 'At dawn, the storm broke. Far out on the silver water, a small boat drifted in. A figure on the deck raised one hand, and smiled.',
+        prompt: shot(`calm silver sea at sunrise, a small fishing boat approaching the harbor with a distant silhouette of a man on deck waving, ${MIKA} small on ${BRIDGE} in the foreground with the lantern still glowing, golden light breaking through clouds, hopeful`),
+        ken: 'pan-up', mood: 0.6,
+    },
+    {   // 9 — ending
+        text: 'Haru slept peacefully that night. And every evening after, Mika lit the lantern. Because some lights are not for finding the way. They are for being found.',
+        prompt: shot(`${MIKA} lighting ${LANTERN} on ${BRIDGE} at golden sunset, ${HARU} smiling and resting in a wooden chair beside her, fireflies and warm lantern reflections floating on the river, peaceful ending, wide shot`),
+        ken: 'zoom-out', mood: 0.4,
+    },
+];
+
+module.exports = async function () {
+    const voiceSample = await ensureVoice();
 
     return {
         output: {
-            title: 'f22-raptor',
+            title:  'the-lantern-on-hollow-bridge',
             format: 'portrait',
-            fps: 30,
-            crf: 23,
-            preset: 'medium',
+            fps:    30,
+            crf:    22,
+            bgMusic:    { mood: 'calm' },
+            bgMusicVol: 0.07,
+            postProcess: { vignette: true, vignetteStrength: 0.3 },
         },
 
         defaults: {
+            transition: 'fade', transitionDuration: 0.5,
             ttsEngine: 'chatterbox',
-            chatterbox: {
-                // Uncomment to clone your own voice (10-20s clean sample in voices/):
-                // voiceSample: './voices/my-voice.wav',
-                exaggeration: 0.5,
-                cfgWeight: 0.5,
-            },
-            transition: 'fade',
-            transitionDuration: 0.3,
+            chatterbox: { voiceSample, exaggeration: 0.5, cfgWeight: 0.4 },
         },
 
-        scenes: [
-            // ── Scene 1 — Hook ──────────────────────────────────────
-            {
-                tts: {
-                    text: "This is the F-22 Raptor, the fighter jet the US Air Force has never let another country buy. Not allies, not partners, nobody. Here's why they guard it so closely.",
-                    pauseAfter: 0.4,
-                },
-                captions: {
-                    style: 'highlight', fontSize: 60, color: '#ffffff',
-                    highlightColor: '#f5c518', wordsPerChunk: 3,
-                    strokeColor: 'rgba(0,0,0,1)', strokeWidth: 5,
-                },
-                layers: [
-                    {
-                        type: 'stock-image', query: 'F-22 Raptor fighter jet',
-                        source: 'serpapi', fit: 'cover',
-                        kenBurns: 'zoom-in', kenBurnsAmount: 0.34,
-                    },
-                    { type: 'overlay', color: 'rgba(0,0,0,0.35)' },
-                    {
-                        type: 'text', text: 'THE JET NO ONE\nELSE IS ALLOWED\nTO FLY', x: 540, y: 260,
-                        fontSize: 66, fontFamily: 'Arial Black, sans-serif',
-                        color: '#f5c518', align: 'center', hookLayer: true,
-                        stroke: true, strokeColor: '#000', strokeWidth: 5,
-                    },
-                ],
+        scenes: STORY.map((s, i) => ({
+            tts: {
+                text: s.text,
+                exaggeration: s.mood,       // calm scenes ~0.4, storm scenes ~0.8
+                pauseAfter: i === STORY.length - 1 ? 1.2 : 0.5,
             },
-
-            // ── Scene 2 — Creator ───────────────────────────────────
-            {
-                tts: {
-                    text: "Lockheed Martin built the Raptor with Boeing in the nineteen nineties, beating out Northrop's design in a fly-off competition. It was engineered from day one for one job: win air superiority before the enemy even sees you coming.",
-                    pauseAfter: 0.4,
+            captions: true,
+            layers: [
+                {
+                    type: 'ai-image',
+                    prompt: s.prompt, negative: NEGATIVE, style: 'anime',
+                    model: 'dreamshaper',          // only used for local fallback; Kaggle runs its own SDXL
+                    genWidth: 720, genHeight: 1280, steps: 20, seed: 4200 + i * 11,
+                    x: 0, y: 0, width: 1080, height: 1920, fit: 'cover',
+                    kenBurns: s.ken, kenBurnsAmount: 0.08,
                 },
-                captions: {
-                    style: 'highlight', fontSize: 60, color: '#ffffff',
-                    highlightColor: '#f5c518', wordsPerChunk: 3,
-                    strokeColor: 'rgba(0,0,0,1)', strokeWidth: 5,
-                },
-                layers: [
-                    {
-                        type: 'stock-image', query: 'Lockheed Martin F-22 factory production',
-                        source: 'serpapi', fit: 'cover',
-                        kenBurns: 'pan-up', kenBurnsAmount: 0.3,
-                    },
-                    { type: 'overlay', color: 'rgba(0,0,0,0.4)' },
-                    {
-                        type: 'text', text: 'LOCKHEED MARTIN\n& BOEING', x: 540, y: 1500,
-                        fontSize: 52, fontFamily: 'Arial Black, sans-serif',
-                        color: '#ffffff', align: 'center',
-                        stroke: true, strokeColor: '#000', strokeWidth: 4,
-                    },
-                ],
-            },
-
-            // ── Scene 3 — Design Philosophy (NARA footage) ──────────
-            {
-                tts: {
-                    text: "Every inch of the Raptor is built around stealth and speed. Radar-absorbing skin, internal weapons bays so nothing breaks its shape, and thrust-vectoring engines that let it out-turn jets that should out-turn it. It doesn't win by being seen first. It wins by never being seen at all.",
-                    pauseAfter: 0.4,
-                },
-                captions: {
-                    style: 'highlight', fontSize: 60, color: '#ffffff',
-                    highlightColor: '#f5c518', wordsPerChunk: 3,
-                    strokeColor: 'rgba(0,0,0,1)', strokeWidth: 5,
-                },
-                layers: [
-                    designPhilosophyVisual,
-                    { type: 'overlay', color: 'rgba(0,0,0,0.25)' },
-                    {
-                        type: 'text', text: 'STEALTH FIRST.\nSPEED SECOND.\nSEEN NEVER.', x: 540, y: 1560,
-                        fontSize: 50, fontFamily: 'Arial Black, sans-serif',
-                        color: '#f5c518', align: 'center',
-                        stroke: true, strokeColor: '#000', strokeWidth: 4,
-                    },
-                ],
-            },
-
-            // ── Scene 4 — CTA (provocative, comment-bait framing) ───
-            {
-                tts: {
-                    text: "So here's the question. In a straight one-on-one dogfight, would you trust the Raptor over a modern Eagle? Comment your pick below.",
-                    pauseAfter: 0.3,
-                },
-                captions: {
-                    style: 'highlight', fontSize: 60, color: '#ffffff',
-                    highlightColor: '#f5c518', wordsPerChunk: 3,
-                    strokeColor: 'rgba(0,0,0,1)', strokeWidth: 5,
-                },
-                layers: [
-                    {
-                        type: 'stock-image', query: 'F-22 Raptor vs F-15 Eagle',
-                        source: 'serpapi', fit: 'cover',
-                        kenBurns: 'zoom-out', kenBurnsAmount: 0.3,
-                    },
-                    { type: 'overlay', color: 'rgba(0,0,0,0.5)' },
-                    {
-                        type: 'text', text: 'RAPTOR OR EAGLE?\nCOMMENT YOUR PICK', x: 540, y: 900,
-                        fontSize: 58, fontFamily: 'Arial Black, sans-serif',
-                        color: '#ffffff', align: 'center',
-                        stroke: true, strokeColor: '#000', strokeWidth: 5,
-                    },
-                ],
-            },
-        ],
+                { type: 'particles', particleType: 'dust', rate: 10 },
+            ],
+        })),
     };
-})();
+};
