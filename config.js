@@ -1,111 +1,187 @@
-/**
- * config.music-video.js — TikTok music video from a song URL (free, rule-based, no LLM)
- *
- * What this dynamic config does, BEFORE the engine renders anything:
- *   1. Downloads the song.
- *   2. Analyses it (librosa): BPM, beats, energy, key/mode, per-frame loudness + 16 spectrum bands.
- *   3. Picks the loudest ≤ MAX_LEN-second "hook" window (snapped to a beat) and cuts it.
- *   4. Transcribes the clip (Kaggle GPU /align or local WhisperX) → word timings.
- *   5. Scores the mood from audio + lyrics → sad | neutral | emotional.
- *   6. Builds image prompts from the lyrics + mood, an audio-reactive HTML background,
- *      and returns the scene (AI images + html-record + lyrics-line).
- *
- * Run:  gh workflow run "Generate Video" -f config=config.music-video.js
- * Docs: docs/MUSIC_VIDEO_RULES.md
- *
- * Needs the patched src/subtitle-burn.js + engine-ci.js and a recogniser
- * (Kaggle GPU or local WhisperX — the workflow installs WhisperX when it sees lyricsTiming: 'whisperx').
- */
-const fs   = require('fs');
-const path = require('path');
-const { spawnSync } = require('child_process');
+// drop-XX-f22-raptor.js — rename XX to your next sequential drop number
+// "The F-22 Raptor" — locked 4-scene formula: Hook → Creator → Design
+// Philosophy → CTA. Chatterbox TTS voice, SerpAPI stills w/ Ken Burns 0.30-0.34,
+// NARA footage in Scene 3, no bg music, highlight captions (#f5c518, 60px, 3 words/chunk).
+//
+// Run with:  gh workflow run "Generate Video" -f config=drop-XX-f22-raptor.js
 
-// ── EDIT THESE ──────────────────────────────────────────────────────────────
-const SONG_URL = 'https://files.catbox.moe/7w5h91.m4a';
-const OPTIONS  = {
-    title:        'music-video',
-    maxLen:       40,        // seconds of the song to use (TikTok sweet spot: 20–45)
-    startAt:      null,      // set a number (seconds) to choose the start yourself; null = auto-pick the loudest part
-    moodOverride: null,      // 'sad' | 'neutral' | 'emotional' — null = auto-detect
-    lyricsHint:   '',        // optional: paste lyrics if you have them (only a hint to the recogniser)
-    model:        'dreamshaper',   // ai-image model: dreamshaper | realistic | meinamix | anything-v5 | toonyou
-    baseSeed:     1234,
-};
-// ────────────────────────────────────────────────────────────────────────────
+const NARA_SEARCH = 'https://catalog.archives.gov/api/v2/records/search';
 
-const WORK = path.resolve('./mv-work');
+async function resolveNaraClip(query) {
+    try {
+        const res = await fetch(
+            `${NARA_SEARCH}?q=${encodeURIComponent(query)}&limit=20&resultTypes=video`
+        );
+        if (!res.ok) return null;
+        const data = await res.json();
+        const hits = data?.body?.hits?.hits || [];
 
-function run(cmd, args, label) {
-    const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    if (r.status !== 0) {
-        throw new Error(`[MV] ${label} failed (exit ${r.status}): ${(r.stderr || r.stdout || '').split('\n').slice(-8).join('\n')}`);
+        for (const hit of hits) {
+            const record = hit?._source?.record;
+            const objects = record?.digitalObjects || [];
+            const videoObj = objects.find(o =>
+                (o.objectType || '').toLowerCase().includes('video') ||
+                (o.objectFilename || '').match(/\.(mp4|mov|mpg|mpeg)$/i)
+            );
+            if (videoObj?.objectUrl) {
+                return videoObj.objectUrl;
+            }
+        }
+        return null;
+    } catch (err) {
+        console.warn(`[NARA] lookup failed for "${query}":`, err.message);
+        return null;
     }
-    return r.stdout;
 }
 
-function ensureLibrosa() {
-    if (spawnSync('python3', ['-c', 'import librosa, soundfile']).status === 0) return;
-    console.log('[MV] installing librosa...');
-    let r = spawnSync('pip', ['install', '--quiet', 'librosa', 'soundfile'], { encoding: 'utf8' });
-    if (r.status !== 0) {
-        r = spawnSync('pip', ['install', '--quiet', '--break-system-packages', 'librosa', 'soundfile'], { encoding: 'utf8' });
-    }
-    if (r.status !== 0) throw new Error('[MV] could not install librosa: ' + (r.stderr || '').slice(-400));
-}
+module.exports = (async () => {
+    const naraUrl =
+        (await resolveNaraClip('F-22 Raptor flight demonstration')) ||
+        (await resolveNaraClip('F-22 Raptor Air Force'));
 
-module.exports = async function () {
-    fs.mkdirSync(WORK, { recursive: true });
-    const { getWordTimings } = require('./src/subtitle-burn');
-    const { downloadFile }   = require('./src/image-api');
-    const mv                 = require('./src/musicvideo');
+    const designPhilosophyVisual = naraUrl
+        ? {
+              type: 'video',
+              url: naraUrl,
+              maxDuration: 6,
+              fps: 30,
+              loop: true,
+              x: 0, y: 0, width: 1080, height: 1920, fit: 'cover',
+          }
+        : {
+              type: 'stock-image',
+              query: 'F-22 Raptor stealth fighter jet',
+              source: 'serpapi',
+              fit: 'cover',
+              kenBurns: 'zoom-in',
+              kenBurnsAmount: 0.32,
+          };
 
-    // 1 ── download (cached: the engine loads this config twice) ───────────────
-    const ext  = path.extname(new URL(SONG_URL).pathname) || '.mp3';
-    const song = path.join(WORK, 'song' + ext);
-    if (!fs.existsSync(song) || fs.statSync(song).size < 10000) {
-        console.log('[MV] downloading song...');
-        await downloadFile(SONG_URL, song);
-    }
+    return {
+        output: {
+            title: 'f22-raptor',
+            format: 'portrait',
+            fps: 30,
+            crf: 23,
+            preset: 'medium',
+        },
 
-    // 2+3 ── analysis + hook window ─────────────────────────────────────────────
-    const analysisPath = path.join(WORK, 'analysis.json');
-    const clipPath     = path.join(WORK, 'clip.wav');
-    if (!fs.existsSync(analysisPath) || !fs.existsSync(clipPath)) {
-        ensureLibrosa();
-        const args = ['scripts/analyze_audio.py', song, WORK, '--max-len', String(OPTIONS.maxLen)];
-        if (OPTIONS.startAt != null) args.push('--start', String(OPTIONS.startAt), '--len', String(OPTIONS.maxLen));
-        console.log('[MV] analysing audio...');
-        console.log(run('python3', args, 'audio analysis').trim());
-    }
-    const analysis = JSON.parse(fs.readFileSync(analysisPath, 'utf8'));
+        defaults: {
+            ttsEngine: 'chatterbox',
+            chatterbox: {
+                // Uncomment to clone your own voice (10-20s clean sample in voices/):
+                // voiceSample: './voices/my-voice.wav',
+                exaggeration: 0.5,
+                cfgWeight: 0.5,
+            },
+            transition: 'fade',
+            transitionDuration: 0.3,
+        },
 
-    // 4 ── transcribe the clip (cached when successful) ───────────────────────
-    const wordsPath = path.join(WORK, 'words.json');
-    let words = [];
-    if (fs.existsSync(wordsPath)) {
-        words = JSON.parse(fs.readFileSync(wordsPath, 'utf8'));
-    } else {
-        console.log('[MV] transcribing clip...');
-        const raw = await getWordTimings(
-            { lyricsTiming: 'whisperx', lyricsText: OPTIONS.lyricsHint || undefined },
-            clipPath, analysis.clip.length, WORK);
-        words = (raw || [])
-            .map(w => ({ word: String(w.word).trim(), start: +w.start, end: +w.end }))
-            .filter(w => w.word && isFinite(w.start) && isFinite(w.end) && w.start < analysis.clip.length)
-            .map(w => ({ ...w, end: Math.min(w.end, analysis.clip.length) }));
-        if (words.length) fs.writeFileSync(wordsPath, JSON.stringify(words));
-        else console.warn('[MV] ⚠ no words transcribed — building a visuals-only video from the audio features');
-    }
+        scenes: [
+            // ── Scene 1 — Hook ──────────────────────────────────────
+            {
+                tts: {
+                    text: "This is the F-22 Raptor, the fighter jet the US Air Force has never let another country buy. Not allies, not partners, nobody. Here's why they guard it so closely.",
+                    pauseAfter: 0.4,
+                },
+                captions: {
+                    style: 'highlight', fontSize: 60, color: '#ffffff',
+                    highlightColor: '#f5c518', wordsPerChunk: 3,
+                    strokeColor: 'rgba(0,0,0,1)', strokeWidth: 5,
+                },
+                layers: [
+                    {
+                        type: 'stock-image', query: 'F-22 Raptor fighter jet',
+                        source: 'serpapi', fit: 'cover',
+                        kenBurns: 'zoom-in', kenBurnsAmount: 0.34,
+                    },
+                    { type: 'overlay', color: 'rgba(0,0,0,0.35)' },
+                    {
+                        type: 'text', text: 'THE JET NO ONE\nELSE IS ALLOWED\nTO FLY', x: 540, y: 260,
+                        fontSize: 66, fontFamily: 'Arial Black, sans-serif',
+                        color: '#f5c518', align: 'center', hookLayer: true,
+                        stroke: true, strokeColor: '#000', strokeWidth: 5,
+                    },
+                ],
+            },
 
-    // 5+6 ── mood, prompts, visualiser, config ──────────────────────────────────
-    const visualizerPath = path.join(WORK, 'visualizer.html');
-    const built = mv.buildMusicVideoConfig({ analysis, words, clipPath, visualizerPath, options: OPTIONS });
-    fs.writeFileSync(visualizerPath, mv.buildVisualizerHTML(analysis.clip, built.mood));
-    fs.writeFileSync(path.join(WORK, 'plan.json'), JSON.stringify({ mood: built.mood, verdict: built.verdict, song: analysis.song, plan: built.plan }, null, 2));
+            // ── Scene 2 — Creator ───────────────────────────────────
+            {
+                tts: {
+                    text: "Lockheed Martin built the Raptor with Boeing in the nineteen nineties, beating out Northrop's design in a fly-off competition. It was engineered from day one for one job: win air superiority before the enemy even sees you coming.",
+                    pauseAfter: 0.4,
+                },
+                captions: {
+                    style: 'highlight', fontSize: 60, color: '#ffffff',
+                    highlightColor: '#f5c518', wordsPerChunk: 3,
+                    strokeColor: 'rgba(0,0,0,1)', strokeWidth: 5,
+                },
+                layers: [
+                    {
+                        type: 'stock-image', query: 'Lockheed Martin F-22 factory production',
+                        source: 'serpapi', fit: 'cover',
+                        kenBurns: 'pan-up', kenBurnsAmount: 0.3,
+                    },
+                    { type: 'overlay', color: 'rgba(0,0,0,0.4)' },
+                    {
+                        type: 'text', text: 'LOCKHEED MARTIN\n& BOEING', x: 540, y: 1500,
+                        fontSize: 52, fontFamily: 'Arial Black, sans-serif',
+                        color: '#ffffff', align: 'center',
+                        stroke: true, strokeColor: '#000', strokeWidth: 4,
+                    },
+                ],
+            },
 
-    console.log(`[MV] song: ${analysis.song.bpm} BPM, ${analysis.song.key} ${analysis.song.mode}, energy ${analysis.song.energy}, brightness ${analysis.song.brightness}`);
-    console.log(`[MV] clip: ${analysis.clip.start}s → +${analysis.clip.length}s, ${words.length} words`);
-    console.log(`[MV] mood: ${built.mood.toUpperCase()} (arousal ${built.verdict.arousal}, valence ${built.verdict.valence}, lyrics ${built.verdict.usedLyrics ? 'used' : 'not used'})`);
-    built.plan.forEach(p => console.log(`[MV] img ${p.i + 1} @${p.start.toFixed(1)}s ${p.fromLyrics ? '(lyrics)' : '(mood default)'}: ${p.subject}`));
-    return built.config;
-};
+            // ── Scene 3 — Design Philosophy (NARA footage) ──────────
+            {
+                tts: {
+                    text: "Every inch of the Raptor is built around stealth and speed. Radar-absorbing skin, internal weapons bays so nothing breaks its shape, and thrust-vectoring engines that let it out-turn jets that should out-turn it. It doesn't win by being seen first. It wins by never being seen at all.",
+                    pauseAfter: 0.4,
+                },
+                captions: {
+                    style: 'highlight', fontSize: 60, color: '#ffffff',
+                    highlightColor: '#f5c518', wordsPerChunk: 3,
+                    strokeColor: 'rgba(0,0,0,1)', strokeWidth: 5,
+                },
+                layers: [
+                    designPhilosophyVisual,
+                    { type: 'overlay', color: 'rgba(0,0,0,0.25)' },
+                    {
+                        type: 'text', text: 'STEALTH FIRST.\nSPEED SECOND.\nSEEN NEVER.', x: 540, y: 1560,
+                        fontSize: 50, fontFamily: 'Arial Black, sans-serif',
+                        color: '#f5c518', align: 'center',
+                        stroke: true, strokeColor: '#000', strokeWidth: 4,
+                    },
+                ],
+            },
+
+            // ── Scene 4 — CTA (provocative, comment-bait framing) ───
+            {
+                tts: {
+                    text: "So here's the question. In a straight one-on-one dogfight, would you trust the Raptor over a modern Eagle? Comment your pick below.",
+                    pauseAfter: 0.3,
+                },
+                captions: {
+                    style: 'highlight', fontSize: 60, color: '#ffffff',
+                    highlightColor: '#f5c518', wordsPerChunk: 3,
+                    strokeColor: 'rgba(0,0,0,1)', strokeWidth: 5,
+                },
+                layers: [
+                    {
+                        type: 'stock-image', query: 'F-22 Raptor vs F-15 Eagle',
+                        source: 'serpapi', fit: 'cover',
+                        kenBurns: 'zoom-out', kenBurnsAmount: 0.3,
+                    },
+                    { type: 'overlay', color: 'rgba(0,0,0,0.5)' },
+                    {
+                        type: 'text', text: 'RAPTOR OR EAGLE?\nCOMMENT YOUR PICK', x: 540, y: 900,
+                        fontSize: 58, fontFamily: 'Arial Black, sans-serif',
+                        color: '#ffffff', align: 'center',
+                        stroke: true, strokeColor: '#000', strokeWidth: 5,
+                    },
+                ],
+            },
+        ],
+    };
+})();
