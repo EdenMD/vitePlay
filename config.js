@@ -1,48 +1,55 @@
 /**
- * config.lyrics-notext-test.js — does the engine transcribe audio when NO lyricsText is given?
- * Dynamic config: downloads a public 11 s JFK clip at run time (nothing to commit).
+ * config.lyrics-notext-test.js — lyric video with NO lyricsText
  *
- * Ground truth (for YOU to compare, NOT given to the engine):
- *   "And so, my fellow Americans, ask not what your country can do for you,
- *    ask what you can do for your country."
+ * Tests that the engine transcribes the audio itself (WhisperX / Kaggle GPU
+ * faster-whisper) and lights up each word as it is heard.
  *
- * Run:  gh workflow run "Generate Video" -R EdenMD/vitePlay -f config=config.lyrics-notext-test.js
- * Result: words lit in time with the voice → engine auto-transcribes.
- *         blank / error in log             → lyricsText is required; needs a patch.
+ * Needs the patched engine-ci.js + src/subtitle-burn.js (see docs/LYRICS_WITHOUT_TEXT.md).
+ *
+ * Audio : 11 s public-domain JFK clip, downloaded by the engine at run time
+ *         (audioSrc accepts an http(s) URL — nothing to commit).
+ * Spoken: "And so, my fellow Americans, ask not what your country can do
+ *          for you, ask what you can do for your country."
+ *         ↑ for YOU to compare against; it is NOT given to the engine.
+ *
+ * Run   : gh workflow run "Generate Video" -f config=config.lyrics-notext-test.js
+ * Pass  : words appear and light up in time with the voice.
+ *         Log shows:  [SubBurn] ✓ ... transcribed N words
+ * Fail  : blank lyrics + log warning "No lyricsText and no aligner produced words".
  */
-const fs   = require('fs');
-const path = require('path');
+module.exports = {
+    output: {
+        title:  'lyrics-notext-test',
+        format: 'portrait',
+        fps:    30,
+        crf:    23,
+    },
 
-const AUDIO_URL = 'https://raw.githubusercontent.com/openai/whisper/main/tests/jfk.flac';  // swap for any public URL
+    defaults: { transition: 'fade' },
 
-module.exports = async function () {
-    fs.mkdirSync('./audio', { recursive: true });
-    const file = path.resolve('./audio/jfk-test.flac');
+    scenes: [
+        {
+            audioSrc: 'https://raw.githubusercontent.com/openai/whisper/main/tests/jfk.flac',
 
-    // Idempotent: the engine runs the config twice, so skip if already downloaded
-    if (!fs.existsSync(file) || fs.statSync(file).size < 10000) {
-        const res = await fetch(AUDIO_URL);
-        if (!res.ok) throw new Error('Audio download failed: HTTP ' + res.status + ' for ' + AUDIO_URL);
-        fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
-        console.log('[config] audio downloaded:', AUDIO_URL);
-    }
-
-    return {
-        output: { title: 'lyrics-notext-test', format: 'portrait', fps: 30, crf: 23 },   // no beat → clean audio
-        defaults: { transition: 'fade', transitionDuration: 0.3 },
-        scenes: [{
-            audioSrc:           file,
-            // lyricsText: intentionally OMITTED — this is the whole test
-            lyricsTiming:       'whisperx',
+            // lyricsText is intentionally omitted — that is the whole test.
+            lyricsTiming:       'whisperx',   // turns on speech recognition
             lyricsWordsPerLine: 4,
-            duration:           11,
+
             layers: [
                 { type: 'gradient', gradientType: 'radial', colors: ['#1a0035', '#000000'] },
                 { type: 'particles', particleType: 'dust', rate: 15 },
-                { type: 'waveform', vizStyle: 'bars', x: 80, y: 1500, width: 920, height: 120, bars: 48, color: '#ff3b5c' },
-                { type: 'lyrics-line', position: 'middle', fontSize: 76,
-                  activeColor: '#ffdd00', doneColor: '#ffffff', pendingColor: 'rgba(255,255,255,0.35)' },
+                {
+                    type: 'waveform', vizStyle: 'bars',
+                    x: 80, y: 1500, width: 920, height: 120,
+                    bars: 48, color: '#ff3b5c',
+                },
+                {
+                    type: 'lyrics-line', position: 'middle', fontSize: 76,
+                    activeColor:  '#ffdd00',                  // word being sung now
+                    doneColor:    '#ffffff',                  // already sung
+                    pendingColor: 'rgba(255,255,255,0.35)',   // not yet sung
+                },
             ],
-        }],
-    };
+        },
+    ],
 };
