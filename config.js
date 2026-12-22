@@ -1,5 +1,4 @@
 // How to Write a Good Composition | ZIMSEC O Level English (4005/1) | 1920x1080
-// Run: gh workflow run "Generate Video" -f config=config.composition.js
 
 const VOICE_URL = 'https://files.catbox.moe/k65tha.aac';
 
@@ -19,10 +18,10 @@ async function prepareVoice() {
     execFileSync('ffmpeg', ['-y', '-i', raw, '-af',
       'silenceremove=start_periods=1:start_threshold=-45dB,highpass=f=70,loudnorm=I=-18:TP=-2',
       '-t', '20', '-ac', '1', '-ar', '24000', wav], { stdio: 'ignore' });
-    console.log('[voice] prepared ' + wav);
+    console.error('[voice] prepared ' + wav);
     return wav;
   } catch (e) {
-    console.log('[voice] using URL directly: ' + e.message);
+    console.error('[voice] using URL directly: ' + e.message);
     return VOICE_URL;
   }
 }
