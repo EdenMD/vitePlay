@@ -1,4 +1,4 @@
-// "How to Write a Good Composition" | ZIMSEC O Level English 4005/1 | 1920x1080 landscape
+// "Cells: the 37 trillion tiny workers inside you" | ZIMSEC O Level Biology (cells) | 1920x1080 landscape
 // Same engine as config.interstellar-probe.js: paper-comic scenes + blueprint scenes (SVG, word-synced)
 // and cinematic scenes (CPU-only 3D on <canvas>). Every reveal fires on a spoken word (w) with a time fallback (t).
 // Voice: your own, cloned by Chatterbox. Config can be an async function (voice is prepared here).
@@ -242,11 +242,11 @@ const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 function tAt(tts, w) {            // late fallback time; the spoken word normally fires first
     const i = tts.split(/\s+/).map(norm).filter(Boolean).indexOf(w);
     if (i < 0) { console.error('[cue] "' + w + '" is not in the narration: ' + tts.slice(0, 40)); return 2; }
-    return +(i / 2 + 0.5).toFixed(1);
+    return +(i / 1.8 + 0.6).toFixed(1);
 }
-const scene = (bg, text, layer, tr = 'fade', ex = 0.65, cfg = 0.4) => ({
+const scene = (bg, text, layer, tr = 'fade', ex = 0.45, cfg = 0.22) => ({
     transition: tr, captions: false,
-    tts: { text, pauseAfter: .25, exaggeration: ex, cfgWeight: cfg },
+    tts: { text, pauseAfter: .5, exaggeration: ex, cfgWeight: cfg },
     layers: [{ type: 'background', color: bg }, layer]
 });
 function comic(key, badge, o, mk) {
@@ -369,349 +369,363 @@ function loop(){var frequent=evN>6&&dtSum/evN<0.12;if(!frequent){var t=baseT+Mat
 function boot(){if(typeof init==='function')init();frame(0);document.body.setAttribute('data-ready','1');requestAnimationFrame(loop)}
 `;
 
-// ── narration (one entry per scene; written to be spoken: short, funny, one analogy each) ──
+// ── narration: slow, simple words, every analogy starts with a connector (Think of / Picture / Imagine) ──
 const TTS = {
-  hook: "Stop! Put that pen down. You read the question, you panicked, and you started writing: one day I woke up early in the morning. My friend, the examiner has met that morning a thousand times. He is tired of it!",
-  promise: "Today I will show you how to plan, start, build and finish a composition. No big scary words, I promise. If you can tell your friend what happened at the borehole, you can do this.",
-  game: "First, know the game. In Paper One, Section A, you choose one topic. You write three hundred and fifty to four hundred and fifty words. It is worth thirty marks, and you should spend about fifty minutes. Playing without knowing the rules is how goalkeepers score own goals!",
-  kombi: "Think of your composition as a kombi ride. You are the driver. The reader is your passenger. A good driver knows the destination before starting the engine. A bad driver says, get in, we shall see! Would you board that kombi?",
-  topic: "Do not marry the first topic that smiles at you. Read all of them. Then ask, which one gives me real pictures in my head? Which one do I have the vocabulary for? Pick the one you can see, not the one that sounds clever.",
-  types: "Next, know what animal you are dealing with. A narrative tells a story. A descriptive paints a picture. An argumentative takes a side and defends it. A discussion weighs both sides before judging. Feed a goat like a lion and there is trouble.",
-  plan: "Now plan. Five minutes only. You would not build a house by throwing bricks into the air. The plan is your foundation. Then the introduction. Then the body. And finally the conclusion, which is your roof.",
-  example: "Watch me plan. Topic: a day I will never forget. My story: the day our goat ate my examination registration money. Opening: the goat is chewing. Middle: the chase. Climax: I grab half a note. Ending: what I learnt about carelessness.",
-  line: "Your first line is a fishing hook. No worm, no fish! You can start with action. With speech. With a question. Or with a surprise. Listen. Spit it out, I screamed, but the goat only chewed faster. Now you want to know more, don’t you?",
-  para: "Each paragraph has one job, like plates at a wedding. You do not pour the rice, the chicken, the jelly and the tea onto one plate. When the time, place, person or idea changes, start a new paragraph.",
-  show: "Do not tell me you were scared. Make me feel it. Instead of, I was very scared, write, my knees knocked together and my mouth went as dry as October soil. One sentence, and the reader is sweating with you.",
-  words: "Vocabulary is relish. Plain sadza every day, and people complain. So the goat did not just go. It trotted. I did not just say. I pleaded. But be careful! A big word used wrongly is like salt in your tea.",
-  tense: "Here is a silent mark killer. Tense jumping. I ran to the kraal and I see the goat and it will eat. Are we in yesterday, today, or next week? Stay in the past for a past story. Your reader did not buy a ticket for time travel.",
-  punct: "Full stops are the robots on your road. Ignore them and there is a crash. I chased the goat it jumped the fence my mother shouted. Three crashes! Give every idea its own stop. For speech, put the spoken words inside inverted commas.",
-  end: "Now the ending. Please, do not write, and then I woke up, it was all a dream. The examiner will want to cry. End with a lesson, a feeling, or a twist. For example, I still greet that goat politely. After all, it is carrying my money.",
-  proof: "Keep five minutes to proofread. Read slowly, as if you are your strictest teacher. Check spelling. Check tense. Check full stops and capital letters. Check that you answered the topic. Cancel neatly and correct.",
-  time: "So here is your fifty minutes. Five to choose and plan. Forty to write. Five to proofread. Spend thirty minutes choosing a topic, and you will be writing your conclusion on the bus home!",
-  turn: "Your turn. Think! Opening A. It was a nice day and I was very happy. Opening B. The headmaster was holding my shoe, and he was not smiling. Which one makes you lean forward? And why? Pause the video and decide.",
-  verdict: "B wins, because your brain shouts, why does he have that shoe? Remember the kombi. Know your route. Hook the passenger. One job per paragraph. Show, do not tell. Land the ending. Now write one today. Next time: the letter that gets you full marks. Subscribe for more!"
+  hook: "Here is a strange fact. Right now, you are not one thing. You are about thirty seven trillion tiny things, all living together inside your skin. Think of a stadium with thirty seven trillion people, and nobody in charge. So how does it work? Who runs the show? Stay with me, and you will answer ZIMSEC cell questions like a boss.",
+  map: "First, a secret. Examiners are very predictable. It is like your mother asking, where are you going? Every year, the same five questions come back. One, the parts of a cell, and their jobs. Two, plant cell versus animal cell. Three, specialised cells. Four, magnification sums. Five, cells, tissues, organs and systems. Learn these, and you are safe.",
+  def: "So, what is a cell? A cell is the basic structural and functional unit of a living organism. That sounds scary, so think of a brick. A house is built from bricks, and your body is built from cells. But here is the twist. A brick is dead, and a cell is alive. It eats, it breathes, and it gets rid of waste. The study of cells is called cytology.",
+  anim1: "Let us walk into an animal cell. Think of it as a small school. At the gate is the cell membrane. Like a security guard, it only lets in students with a pass. So we say it is selectively permeable. Inside, the cytoplasm is like a pot of porridge, where everything floats and cooks. And in the middle sits the nucleus, the headmaster's office. It holds the instructions that control the whole cell.",
+  anim2: "Next, every school needs electricity. Think of the mitochondria as tiny generators. They burn sugar with oxygen, and release energy. We call this respiration. And scattered around, the ribosomes are like little cooks. Picture them building proteins, following a recipe. No energy, no cooking, no life.",
+  plant1: "Now, a plant cell. Picture the same school, but with extras. Outside the membrane is a cell wall. Think of a strong brick fence, made of cellulose. It protects the cell, and gives it a fixed shape. But the wall lets everything through, so the membrane is still the guard. And look at those green bags. These are chloroplasts. Think of them as solar kitchens. They trap sunlight, and make food by photosynthesis.",
+  plant2: "One more extra, the vacuole. Think of a big water tank in the middle of the school. It holds a sugary liquid called cell sap. When the tank is full, it pushes against the wall, like air inside a football. The cell becomes firm. We call this turgid. When the water runs out, the plant wilts, like a football that has lost its air.",
+  compare: "Time for a face off. Animal cell on the left. Plant cell on the right. Only the plant cell has a cell wall, chloroplasts, and a large vacuole. Now look at the shape. The animal cell is round and floppy, but the plant cell is fixed and boxy. And both have a membrane, a nucleus, cytoplasm, and mitochondria. In the exam, always write both sides.",
+  exam1: "Exam time. Question one. Which structure is found in plant cells, but not in animal cells? Is it the nucleus? No, both have it. Is it the chloroplast? Yes! Question two. Which structure is selectively permeable? Do not pick the cell wall. Think of the wall as a fence with big holes. The answer is the cell membrane.",
+  diff: "So, how can one body have so many types of cells? Think of a school again. Every child starts the same. Then they train to become doctors, teachers, or farmers. Cells do this too, and it is called differentiation. A specialised cell has a shape that fits its job. In the exam, always say, it is adapted to its function.",
+  rbc: "Meet the red blood cell. Its job is to carry oxygen. Think of a delivery truck, with the engine removed to fit more cargo. A red blood cell has no nucleus, so there is more room for haemoglobin, the stuff that carries oxygen. And its doughnut shape gives a large surface area. Picture a flat pizza. It heats faster than a ball of dough.",
+  plantsp: "Now, two plant stars. The palisade cell is tall, with lots of chloroplasts near the top. Think of solar panels on a roof, catching the most sunlight. The root hair cell has a long, thin tip. Picture a straw. It reaches between the soil, with a huge surface area, to soak up water and minerals.",
+  sperm: "Now, the pair that makes new life. The sperm cell is a tiny swimmer. It has a long tail, like a propeller. The middle is packed with mitochondria. Think of a battery pack. The head has an acrosome, full of enzymes. Picture a can opener for the egg. The egg cell is the opposite. It is huge, with a big food store. Think of a packed lunch for the baby.",
+  nerve: "The nerve cell is the messenger. Think of a phone wire. It has branches at one end, called dendrites, that receive the message. Then a very long fibre, the axon, carries the signal. One long wire is better than many short ones. And muscle cells? Picture a spring. They shorten to pull, so they change shape.",
+  recap: "Quick summary. Match the cell to its trick. The red blood cell has no nucleus, and carries oxygen. The palisade cell has many chloroplasts, and makes food. The root hair has a long tip, and soaks up water. The sperm has a tail, and swims. And the nerve cell has a long fibre, and carries messages. Say it with me: structure fits function.",
+  micro: "How do we see all this? With a microscope. Think of it as two magnifying glasses working as a team. The eyepiece lens often magnifies ten times. The objective lens, near the slide, may magnify forty times. To get the total, multiply them. Ten times forty gives four hundred times bigger.",
+  mag1: "Now the maths. Do not panic, it is easy. Think of a photo of your friend. How many times bigger is the photo than your friend? That is magnification. So, magnification equals image size, divided by actual size. In the exam, write the triangle first. Cover what you want, and the triangle tells you what to do.",
+  mag2: "Let us try one. The image is thirty millimetres. The magnification is times three thousand. Actual size equals image, divided by magnification. Thirty divided by three thousand is zero point zero one millimetres. Trap! Examiners love micrometres. One millimetre is one thousand micrometres. So the cell is ten micrometres. Always check your units, like checking your change at the tuckshop.",
+  levels: "Cells do not work alone. Think of a company. One worker is a cell. A team of the same workers is a tissue, like muscle tissue. Different teams in one department make an organ, like the heart. Departments working together make a system, like the circulatory system. And the whole company is the organism. That is you.",
+  traps: "Before you go, avoid these five traps. One, the cell wall is not the membrane. Two, plant cells do have mitochondria. Three, root cells have no chloroplasts, because there is no light. Four, red blood cells have no nucleus. Five, magnification has no units. Avoid these, and you keep your marks.",
+  quick: "Quick fire round. Shout the answer before I do. What do we call the study of cells? Cytology. Which part controls the cell? The nucleus. Where is energy released? In the mitochondria. Where does photosynthesis happen? In the chloroplasts. And which cell has a tail for swimming? The sperm cell.",
+  verdict: "So, who runs the show? The nucleus gives the orders, the membrane guards the gate, and the mitochondria pay the electricity bill. That is teamwork. Now go and answer those exam questions. Next time: how cells drink, diffusion and osmosis. Subscribe for more!"
 };
 
 const S = {};
+const pill = (n, label, col, w = 1100) => `${card(0, 0, w, 120, '#fff')}<circle cx="70" cy="60" r="40" fill="${col}" stroke="${THEME.ink}" stroke-width="5"/>${T(70, 78, n, 48, '#fff')}${T(140, 78, label, 44, THEME.ink, 'start')}`;
 
-// 1 PROMISE — paper
-S.promise = comic('promise', 'WRITE IT LIKE A BOSS', { bc: THEME.accent2 }, g => {
-  const step = (n, label, col) => `${card(0, 0, 520, 190, '#fff')}<circle cx="95" cy="95" r="58" fill="${col}" stroke="${THEME.ink}" stroke-width="5"/>${T(95, 118, n, 70, '#fff')}${T(330, 120, label, 64, THEME.ink)}`;
-  return [
-    { id: 'gr', always: true, svg: ground },
-    { id: 'man', always: true, svg: stickman(260, 800, [-44, 24], [70, -64], { wave: true, wide: true }) },
-    g('c1', 'plan', step(1, 'PLAN', THEME.accent), { x: 600, y: 90 }),
-    g('c2', 'start', step(2, 'START', THEME.accent2), { x: 1180, y: 90 }),
-    g('c3', 'build', step(3, 'BUILD', '#2c6bd5'), { x: 600, y: 330 }),
-    g('c4', 'finish', step(4, 'FINISH', '#d98b00'), { x: 1180, y: 330 }),
-    g('no', 'scary', `<g ${an('pulse', .9)}>${sfx(960, 640, 'NO SCARY WORDS!', -3, THEME.accent, 84, '#fff')}</g>`),
-    g('bh', 'borehole', `${stickman(1570, 800, [-34, 12], [52, -34], { wide: true })}<rect x="1700" y="690" width="26" height="110" fill="#8a8f96" stroke="${THEME.ink}" stroke-width="5"/><path d="M1726 700 h50 v30" fill="none" stroke="${THEME.ink}" stroke-width="8" stroke-linecap="round"/><rect x="1750" y="770" width="46" height="30" rx="6" fill="#4a90d9" stroke="${THEME.ink}" stroke-width="4"/>${bub(1160, 690, 330, ['CAN YOU TELL IT?', 'THEN WRITE IT!'], { size: 28, tail: 1500, tdx: 70, th: 40, fill: THEME.highlight })}` , { y: -40 })
-  ];
-});
-
-// 2 KNOW THE GAME — blueprint
-S.game = comic('game', 'KNOW THE GAME', { theme: 'blue', bg: '#0f3d7a' }, g => {
-  const stat = (lab, val, col = THEME.bpHi) => `${dr('M0 0 H1040 V150 H0Z', 0, 1.2, 4)}${M(40, 90, lab, 36, THEME.bpLine, 'start')}${T(1000, 100, val, 66, col, 'end')}`;
-  return [
-    g('frame', null, bpFrame('PAPER 1 · 4005/1'), { t: .2 }),
-    g('sheet', null, `${dr('M120 110 H640 V820 H120Z', 0, 2, 5)}${M(380, 175, 'SECTION A', 34, THEME.bpHi)}${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => dr(`M170 ${230 + i * 52} H${i % 4 === 3 ? 450 : 590}`, .3 + i * .15, 1, 3, THEME.bpSoft)).join('')}`, { t: .5 }),
-    g('s1', 'choose', stat('CHOOSE', 'ONE TOPIC'), { x: 780, y: 130 }),
-    g('s2', 'hundred', stat('LENGTH', '350 – 450 WORDS'), { x: 780, y: 310 }),
-    g('s3', 'thirty', stat('WORTH', '30 MARKS'), { x: 780, y: 490 }),
-    g('s4', 'minutes', stat('TIME', '≈ 50 MIN'), { x: 780, y: 670 }),
-    g('goal', 'goalkeepers', `<g ${an('pulse', .8)}>${sfx(380, 905, 'OWN GOAL!', -4, '#ff5a4a', 70, '#fff')}</g><circle cx="620" cy="880" r="28" fill="#fff" stroke="${THEME.ink}" stroke-width="5"/><polygon points="620,866 633,876 628,892 612,892 607,876" fill="${THEME.ink}"/>`)
-  ];
-});
-
-// 4 CHOOSE THE TOPIC — paper
-S.topic = comic('topic', '1 — CHOOSE WISELY', { bc: THEME.accent2 }, g => {
-  const board = (x, y, txt, col) => `<g transform="translate(${x} ${y})"><rect x="-8" y="40" width="16" height="230" fill="#8b6a43" stroke="${THEME.ink}" stroke-width="4"/>${card(-230, -40, 460, 100, col)}${T(0, 20, txt, 34, '#fff')}</g>`;
-  return [
-    { id: 'gr', always: true, svg: ground },
-    { id: 'man', always: true, svg: stickman(960, 800, [-34, 14], [44, -44], { sweat: true }) },
-    g('m', 'marry', `<g ${an('bob', 1.4)}>${bub(1040, 590, 200, ['HMM…'], { size: 40, tail: 1020, tdx: -40, th: 40 })}</g>`),
-    g('boards', 'read', `${board(330, 90, 'MY HERO', '#2c6bd5')}${board(960, 90, 'A DAY I NEVER FORGET', THEME.accent)}${board(1590, 90, 'SCHOOLS NEED PHONES?', THEME.accent2)}`),
-    g('see', 'pictures', `<g transform="translate(110 470)"><g ${an('float', 2.6)}>${cloud(0, 0, 3, '#fff')}<circle cx="250" cy="-70" r="34" fill="${THEME.fireHi}" stroke="${THEME.ink}" stroke-width="5"/>${T(110, 20, 'I CAN SEE IT!', 36, THEME.accent2)}</g></g>`),
-    g('voc', 'vocabulary', `<g transform="translate(1450 470)"><g ${an('bob', 1.2)}><rect x="0" y="0" width="300" height="200" rx="10" fill="#b5402c" stroke="${THEME.ink}" stroke-width="6"/><rect x="24" y="24" width="252" height="152" fill="#fff" stroke="${THEME.ink}" stroke-width="4"/>${T(150, 118, 'WORDS', 56, THEME.ink)}</g>${tick(330, 20, 30)}</g>`),
-    g('pick', 'clever', `<g ${an('pulse', 1)}>${card(560, 330, 800, 130, THEME.highlight, 6)}${T(960, 416, 'PICK WHAT YOU CAN SEE', 62, THEME.ink)}</g>`)
-  ];
-});
-
-// 5 TYPES — blueprint
-S.types = comic('types', 'KNOW YOUR TYPE', { theme: 'blue', bg: '#0f3d7a' }, g => {
-  const box = (title, sub, ic) => `${dr('M0 0 H820 V250 H0Z', 0, 1.2, 4)}${ic}${T(220, 110, title, 54, THEME.bpHi, 'start')}${M(220, 175, sub, 34, THEME.bpLine, 'start')}`;
-  const book = `<path d="M40 70 q60 -30 100 0 v100 q-40 -30 -100 0z M140 70 q40 -30 100 0 v100 q-60 -30 -100 0z" fill="none" stroke="${THEME.bpLine}" stroke-width="5" stroke-linejoin="round" transform="scale(.6) translate(20 90)"/>`;
-  const brush = `<path d="M40 190 q10 -60 60 -90 l30 40 q-40 30 -50 70z" fill="none" stroke="${THEME.bpLine}" stroke-width="5" stroke-linejoin="round" transform="translate(12 20)"/>`;
-  const flag = `<line x1="60" y1="50" x2="60" y2="210" stroke="${THEME.bpLine}" stroke-width="6"/><path d="M60 50 h100 l-20 36 l20 36 h-100z" fill="none" stroke="${THEME.bpLine}" stroke-width="5" stroke-linejoin="round"/>`;
-  const scale = `<line x1="100" y1="70" x2="100" y2="200" stroke="${THEME.bpLine}" stroke-width="6"/><line x1="30" y1="90" x2="170" y2="90" stroke="${THEME.bpLine}" stroke-width="6"/><path d="M30 90 l-18 50 h36z M170 90 l-18 50 h36z" fill="none" stroke="${THEME.bpLine}" stroke-width="5" stroke-linejoin="round"/>`;
-  return [
-    g('frame', null, bpFrame('TYPES SHEET'), { t: .2 }),
-    g('n', 'narrative', box('NARRATIVE', 'TELLS A STORY', book), { x: 70, y: 70 }),
-    g('d', 'descriptive', box('DESCRIPTIVE', 'PAINTS A PICTURE', brush), { x: 990, y: 70 }),
-    g('a', 'argumentative', box('ARGUMENTATIVE', 'TAKES A SIDE', flag), { x: 70, y: 350 }),
-    g('ds', 'discussion', box('DISCUSSION', 'WEIGHS BOTH SIDES', scale), { x: 990, y: 350 }),
-    g('goat', 'goat', `${goat(520, 840, 1.1, { chew: true })}${sfx(1130, 770, 'GOAT ≠ LION!', -3, '#ff5a4a', 76, '#fff')}${T(1130, 850, 'WRONG FOOD = TROUBLE', 34, THEME.bpLine, 'middle', FM, 'font-weight="bold"')}<path d="M700 800 q50 -30 110 -4 l-8 -24 l30 30 l-30 26 l6 -22 q-50 -18 -100 10z" fill="#c4572a" stroke="${THEME.ink}" stroke-width="3"/>`)
-  ];
-});
-
-// 7 WORKED EXAMPLE — paper (four comic panels)
-S.example = comic('example', 'WATCH ME PLAN', { bc: THEME.accent }, g => {
-  const panel = (n, label) => `${card(0, 0, 420, 560, '#fff')}<rect x="0" y="0" width="420" height="70" rx="14" fill="${THEME.ink}"/>${T(210, 52, n + ' · ' + label, 40, '#fff')}`;
-  return [
-    g('top', 'topic', `${card(380, 0, 1160, 100, THEME.highlight)}${T(960, 70, 'TOPIC: A DAY I WILL NEVER FORGET', 54, THEME.ink)}`, { y: 10 }),
-    g('p1', 'opening', `${panel(1, 'OPENING')}<g transform="translate(150 360)">${goat(0, 40, .9, { chew: true })}</g>${note(330, 440, -12, .8)}${sfx(210, 190, 'MUNCH MUNCH', -5, THEME.accent, 40, '#fff')}`, { x: 40, y: 200 }),
-    g('p2', 'chase', `${panel(2, 'THE CHASE')}${[0, 1, 2].map(i => `<line x1="${40 + i * 14}" y1="${250 + i * 40}" x2="${150 + i * 14}" y2="${250 + i * 40}" stroke="${THEME.ink}" stroke-width="5" stroke-linecap="round"/>`).join('')}<g ${an('drift', 1.8, 0, 'center', '--dx:60px;')}>${stickman(190, 480, [-40, 20], [50, -20], { sweat: true })}</g>${goat(340, 480, .5)}${sfx(220, 150, 'RUN!', -6, '#e63946', 64, '#fff')}`, { x: 500, y: 200 }),
-    g('p3', 'climax', `${panel(3, 'CLIMAX')}<g ${an('pulse', .8)}>${note(210, 300, 8, 2, true)}</g>${stickman(110, 520, [20, -50], [60, -80], { wide: true })}${sfx(250, 170, 'HALF A NOTE!', -4, THEME.accent, 44, '#fff')}`, { x: 960, y: 200 }),
-    g('p4', 'ending', `${panel(4, 'ENDING')}${stickman(120, 520, [-30, 14], [34, -34], { sad: true })}${bub(170, 130, 230, ['I LEARNT:', 'DO NOT BE', 'CARELESS'], { size: 30, tail: 150, tdx: -40, th: 40, fill: THEME.highlight })}`, { x: 1420, y: 200 }),
-    g('care', 'carelessness', `<g ${an('wobble', .6)}>${sfx(960, 870, 'LESSON LEARNT!', -2, THEME.accent2, 66, '#fff')}</g>`)
-  ];
-});
-
-// 8 THE HOOK LINE — paper
-S.line = comic('line', '3 — HOOK THEM', { bc: THEME.accent }, g => {
-  const opt = (label, col) => `${card(0, 0, 560, 110, '#fff')}<rect x="0" y="0" width="22" height="110" rx="10" fill="${col}"/>${T(300, 76, label, 54, THEME.ink)}`;
-  return [
-    { id: 'gr', always: true, svg: `<rect x="-40" y="640" width="900" height="400" fill="#4a90d9"/><rect x="-40" y="636" width="900" height="14" fill="#2c6bd5"/>` },
-    { id: 'man', always: true, svg: `<g transform="translate(0 -160)">${stickman(190, 800, [60, -40], [90, -50])}<line x1="280" y1="710" x2="560" y2="500" stroke="#8b6a43" stroke-width="7" stroke-linecap="round"/></g>` },
-    g('hook', 'hook', `<line x1="560" y1="500" x2="560" y2="740" stroke="${THEME.ink}" stroke-width="3"/><path d="M560 740 q0 40 -30 40 q-24 0 -24 -26" fill="none" stroke="${THEME.ink}" stroke-width="7" stroke-linecap="round"/><g ${an('bob', 1)}>${sfx(480, 480, 'HOOK!', -6, THEME.accent, 64, '#fff')}</g>`),
-    g('worm', 'worm', `<g ${an('wobble', .5)}><path d="M512 790 q14 -22 28 0 q14 22 28 0" fill="none" stroke="#e08fa0" stroke-width="9" stroke-linecap="round"/></g>${T(330, 880, 'NO WORM, NO FISH!', 36, '#fff')}`),
-    g('o1', 'action', opt('ACTION', '#e63946'), { x: 1000, y: 40 }),
-    g('o2', 'speech', opt('SPEECH', '#2c6bd5'), { x: 1000, y: 170 }),
-    g('o3', 'question', opt('QUESTION', THEME.accent2), { x: 1000, y: 300 }),
-    g('o4', 'surprise', opt('SURPRISE', '#d98b00'), { x: 1000, y: 430 }),
-    g('q', 'spit', `${bub(860, 590, 1000, ['“SPIT IT OUT!” I SCREAMED,', 'BUT THE GOAT ONLY CHEWED FASTER.'], { size: 42, fill: THEME.highlight, tail: 1500, tdx: 60, th: 50 })}`, { y: 0 }),
-    g('more', 'know', `<g ${an('pulse', .8)}>${sfx(1480, 900, 'HOOKED!', -4, THEME.accent2, 80, '#fff')}</g>`)
-  ];
-});
-
-// 9 PARAGRAPHS — blueprint (plates)
-S.para = comic('para', '4 — ONE JOB EACH', { theme: 'blue', bg: '#0f3d7a' }, g => {
-  const plate = (cx, cy, r, inner) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${THEME.bpLine}" stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="${r * .78}" fill="none" stroke="${THEME.bpSoft}" stroke-width="3"/>${inner}`;
-  const food = (cx, cy, c, r = 26) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}" stroke="${THEME.ink}" stroke-width="4"/>`;
-  const one = (cx, label, c) => `${plate(cx, 560, 105, food(cx, 560, c, 40))}${T(cx, 735, label, 46, THEME.bpHi)}`;
-  return [
-    g('frame', null, bpFrame('PARAGRAPH SHEET'), { t: .2 }),
-    g('wed', 'wedding', `${T(960, 170, 'PLATES AT A WEDDING', 70, THEME.bpHi)}${dr('M560 200 H1360', 0, 1.2, 4)}`),
-    g('mess', 'pour', `${plate(340, 520, 190, `${food(290, 480, '#fff')}${food(390, 470, '#e0a45a')}${food(310, 570, '#ff6aa0')}${food(400, 560, '#8b5a2b')}`)}${sfx(340, 790, 'MESSY!', -5, '#ff5a4a', 80, '#fff')}${xmark(520, 350, 34)}`),
-    g('t', 'time', one(760, 'TIME', '#fff')),
-    g('p', 'place', one(1020, 'PLACE', '#e0a45a')),
-    g('pe', 'person', one(1280, 'PERSON', '#ff6aa0')),
-    g('i', 'idea', one(1540, 'IDEA', '#8b5a2b')),
-    g('np', 'start', `<g ${an('pulse', .9)}>${sfx(1150, 860, 'CHANGE → NEW PARAGRAPH', -2, THEME.bpHi, 62, THEME.ink)}</g>`)
-  ];
-});
-
-// 10 SHOW DON'T TELL — paper
-S.show = comic('show', '5 — SHOW, DON’T TELL', { bc: THEME.accent2 }, g => [
+// MAP — paper
+S.map = comic('map', 'THE EXAM MAP', { bc: THEME.accent }, g => [
   { id: 'gr', always: true, svg: ground },
-  g('tell', 'tell', `${stickman(330, 800, [-30, 12], [30, 12])}${bub(110, 400, 440, ['I WAS VERY', 'SCARED.'], { size: 50, fill: '#e6e6e6', tail: 330, tdx: 0, th: 70 })}${xmark(580, 410, 32)}${T(330, 880, 'TELLING = BORING', 36, '#fff')}`),
-  g('feel', 'feel', `<g ${an('shake', .12)}>${stickman(1100, 800, [-36, 6], [36, 6], { sweat: true, sad: true })}</g>`),
-  g('kn', 'knees', `${bub(1250, 400, 560, ['MY KNEES KNOCKED', 'TOGETHER'], { size: 46, fill: '#fff', tail: 1180, tdx: -60, th: 100 })}${tick(1840, 420, 34)}<g ${an('pulse', .5)}>${sfx(1450, 640, 'KNOCK KNOCK', -7, '#e63946', 60, '#fff')}</g>`),
-  g('soil', 'soil', `<path d="M600 940 q40 -60 110 -50 q60 10 80 40 M740 890 l24 -50 M820 920 l50 -30" fill="none" stroke="${THEME.ink}" stroke-width="5"/>${bub(560, 60, 880, ['…AND MY MOUTH WENT AS DRY AS', 'OCTOBER SOIL'], { size: 44, fill: '#f2d8a7' })}${tick(1480, 110, 30)}`),
-  g('sw', 'sweating', `<g ${an('pulse', 1)}>${sfx(960, 300, 'NOW THE READER SWEATS TOO!', -2, THEME.accent, 56, '#fff')}</g>`)
+  { id: 'man', always: true, svg: stickman(260, 800, [-34, 12], [44, -40]) },
+  g('mum', 'mother', `${bub(40, 470, 440, ['WHERE ARE YOU', 'GOING?'], { size: 40, fill: '#ffd6d6', tail: 260, tdx: 0, th: 80 })}`),
+  g('c1', 'parts', pill(1, 'PARTS OF A CELL + JOBS', THEME.accent), { x: 700, y: 30 }),
+  g('c2', 'versus', pill(2, 'PLANT vs ANIMAL CELL', THEME.accent2), { x: 700, y: 170 }),
+  g('c3', 'specialised', pill(3, 'SPECIALISED CELLS', '#2c6bd5'), { x: 700, y: 310 }),
+  g('c4', 'magnification', pill(4, 'MAGNIFICATION SUMS', '#d98b00'), { x: 700, y: 450 }),
+  g('c5', 'tissues', pill(5, 'CELL → TISSUE → ORGAN → SYSTEM', '#7a3fb0'), { x: 700, y: 590 }),
+  g('ok', 'safe', `<g ${an('pulse', .9)}>${sfx(1250, 800, 'YOU ARE SAFE!', -3, THEME.accent2, 80, '#fff')}</g>`)
 ]);
 
-// 11 WORD POWER — blueprint
-S.words = comic('words', '6 — WORD POWER', { theme: 'blue', bg: '#0f3d7a' }, g => {
-  const up = (from, tos, y) => `${dr(`M60 ${y} H360 V${y + 100} H60Z`, 0, 1, 4)}${T(210, y + 70, from, 56, THEME.bpLine)}${dr(`M390 ${y + 50} H470`, .3, .6, 6, THEME.bpHi)}${tos.map((w, i) => T(520 + i * 350, y + 70, w, 54, THEME.bpHi, 'start')).join('')}`;
-  return [
-    g('frame', null, bpFrame('VOCABULARY SHEET'), { t: .2 }),
-    g('rel', 'relish', `<ellipse cx="260" cy="270" rx="170" ry="55" fill="none" stroke="${THEME.bpLine}" stroke-width="6"/><path d="M160 250 q100 -100 200 0z" fill="#fff" stroke="${THEME.ink}" stroke-width="4"/><path d="M340 250 q40 -20 70 10 q-30 40 -70 10z" fill="#c4572a" stroke="${THEME.ink}" stroke-width="4"/>${T(260, 390, 'PLAIN SADZA…', 44, THEME.bpLine)}${T(260, 440, 'ADD THE RELISH!', 44, THEME.bpHi)}`, { x: -40, y: -40 }),
-    g('tr', 'trotted', up('WENT', ['TROTTED', 'CREPT', 'DASHED'], 0), { x: 360, y: 100 }),
-    g('pl', 'pleaded', up('SAID', ['PLEADED', 'WHISPERED', 'SNAPPED'], 0), { x: 360, y: 300 }),
-    g('car', 'careful', `<g ${an('pulse', .9)}>${sfx(1290, 640, 'CAREFUL!', -4, '#ffd23f', 76, THEME.ink)}</g>`),
-    g('salt', 'salt', `<g transform="translate(560 640)"><path d="M0 0 h150 l-20 190 h-110z" fill="#fff" stroke="${THEME.ink}" stroke-width="6"/><rect x="0" y="60" width="150" height="50" fill="#b5402c" opacity=".7"/><path d="M150 40 q60 0 60 50 t-60 50" fill="none" stroke="${THEME.ink}" stroke-width="6"/></g><g transform="translate(1000 560)"><rect x="0" y="0" width="90" height="120" rx="12" fill="#e8eefc" stroke="${THEME.ink}" stroke-width="6"/><rect x="26" y="-34" width="38" height="40" fill="#fff" stroke="${THEME.ink}" stroke-width="5"/>${[0, 1, 2, 3, 4].map(i => `<circle cx="${22 + i * 12}" cy="${-70 - (i % 2) * 24}" r="5" fill="#fff" ${an('rise', 1.2, i * .2, 'center', '--dy:70px;--sc:1;')}/>`).join('')}</g>${T(920, 880, 'BIG WORD, WRONG PLACE = SALTY TEA', 44, THEME.bpHi)}`)
-  ];
-});
-
-// 12 TENSE — paper
-S.tense = comic('tense', 'SILENT MARK KILLER', { bc: '#e63946' }, g => {
-  const zone = (x, label) => `<rect x="${x}" y="260" width="560" height="170" rx="14" fill="#fff" stroke="${THEME.ink}" stroke-width="5"/>${T(x + 280, 372, label, 56, THEME.ink)}`;
+// DEF — paper
+S.def = comic('def', 'WHAT IS A CELL?', { bc: THEME.accent2 }, g => {
+  const brick = (x, y, w = 130, h = 56, c = '#c4572a') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${THEME.ink}" stroke-width="4"/>`;
+  const wall = [0, 1, 2, 3].map(r => [0, 1, 2].map(c => brick(80 + c * 130 + (r % 2) * 65, 560 + r * 56)).join('')).join('');
   return [
     { id: 'gr', always: true, svg: ground },
-    g('sk', 'silent', `<g ${an('wobble', .6)}>${sfx(960, 170, '☠ TENSE JUMPING ☠', -2, '#e63946', 76, '#fff')}</g>`),
-    g('z1', 'yesterday', zone(60, 'YESTERDAY'), { y: 20 }),
-    g('z2', 'today', zone(680, 'TODAY'), { y: 20 }),
-    g('z3', 'week', zone(1300, 'NEXT WEEK'), { y: 20 }),
-    g('jmp', 'jumping', `<path d="M300 270 q330 -190 660 0 M960 270 q330 -190 640 0" fill="none" stroke="#e63946" stroke-width="8" stroke-linecap="round" ${an('flow dash', 1)}/>`, { y: 20 }),
-    g('bad', 'kraal', `${bub(90, 520, 1740, ['“I RAN to the kraal and I SEE the goat and it WILL EAT.”'], { size: 48, fill: '#ffd6d6' })}${xmark(1850, 560, 28)}`, { y: 0 }),
-    g('good', 'stay', `${bub(90, 690, 1740, ['“I RAN to the kraal and SAW the goat EATING.”'], { size: 48, fill: '#d6f5df' })}${tick(1850, 735, 30)}`, { y: 0 }),
-    g('tk', 'ticket', `<g ${an('pulse', .9)}><g transform="rotate(-4 1500 880)">${card(1180, 840, 640, 90, THEME.highlight, 5)}${T(1500, 905, 'TICKET: TIME TRAVEL ✗', 40, THEME.ink)}</g></g>`, { y: 0 })
+    g('house', 'brick', `${wall}<path d="M60 560 L335 400 L610 560Z" fill="#8b6a43" stroke="${THEME.ink}" stroke-width="6" stroke-linejoin="round"/>${T(335, 880, 'HOUSE = BRICKS', 40, THEME.ink)}`, { x: 20, y: -80 }),
+    g('d1', 'structural', `${card(780, 40, 1040, 130, '#fff')}${T(1300, 125, 'STRUCTURAL = BUILDING BLOCK', 52, THEME.accent2)}`),
+    g('d2', 'functional', `${card(780, 200, 1040, 130, '#fff')}${T(1300, 285, 'FUNCTIONAL = DOES THE WORK', 52, THEME.accent)}`),
+    g('al', 'alive', `<g transform="translate(1000 460)"><g ${an('bob', .9)}><rect x="0" y="0" width="190" height="100" fill="#c4572a" stroke="${THEME.ink}" stroke-width="5"/><circle cx="55" cy="38" r="11" fill="#fff" stroke="${THEME.ink}" stroke-width="3"/><circle cx="135" cy="38" r="11" fill="#fff" stroke="${THEME.ink}" stroke-width="3"/><path d="M60 70 Q95 100 130 70" fill="none" stroke="${THEME.ink}" stroke-width="5"/><line x1="40" y1="100" x2="30" y2="150" stroke="${THEME.ink}" stroke-width="6"/><line x1="150" y1="100" x2="160" y2="150" stroke="${THEME.ink}" stroke-width="6"/></g>${sfx(100, -20, 'I AM ALIVE!', -5, THEME.accent, 60, '#fff')}</g>`),
+    g('dead', 'twist', `${T(1000, 640, 'BRICK = DEAD', 44, '#6b6b6b', 'start')}${T(1000, 700, 'CELL = EATS · BREATHES · WASTE OUT', 36, THEME.accent2, 'start')}`),
+    g('cy', 'cytology', `<g ${an('pulse', 1)}>${card(1180, 620, 640, 140, THEME.highlight, 6)}${T(1500, 700, 'CYTOLOGY', 60, THEME.accent)}${T(1500, 740, '= STUDY OF CELLS', 32, THEME.ink)}</g>`, { y: 130 })
   ];
 });
 
-// 13 PUNCTUATION — blueprint
-S.punct = comic('punct', '7 — FULL STOPS', { theme: 'blue', bg: '#0f3d7a' }, g => {
-  const light = (x, c) => `<g transform="translate(${x} 0)"><rect x="-34" y="100" width="68" height="190" rx="14" fill="#222" stroke="${THEME.bpLine}" stroke-width="5"/><circle cx="0" cy="140" r="20" fill="${c === 'r' ? '#ff4a4a' : '#552'}"/><circle cx="0" cy="195" r="20" fill="#552"/><circle cx="0" cy="250" r="20" fill="${c === 'g' ? '#3ee089' : '#255'}"/><rect x="-6" y="290" width="12" height="170" fill="${THEME.bpLine}"/></g>`;
-  const car = (x, c) => `<g transform="translate(${x} 0)"><rect x="-90" y="-50" width="180" height="60" rx="14" fill="${c}" stroke="${THEME.ink}" stroke-width="5"/><rect x="-50" y="-96" width="100" height="50" rx="12" fill="#cfeeff" stroke="${THEME.ink}" stroke-width="5"/><circle cx="-52" cy="12" r="18" fill="#222" stroke="${THEME.bpLine}" stroke-width="3"/><circle cx="52" cy="12" r="18" fill="#222" stroke="${THEME.bpLine}" stroke-width="3"/></g>`;
+// EXAM1 — paper
+S.exam1 = comic('exam1', 'EXAM TIME!', { bc: '#e63946' }, g => {
+  const opt = (y, label) => `${card(40, y, 760, 100, '#fff')}${T(80, y + 68, label, 46, THEME.ink, 'start')}`;
   return [
-    g('frame', null, `${bpFrame('PUNCTUATION SHEET')}${dr('M60 520 H1860', .2, 1.6, 6, THEME.bpSoft)}`, { t: .2 }),
-    g('rb', 'robots', `${light(180, 'r')}${T(180, 90, 'FULL STOP', 34, THEME.bpHi)}`, { y: 40 }),
-    g('cr', 'crash', `<g transform="translate(0 500)">${car(1000, '#e63946')}${car(1180, '#ffd23f')}${car(1360, '#4cc9f0')}</g>${sfx(1190, 330, 'CRASH!', -6, '#ff5a4a', 100, '#fff')}`),
-    g('ch', 'chased', `${T(1000, 640, 'I chased the goat it jumped the fence my mother shouted', 38, '#ff9a8a', 'middle', FM, 'font-weight="bold"')}${xmark(1850, 630, 22)}`),
-    g('th', 'three', `<g ${an('pulse', .7)}>${sfx(1580, 200, '3 CRASHES!', 5, '#ffd23f', 54, THEME.ink)}</g>`),
-    g('st', 'stop', `${T(1000, 730, 'I chased the goat. It jumped the fence. My mother shouted.', 40, '#3ee089', 'middle', FM, 'font-weight="bold"')}${tick(1850, 720, 24)}`),
-    g('inv', 'inverted', `${M(330, 850, 'SPEECH GOES INSIDE →', 30, THEME.bpLine)}${T(1060, 860, '“Catch it!” she cried.', 58, THEME.bpHi, 'middle', FM, 'font-weight="bold"')}`)
+    g('q1', 'one', `${card(0, 0, 840, 520, '#fdf6e3', 6)}<rect x="0" y="0" width="840" height="150" rx="14" fill="${THEME.ink}"/>${T(420, 62, 'Q1 · FOUND IN PLANT CELLS,', 40, '#fff')}${T(420, 118, 'NOT IN ANIMAL CELLS?', 40, '#fff')}`, { x: 60, y: 40 }),
+    g('o1', 'nucleus', `${opt(190, 'A · NUCLEUS')}${xmark(740, 240, 26)}${T(420, 330, '(both have it)', 32, '#6b6b6b')}`, { x: 60, y: 40 }),
+    g('o2', 'chloroplast', `${opt(350, 'B · CHLOROPLAST')}${tick(740, 400, 30)}`, { x: 60, y: 40 }),
+    g('q2', 'two', `${card(0, 0, 840, 520, '#fdf6e3', 6)}<rect x="0" y="0" width="840" height="150" rx="14" fill="${THEME.ink}"/>${T(420, 62, 'Q2 · WHICH STRUCTURE IS', 40, '#fff')}${T(420, 118, 'SELECTIVELY PERMEABLE?', 40, '#fff')}`, { x: 1020, y: 40 }),
+    g('o3', 'fence', `${opt(190, 'A · CELL WALL')}${xmark(740, 240, 26)}${T(420, 330, '(a fence with big holes)', 32, '#6b6b6b')}`, { x: 1020, y: 40 }),
+    g('o4', 'membrane', `${opt(350, 'B · CELL MEMBRANE')}${tick(740, 400, 30)}`, { x: 1020, y: 40 }),
+    g('st', 'membrane', `<g ${an('pulse', .9)}>${sfx(960, 740, 'MEMBRANE = THE GUARD!', -3, THEME.accent2, 76, '#fff')}</g>`)
   ];
 });
 
-// 14 THE ENDING — paper
-S.end = comic('end', '6 — LAND THE ENDING', { bc: THEME.accent }, g => {
-  const opt = (label, col) => `${card(0, 0, 500, 120, '#fff')}<rect x="0" y="0" width="22" height="120" rx="10" fill="${col}"/>${T(270, 84, label, 58, THEME.ink)}`;
+// DIFF — paper
+S.diff = comic('diff', 'SPECIALISED CELLS', { bc: '#2c6bd5' }, g => {
+  const baby = [...Array(7)].map((_, i) => `<circle cx="${90 + i * 105}" cy="150" r="38" fill="#ffd6e0" stroke="${THEME.ink}" stroke-width="5"/><circle cx="${90 + i * 105}" cy="150" r="14" fill="#a07cd8" stroke="${THEME.ink}" stroke-width="3"/>`).join('');
   return [
     { id: 'gr', always: true, svg: ground },
-    g('dr', 'dream', `${cloud(150, 150, 2.3, '#fff')}${T(320, 175, 'AND THEN I WOKE UP…', 38, THEME.ink)}${T(320, 225, 'IT WAS ALL A DREAM', 38, THEME.ink)}${xmark(330, 190, 190, '#e63946')}`, { y: 10 }),
-    g('cry', 'cry', `${stickman(250, 800, [-30, 14], [30, 14], { sad: true, sweat: true, ears: true })}${bub(60, 470, 380, ['NOT AGAIN…'], { size: 44, fill: '#e6e6e6', tail: 250, tdx: 0, th: 70 })}`),
-    g('l', 'lesson', opt('A LESSON', THEME.accent2), { x: 580, y: 40 }),
-    g('f', 'feeling', opt('A FEELING', '#2c6bd5'), { x: 580, y: 180 }),
-    g('tw', 'twist', opt('A TWIST', '#d98b00'), { x: 580, y: 320 }),
-    g('q', 'greet', `${bub(1110, 400, 770, ['“I STILL GREET THAT GOAT POLITELY.', 'AFTER ALL, IT IS CARRYING MY MONEY.”'], { size: 36, fill: THEME.highlight, tail: 1280, tdx: 0, th: 90 })}`),
-    g('mo', 'money', `${stickman(1260, 800, [-30, 14], [60, -30], { wide: true })}${goat(1620, 800, .9)}${note(1580, 690, -12, .7)}${tick(1830, 390, 28)}`)
+    g('b', 'school', `${baby}${T(420, 60, 'ALL START THE SAME', 46, THEME.ink)}${arrow(420, 220, 420, 330, THEME.ink, 8)}`, { y: 20 }),
+    g('doc', 'doctors', `${stickman(260, 800, [-34, 12], [44, -30], { hat: false, wide: true })}${T(260, 880, 'DOCTOR', 36, THEME.accent2)}<rect x="248" y="690" width="24" height="8" fill="#e63946"/>`),
+    g('tea', 'teachers', `${stickman(560, 800, [-34, 12], [60, -60], { wide: true })}${T(560, 880, 'TEACHER', 36, THEME.accent)}`),
+    g('far', 'farmers', `${stickman(860, 800, [-34, 12], [44, -34], { hat: true })}${T(860, 880, 'FARMER', 36, '#2c6bd5')}`),
+    g('dif', 'differentiation', `<g ${an('pulse', .9)}>${sfx(1330, 360, 'DIFFERENTIATION!', -3, THEME.accent, 76, '#fff')}</g>${T(1330, 440, '= CELLS BECOME SPECIAL', 38, THEME.ink)}`),
+    g('ad', 'adapted', `${card(1060, 560, 780, 240, THEME.highlight, 6)}${T(1450, 640, 'EXAM ANSWER:', 40, THEME.accent)}${T(1450, 700, 'ITS STRUCTURE IS ADAPTED', 44, THEME.ink)}${T(1450, 754, 'TO ITS FUNCTION', 44, THEME.ink)}`)
   ];
 });
 
-// 15 PROOFREAD — paper
-S.proof = comic('proof', '7 — PROOFREAD', { bc: THEME.accent2 }, g => {
-  const chk = (label, col) => `${card(0, 0, 900, 110, '#fff')}${T(50, 76, label, 52, THEME.ink, 'start')}${tick(840, 56, 30, col)}`;
+// RECAP — blueprint
+S.recap = comic('recap', 'MATCH THE CELL', { theme: 'blue', bg: '#0f3d7a' }, g => {
+  const rw = (cell, feat, job) => `${dr('M0 0 H1700 V120 H0Z', 0, 1, 4)}${T(30, 78, cell, 44, THEME.bpHi, 'start')}${T(560, 78, feat, 38, THEME.bpLine, 'start', FM, 'font-weight="bold"')}${T(1210, 78, '→ ' + job, 40, '#3ee089', 'start')}`;
   return [
-    { id: 'gr', always: true, svg: ground },
-    g('tch', 'strictest', `${stickman(260, 800, [-34, 12], [50, -40], { ears: false })}<g transform="translate(260 672)"><rect x="-26" y="-6" width="22" height="14" rx="4" fill="none" stroke="${THEME.ink}" stroke-width="4"/><rect x="4" y="-6" width="22" height="14" rx="4" fill="none" stroke="${THEME.ink}" stroke-width="4"/></g>${sfx(330, 560, 'STRICT!', -5, '#e63946', 64, '#fff')}`),
-    g('c1', 'spelling', chk('SPELLING', THEME.accent2), { x: 700, y: 40 }),
-    g('c2', 'tense', chk('TENSE', THEME.accent2), { x: 700, y: 170 }),
-    g('c3', 'capital', chk('FULL STOPS + CAPITALS', THEME.accent2), { x: 700, y: 300 }),
-    g('c4', 'answered', chk('DID I ANSWER THE TOPIC?', THEME.accent2), { x: 700, y: 430 }),
-    g('cx', 'cancel', `${card(680, 620, 1000, 190, '#fff')}${T(760, 700, 'I chased the gaot.', 52, '#9a9a9a', 'start')}<line x1="1160" y1="680" x2="1330" y2="680" stroke="#e63946" stroke-width="7" stroke-linecap="round"/>${T(1250, 650, 'goat', 40, '#e63946')}${T(760, 770, 'NEAT CANCEL · WRITE ABOVE', 36, THEME.accent2, 'start', FM, 'font-weight="bold"')}`)
+    g('frame', null, bpFrame('SPECIALISED CELLS'), { t: .2 }),
+    g('h', null, `${T(60, 80, 'CELL', 34, THEME.bpSoft, 'start', FM)}${T(590, 80, 'SPECIAL FEATURE', 34, THEME.bpSoft, 'start', FM)}${T(1240, 80, 'JOB', 34, THEME.bpSoft, 'start', FM)}`, { x: 40, y: 20, t: .3 }),
+    g('r1', 'red', rw('RED BLOOD CELL', 'NO NUCLEUS · DOUGHNUT', 'CARRIES OXYGEN'), { x: 110, y: 130 }),
+    g('r2', 'palisade', rw('PALISADE CELL', 'MANY CHLOROPLASTS', 'MAKES FOOD'), { x: 110, y: 270 }),
+    g('r3', 'root', rw('ROOT HAIR CELL', 'LONG THIN TIP', 'SOAKS UP WATER'), { x: 110, y: 410 }),
+    g('r4', 'sperm', rw('SPERM CELL', 'TAIL + ACROSOME', 'SWIMS, ENTERS EGG'), { x: 110, y: 550 }),
+    g('r5', 'nerve', rw('NERVE CELL', 'LONG FIBRE (AXON)', 'CARRIES MESSAGES'), { x: 110, y: 690 }),
+    g('fn', 'function', `<g ${an('pulse', .9)}>${sfx(960, 905, 'STRUCTURE FITS FUNCTION!', -2, THEME.bpHi, 54, THEME.ink)}</g>`)
   ];
 });
 
-// 16 TIME BUDGET — blueprint
-S.time = comic('time', 'YOUR 50 MINUTES', { theme: 'blue', bg: '#0f3d7a' }, g => {
-  const seg = (x, w, c, label, big) => `<rect x="${x}" y="260" width="${w}" height="220" fill="${c}" stroke="${THEME.bpLine}" stroke-width="6" ${an('growx', 1.2, 0, 'left')}/>${T(x + w / 2, 390, big, 90, '#0f3d7a')}${M(x + w / 2, 530, label, 30, THEME.bpLine)}`;
-  return [
-    g('frame', null, `${bpFrame('TIME SHEET')}${M(960, 170, '0 ─────────── 50 MINUTES ───────────', 34, THEME.bpSoft)}`, { t: .2 }),
-    g('a', 'five', seg(110, 300, THEME.bpHi, 'CHOOSE + PLAN', '5'), { y: 20 }),
-    g('b', 'forty', seg(410, 1100, '#3ee089', 'WRITE', '40'), { y: 20 }),
-    g('c', 'proofread', seg(1510, 300, '#4cc9f0', 'PROOFREAD', '5'), { y: 20 }),
-    g('th', 'thirty', `<rect x="410" y="580" width="660" height="30" fill="#e63946" opacity=".85"/>${T(740, 680, '30 MIN LOST ON CHOOSING', 44, '#ff9a8a')}`, { y: 20 }),
-    g('bus', 'bus', `<g ${an('pulse', .9)}>${sfx(960, 830, 'WRITING THE ENDING ON THE BUS HOME!', -2, THEME.bpHi, 62, THEME.ink)}</g>`)
-  ];
-});
-
-// 17 YOUR TURN — paper
-S.turn = comic('turn', 'YOUR TURN', { bc: '#d98b00' }, g => [
-  { id: 'gr', always: true, svg: ground },
-  g('a', 'opening', `${card(0, 0, 780, 330, '#fff', 6)}<rect x="0" y="0" width="780" height="80" rx="14" fill="#2c6bd5"/>${T(390, 60, 'OPENING A', 52, '#fff')}${T(390, 180, '“It was a nice day', 50, THEME.ink)}${T(390, 245, 'and I was very happy.”', 50, THEME.ink)}`, { x: 80, y: 40 }),
-  g('b', 'headmaster', `${card(0, 0, 780, 330, '#fff', 6)}<rect x="0" y="0" width="780" height="80" rx="14" fill="#e63946"/>${T(390, 60, 'OPENING B', 52, '#fff')}${T(390, 160, '“The headmaster was holding', 46, THEME.ink)}${T(390, 218, 'my shoe, and he was', 46, THEME.ink)}${T(390, 276, 'not smiling.”', 46, THEME.ink)}`, { x: 1060, y: 40 }),
-  g('lean', 'lean', `<g ${an('wobble', .8)}>${stickman(960, 800, [-34, 10], [38, -50], { sweat: true })}</g>${sfx(1280, 690, '? ? ?', -4, THEME.accent, 90, '#fff')}${T(960, 880, 'WHICH ONE MAKES YOU LEAN FORWARD?', 38, '#fff')}`),
-  g('ps', 'pause', `<g ${an('pulse', .9)}><circle cx="960" cy="470" r="80" fill="${THEME.accent}" stroke="${THEME.ink}" stroke-width="7"/><rect x="930" y="430" width="22" height="80" fill="#fff"/><rect x="970" y="430" width="22" height="80" fill="#fff"/></g>${T(960, 600, 'PAUSE. DECIDE. SAY WHY.', 46, THEME.ink)}`)
+// MAG1 — blueprint
+S.mag1 = comic('mag1', 'MAGNIFICATION', { theme: 'blue', bg: '#0f3d7a' }, g => [
+  g('frame', null, bpFrame('MATHS SHEET 1'), { t: .2 }),
+  g('ph', 'photo', `<g transform="translate(60 160)">${stickman(110, 560, [-20, 8], [24, 8], { color: THEME.bpLine })}${T(110, 620, 'FRIEND', 34, THEME.bpLine)}${dr('M280 20 H760 V620 H280Z', 0, 1.6, 6, THEME.bpHi)}${T(520, 120, 'PHOTO', 44, THEME.bpHi)}<g transform="translate(520 570) scale(2.6)">${stickman(0, 0, [-20, 8], [24, 8], { color: THEME.bpLine })}</g></g>`),
+  g('mg', 'magnification', `<g ${an('pulse', .9)}>${sfx(1330, 150, 'HOW MANY TIMES BIGGER?', -3, THEME.bpHi, 56, THEME.ink)}</g>`),
+  g('fo', 'image', `${T(1340, 330, 'M  =  I  ÷  A', 110, '#fff')}${M(1340, 400, 'MAGNIFICATION = IMAGE ÷ ACTUAL', 30, THEME.bpLine)}`),
+  g('tri', 'triangle', `${dr('M1100 820 L1340 470 L1580 820Z', 0, 1.8, 6, THEME.bpHi)}${dr('M1190 690 H1490', .6, 1, 5, THEME.bpHi)}${dr('M1340 690 V820', .8, .8, 5, THEME.bpHi)}${T(1340, 640, 'I', 90, '#fff')}${T(1245, 785, 'A', 80, '#fff')}${T(1435, 785, 'M', 80, '#fff')}`)
 ]);
 
-// 18 VERDICT + CTA — paper
-S.verdict = comic('verdict', 'B WINS!', { bc: THEME.accent }, g => [
-  Object.assign(row('r1', 40, 'THE REASON', 'WHY HAS HE GOT THAT SHOE?', THEME.accent, 'wins', 0), { x: 80, t: tAt(TTS.verdict, 'wins') }),
-  Object.assign(row('r2', 170, '1 · KNOW YOUR', 'ROUTE (PLAN)', THEME.accent2, 'route', 0), { x: 80, t: tAt(TTS.verdict, 'route') }),
-  Object.assign(row('r3', 300, '2 · HOOK THE', 'PASSENGER', THEME.accent2, 'hook', 0), { x: 80, t: tAt(TTS.verdict, 'hook') }),
-  Object.assign(row('r4', 430, '3 · ONE JOB PER', 'PARAGRAPH', THEME.accent2, 'paragraph', 0), { x: 80, t: tAt(TTS.verdict, 'paragraph') }),
-  Object.assign(row('r5', 560, '4 · SHOW,', 'DON’T TELL', THEME.accent2, 'show', 0), { x: 80, t: tAt(TTS.verdict, 'show') }),
-  Object.assign(row('r6', 690, '5 · LAND THE', 'ENDING', THEME.accent2, 'land', 0), { x: 80, t: tAt(TTS.verdict, 'land') }),
-  g('hw', 'today', `<g ${an('pulse', 1)}>${card(0, 0, 640, 200, THEME.highlight)}${T(320, 80, 'HOMEWORK', 52, THEME.accent)}${T(320, 140, '350–450 WORDS TODAY', 34, THEME.ink)}</g>`, { x: 1180, y: 60 }),
-  g('nx', 'next', `${card(0, 0, 640, 170, '#fff')}${T(320, 70, 'NEXT TIME', 44, THEME.accent2)}${T(320, 130, 'THE LETTER (SECTION B)', 36, THEME.ink)}`, { x: 1180, y: 300 }),
-  g('sub', 'subscribe', `<g transform="translate(1500 640)"><g ${an('pulse', .8)}><rect x="-210" y="-48" width="420" height="96" rx="18" fill="${THEME.accent}" stroke="${THEME.ink}" stroke-width="7"/>${T(0, 20, 'SUBSCRIBE', 58, '#fff')}</g></g>`)
+// MAG2 — blueprint
+S.mag2 = comic('mag2', 'A WORKED EXAMPLE', { theme: 'blue', bg: '#0f3d7a' }, g => {
+  const st = (n, a, b, col = THEME.bpLine) => `${dr('M0 0 H1100 V150 H0Z', 0, 1, 4)}${T(50, 95, n, 56, THEME.bpHi, 'start')}${T(150, 70, a, 42, col, 'start', FM, 'font-weight="bold"')}${T(150, 122, b, 34, '#fff', 'start', FM, 'font-weight="bold"')}`;
+  return [
+    g('frame', null, bpFrame('MATHS SHEET 2'), { t: .2 }),
+    g('s1', 'thirty', st('1', 'GIVEN', 'IMAGE = 30 mm   ·   MAG = ×3000'), { x: 90, y: 60 }),
+    g('s2', 'divided', st('2', 'FORMULA', 'ACTUAL = IMAGE ÷ MAGNIFICATION'), { x: 90, y: 240 }),
+    g('s3', 'zero', st('3', 'WORK IT OUT', '30 ÷ 3000 = 0.01 mm', '#3ee089'), { x: 90, y: 420 }),
+    g('tr', 'trap', `<g ${an('pulse', .7)}>${sfx(1620, 220, 'TRAP!', 6, '#ff5a4a', 110, '#fff')}</g>`),
+    g('s4', 'micrometres', `${dr('M0 0 H1100 V150 H0Z', 0, 1, 4, '#ff9a8a')}${T(50, 95, '4', 56, '#ff9a8a', 'start')}${T(150, 70, 'CONVERT UNITS', 42, '#ff9a8a', 'start', FM, 'font-weight="bold"')}${T(150, 122, '1 mm = 1000 µm  →  0.01 × 1000', 34, '#fff', 'start', FM, 'font-weight="bold"')}`, { x: 90, y: 600 }),
+    g('ans', 'ten', `<g ${an('pulse', .8)}>${card(1260, 520, 560, 230, THEME.highlight, 6)}${T(1540, 610, 'ANSWER', 36, THEME.ink)}${T(1540, 700, '10 µm', 100, THEME.accent)}</g>`),
+    g('tk', 'tuckshop', `${bub(1220, 790, 600, ['CHECK YOUR UNITS', 'LIKE YOUR CHANGE!'], { size: 32, fill: '#fff', tail: 1700, tdx: 40, th: 20 })}`, { y: -20 })
+  ];
+});
+
+// TRAPS — paper
+S.traps = comic('traps', '5 EXAM TRAPS', { bc: '#e63946' }, g => {
+  const tr = (n, txt) => `${card(0, 0, 1200, 120, '#fff')}<circle cx="70" cy="60" r="40" fill="#e63946" stroke="${THEME.ink}" stroke-width="5"/>${T(70, 78, n, 48, '#fff')}${T(140, 78, txt, 42, THEME.ink, 'start')}`;
+  return [
+    { id: 'gr', always: true, svg: ground },
+    { id: 'man', always: true, svg: `${stickman(1700, 800, [-40, 10], [30, -40], { sad: true })}<line x1="1730" y1="740" x2="1790" y2="700" stroke="#e63946" stroke-width="8" stroke-linecap="round"/>` },
+    g('t1', 'wall', tr(1, 'CELL WALL ≠ CELL MEMBRANE'), { x: 80, y: 30 }),
+    g('t2', 'mitochondria', tr(2, 'PLANT CELLS HAVE MITOCHONDRIA TOO'), { x: 80, y: 170 }),
+    g('t3', 'root', tr(3, 'ROOT CELLS: NO CHLOROPLASTS (NO LIGHT)'), { x: 80, y: 310 }),
+    g('t4', 'nucleus', tr(4, 'RED BLOOD CELLS: NO NUCLEUS'), { x: 80, y: 450 }),
+    g('t5', 'units', tr(5, 'MAGNIFICATION HAS NO UNITS'), { x: 80, y: 590 }),
+    g('mk', 'marks', `<g ${an('pulse', .9)}>${sfx(960, 850, 'KEEP YOUR MARKS!', -3, THEME.accent2, 84, '#fff')}</g>`)
+  ];
+});
+
+// QUICK — paper
+S.quick = comic('quick', 'QUICK FIRE!', { bc: '#d98b00' }, g => {
+  const q = (txt) => `${card(0, 0, 1500, 110, '#fff')}${T(40, 74, txt, 40, THEME.ink, 'start')}`;
+  const a = (txt) => `<rect x="1020" y="12" width="460" height="86" rx="14" fill="${THEME.highlight}" stroke="${THEME.ink}" stroke-width="4"/>${T(1250, 70, txt, 40, THEME.accent)}`;
+  const rows = [['study', 'cytology', 'STUDY OF CELLS?', 'CYTOLOGY'], ['controls', 'nucleus', 'PART THAT CONTROLS THE CELL?', 'THE NUCLEUS'], ['energy', 'mitochondria', 'WHERE IS ENERGY RELEASED?', 'MITOCHONDRIA'], ['photosynthesis', 'chloroplasts', 'WHERE DOES PHOTOSYNTHESIS HAPPEN?', 'CHLOROPLASTS'], ['tail', 'sperm', 'CELL WITH A TAIL FOR SWIMMING?', 'SPERM CELL']];
+  const out = [{ id: 'gr', always: true, svg: ground }];
+  rows.forEach((r, i) => { out.push(g('q' + i, r[0], q(r[2]), { x: 60, y: 40 + i * 150 })); out.push(g('a' + i, r[1], a(r[3]), { x: 60, y: 40 + i * 150 })); });
+  out.push(g('sh', 'shout', `<g ${an('pulse', .8)}>${sfx(960, 880, 'SHOUT IT OUT LOUD!', -2, THEME.accent, 70, '#fff')}</g>`));
+  return out;
+});
+
+// VERDICT — paper
+S.verdict = comic('verdict', 'WHO RUNS THE SHOW?', { bc: THEME.accent }, g => [
+  Object.assign(row('r1', 40, 'THE NUCLEUS', '= GIVES ORDERS', THEME.accent, 'nucleus', 0), { x: 80, t: tAt(TTS.verdict, 'nucleus') }),
+  Object.assign(row('r2', 190, 'THE MEMBRANE', '= GUARDS THE GATE', THEME.accent2, 'membrane', 0), { x: 80, t: tAt(TTS.verdict, 'membrane') }),
+  Object.assign(row('r3', 340, 'MITOCHONDRIA', '= PAY THE ELECTRICITY', '#d98b00', 'mitochondria', 0), { x: 80, t: tAt(TTS.verdict, 'mitochondria') }),
+  g('tw', 'teamwork', `<g ${an('pulse', .9)}>${sfx(580, 640, 'TEAMWORK!', -4, THEME.accent2, 110, '#fff')}</g>`),
+  g('nx', 'next', `${card(0, 0, 640, 190, '#fff')}${T(320, 80, 'NEXT TIME', 44, THEME.accent2)}${T(320, 140, 'DIFFUSION + OSMOSIS', 40, THEME.ink)}`, { x: 1180, y: 80 }),
+  g('sub', 'subscribe', `<g transform="translate(1500 520)"><g ${an('pulse', .8)}><rect x="-210" y="-48" width="420" height="96" rx="18" fill="${THEME.accent}" stroke="${THEME.ink}" stroke-width="7"/>${T(0, 20, 'SUBSCRIBE', 58, '#fff')}</g></g>`)
 ]);
 
-// ── cinematic scenes: CPU 3D on canvas, word-synced (see ENGINE3D helpers: mesh/flush/callout/tagbox/glow…) ──
+// ── shared 3D helpers for the biology scenes (pseudo-3D spheres via disk(), real meshes for the rest) ──
+const LIB = `
+function sph(c,r,col,a,ring){disk(c,r,function(cx,x,y,rr){var g=cx.createRadialGradient(x-rr*.35,y-rr*.35,rr*.1,x,y,rr);g.addColorStop(0,rgba(mixc(col,[255,255,255],.5),a));g.addColorStop(.65,rgba(col,a));g.addColorStop(1,rgba(mixc(col,[0,0,0],.5),a));cx.fillStyle=g;cx.beginPath();cx.arc(x,y,rr,0,6.283);cx.fill();if(ring){cx.strokeStyle=rgba(mixc(col,[255,255,255],.6),a*.8);cx.lineWidth=2;cx.stroke()}})}
+function bgc(t,seed,c1,c2){var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);nebula(seed,t,.8)}
+function orbit(t,r,h,ty,spd,a0,fl){var a=a0+Math.sin(t*spd*1.6)*.38;setCam([Math.sin(a)*r,h,Math.cos(a)*r],[0,ty,0],fl||1500,960,540)}
+function hx(s){var n=parseInt(s.slice(1),16);return[n>>16,(n>>8)&255,n&255]}
+function tourC(t,L){for(var i=0;i<L.length;i++){var q=L[i],p=proj(q.p),a=fade(q.id,t,.5);if(a>0&&p){var k=clamp(1-age(q.id,t)/2.2,0,1);if(k>0)glow(p.x,p.y,170,hx(q.cl),.5*k);callout(p.x,p.y,q.x,q.y,q.t,q.sub,a,q.cl)}}}
+var LM={light:[8,16,10],amb:.45};
+function MS(F,o){var d={light:LM.light,amb:LM.amb,closed:true};for(var k in o)d[k]=o[k];mesh(F,d)}
+var PT=[];(function(){var r=rng(21);for(var i=0;i<90;i++){var x=r()*2-1,y=r()*2-1,z=r()*2-1;if(x*x+y*y+z*z>1){i--;continue}PT.push([x,y,z])}})();
+var CH=[[-3,-1,1.5],[2.5,1.2,-1.5],[-1,1.5,1.8],[4,-1.3,1.2],[-3.8,-1.8,-1.2],[.2,-1.6,-.8],[3,1.6,1.5],[-2,.6,-1.9],[1.2,-.4,2],[4.4,.8,-1.6]];
+function mito(c,s,k){var a=V.norm([Math.cos(k+1),Math.sin(k+1)*.4,Math.sin(k)*.6]),p0=V.add(c,V.mul(a,-1.1*s*2)),p1=V.add(c,V.mul(a,1.1*s*2)),rr=.55*s*1.6;MS(cylF(p0,p1,rr,12),{base:[255,140,60],edge:'rgba(120,50,10,.5)'});sph(p0,rr,[255,140,60],1);sph(p1,rr,[255,140,60],1)}
+function acell(c,s,o){
+ if(o.mem)sph(c,5*s,[255,160,190],.2,true);
+ if(o.cyt)for(var i=0;i<PT.length;i++)sph([c[0]+PT[i][0]*4.4*s,c[1]+PT[i][1]*4.4*s,c[2]+PT[i][2]*4.4*s],.11*s,[255,235,205],.6);
+ if(o.nuc){sph([c[0]+.8*s,c[1]+.5*s,c[2]],1.7*s,[110,90,215],.95);sph([c[0]+.4*s,c[1]+.5*s,c[2]+1.2*s],.5*s,[60,40,140],1)}
+ if(o.mito)[[-2.3,-1.2,1.2,0],[2.2,-1.8,-.8,1],[-1.2,2.4,-1,2]].forEach(function(m){mito([c[0]+m[0]*s,c[1]+m[1]*s,c[2]+m[2]*s],s*.5,m[3])})}
+function BX(cc,s,col,a,ed){mesh(boxF(cc,s),{base:col,light:[8,16,10],amb:.6,dbl:true,alpha:a,edge:ed||'rgba(255,255,255,.35)',edgeW:1.5})}
+function pcell(c,o){
+ if(o.wall)BX(c,[11,6.6,6.6],[120,200,110],.16,'rgba(150,255,130,.85)');
+ BX(c,[10.2,5.8,5.8],[255,170,190],.07,'rgba(255,170,190,.5)');
+ if(o.vac){var k=o.vk==null?1:o.vk;BX([c[0]+1,c[1],c[2]],[5.4*k,3.6*k,3.6*k],[90,170,255],.3,'rgba(160,220,255,.85)')}
+ if(o.nuc)sph([c[0]-3.6,c[1]+1.4,c[2]-1],1,[110,90,215],.95);
+ if(o.chl)for(var i=0;i<CH.length;i++)sph([c[0]+CH[i][0],c[1]+CH[i][1],c[2]+CH[i][2]],.5,[60,190,80],1,true);
+ if(o.mito){mito([c[0]-3,c[1]-1.6,c[2]+1],.5,0);mito([c[0]+3.8,c[1]+1.5,c[2]-1.3],.5,1)}}
+`;
 const CODE = {};
 
-CODE.hook = `var ST=mkStars(7,900),RR=rng(9),BK=[];
-for(var i=0;i<150;i++){var s=i%9,lv=Math.floor(i/9);BK.push({x:((s%3)-1)*3.6+(RR()-.5)*.35,z:(Math.floor(s/3)-1)*2.8+(RR()-.5)*.35,y:.1+lv*.2,c:RR()<.5?[236,228,205]:[222,214,190],w:2.5+RR()*.3})}
-function render(t){
- ctx.fillStyle='#05070f';ctx.fillRect(0,0,W,H);
- var ca=-.6+t*.07;setCam([Math.sin(ca)*16,7.5+Math.sin(t*.3)*.5,Math.cos(ca)*16],[0,3.4,0],1500,960,540);
- nebula(4,t,.6);drawStars(ST,t);
- mesh(planeF([0,0,0],[36,0,0],[0,0,36],12,12),{base:[26,30,52],light:[8,20,6],amb:.7,dbl:true,bias:-200});
- var n=Math.min(150,Math.floor(6+t*9));
- for(var i=0;i<n;i++){var b=BK[i];mesh(boxF([b.x,b.y,b.z],[b.w,.18,1.8]),{base:b.c,light:[6,14,8],amb:.35,closed:true,edge:'rgba(60,50,30,.5)'})}
+CODE.hook = `var CR=rng(14),CS=[];for(var i=0;i<190;i++)CS.push({p:[(CR()*2-1)*30,(CR()*2-1)*15,CR()*160],c:[[255,150,170],[255,190,140],[200,150,255],[255,120,150]][i%4],r:1.8+CR()*1.4});
+function render(t){bgc(t,12,'#12061f','#2a0f33');
+ var z=t*5;setCam([Math.sin(t*.15)*3,Math.cos(t*.2)*1.5,z],[0,0,z+10],1300,960,540);
+ for(var i=0;i<CS.length;i++){var c=CS[i],P=c.p;sph(P,c.r,c.c,.55);sph([P[0]+c.r*.15,P[1]+c.r*.1,P[2]-c.r*.2],c.r*.35,[110,70,190],.9)}
  flush();
- var a1=vis('stop',t,1.3);if(a1>0)big('STOP!',960,430,300,'#ff5a4a',a1);
- var a3=fade('thousand',t,.6);if(a3>0){big('1,000×',960,250,200,'#4dd0ff',a3);txt('THE SAME OPENING, READ BY ONE EXAMINER',960,320,34,'#cfeaff','center',a3)}
- var a2=fade('woke',t,.5);if(a2>0)tagbox('“ONE DAY I WOKE UP EARLY IN THE MORNING…”',960,930,40,'#ffd23f',a2);
- var a4=fade('tired',t,.5);if(a4>0)tagbox('EXAMINER: “NOT AGAIN!”',960,1020,34,'#ff6a5a',a4*(.75+.25*Math.sin(t*8)));
- txt('00 · THE HOOK',60,70,26,'#7fa8d8','left',fade('t1',t,.6));
- post(t,.6)}
+ var a=fade('trillion',t,.7);if(a>0){big('37 TRILLION',960,260,190,'#ff9ad0',a);txt('TINY WORKERS LIVE INSIDE YOU',960,330,36,'#ffe0f0','center',a)}
+ a=fade('stadium',t,.5);if(a>0)tagbox('= A STADIUM WITH NO BOSS',960,880,44,'#ffd23f',a);
+ a=vis('runs',t,2.5);if(a>0)big('WHO IS IN CHARGE?',960,600,130,'#4dd0ff',a);
+ a=fade('boss',t,.5);if(a>0)tagbox('ANSWER ZIMSEC CELL QUESTIONS LIKE A BOSS',960,990,38,'#7dffb0',a);
+ txt('CELLS · ZIMSEC O LEVEL BIOLOGY',60,70,26,'#c9a0e0','left',fade('t1',t,.6));post(t,.55)}
 `;
 
-CODE.kombi = `var ST=mkStars(11,1100);
-var LT=[-7,15,9];
-function tree(x,z){mesh(cylF([x,0,z],[x,1.3,z],.16,8),{base:[90,60,36],light:LT,amb:.3,closed:true,edge:'rgba(0,0,0,.3)'});mesh(coneF([x,1.1,z],[x,3.6,z],1,10),{base:[40,120,70],light:LT,amb:.25,closed:true,edge:'rgba(0,0,0,.25)'})}
-function render(t){
- ctx.fillStyle='#07102a';ctx.fillRect(0,0,W,H);
- var ca=-1.05+Math.sin(t*.22)*.4;setCam([Math.sin(ca)*10.5,3.4,Math.cos(ca)*10.5-1],[0,1.3,0],1500,960,600);
- nebula(2,t,.5);drawStars(ST,t);
- mesh(planeF([0,0,0],[60,0,0],[0,0,90],14,20),{base:[26,58,42],light:LT,amb:.8,dbl:true,bias:-300});
- mesh(planeF([0,.01,0],[3.4,0,0],[0,0,90],1,30),{base:[44,46,56],light:LT,amb:.8,dbl:true,bias:-280});
- var sp=12,gz=Math.max(15,85-t*5);
- for(var i=-9;i<10;i++){var z=((i*5-t*sp)%50+50)%50-25;mesh(boxF([0,.03,z],[.28,.02,1.8]),{base:[250,240,200],emissive:true,closed:true,bias:-250})}
- for(var i=0;i<8;i++){var z=((i*7-t*sp)%56+56)%56-28;tree(-15,z);tree(7,z+3);tree(11,z+1)}
- [-3.6,3.6].forEach(function(x){mesh(cylF([x,0,gz],[x,5.4,gz],.14,8),{base:[160,165,175],light:LT,amb:.4,closed:true})});
- mesh(boxF([0,5.2,gz],[7.8,1.5,.25]),{base:[30,140,80],light:LT,amb:.5,closed:true,edge:'rgba(255,255,255,.5)'});
- var by=Math.sin(t*9)*.025,o={light:LT,amb:.6,int:1.15,closed:true,edge:'rgba(0,0,0,.35)'};
- function B(c,s,col,x){mesh(boxF(c,s),Object.assign({base:col},o,x||{}))}
- B([0,1.05+by,0],[2.1,1.5,4.4],[244,244,240],{spec:.3,shin:30});
- B([0,.62+by,0],[2.14,.34,4.44],[214,60,60]);
- B([0,1.84+by,0],[2.0,.1,4.2],[232,232,228]);
- B([1.06,1.4+by,.2],[.04,.55,3.4],[90,170,230],{spec:.8,shin:40});B([-1.06,1.4+by,.2],[.04,.55,3.4],[90,170,230],{spec:.8,shin:40});
- B([0,1.4+by,2.21],[1.7,.6,.04],[110,185,235],{spec:.8,shin:40});
- [[-1,1.45],[1,1.45],[-1,-1.45],[1,-1.45]].forEach(function(w){mesh(cylF([w[0]*1.0-.17,.48,w[1]],[w[0]*1.0+.17,.48,w[1]],.48,14),{base:[28,28,32],light:LT,amb:.3,closed:true,edge:'rgba(255,255,255,.15)'})});
- flush();
- [-.7,.7].forEach(function(x){var p=proj([x,.75,2.3]);if(p)glow(p.x,p.y,110,[255,240,190],.45)});
- var pg=proj([0,5.2,gz]);if(pg)glow(pg.x,pg.y,160,[120,255,170],.25);
- var a=fade('driver',t,.5),p1=proj([-.5,1.95,1.0]);if(a>0&&p1)callout(p1.x,p1.y,p1.x-520,p1.y-190,'DRIVER = YOU','THE WRITER',a,'#ffd23f');
- a=fade('passenger',t,.5);var p2=proj([.5,1.95,-.8]);if(a>0&&p2)callout(p2.x,p2.y,p2.x+520,p2.y-130,'PASSENGER = READER','THE EXAMINER',a,'#4dd0ff');
- a=fade('destination',t,.5);if(a>0&&pg)callout(pg.x,pg.y,pg.x-560,pg.y+20,'DESTINATION','= YOUR ENDING',a,'#7dffb0');
- a=fade('shall',t,.5);if(a>0)tagbox('“GET IN… WE SHALL SEE!”',960,880,40,'#ff6a5a',a);
- a=fade('board',t,.5);if(a>0)tagbox('WOULD YOU BOARD THAT KOMBI?',960,980,40,'#ffd23f',a);
- txt('03 · THE KOMBI RIDE',60,70,26,'#7fa8d8','left',fade('t1',t,.6));
- post(t,.55)}
+CODE.anim1 = `function render(t){bgc(t,3,'#0c0a24','#1b0f3a');orbit(t,21,3,0,.12,-.6);
+ acell([0,0,0],1,{mem:1,cyt:age('cyt',t)>=0,nuc:age('nuc',t)>=0});flush();
+ tourC(t,[{id:'mem',p:[-3.5,2.6,2.7],x:640,y:250,t:'CELL MEMBRANE',sub:'= THE SCHOOL GATE GUARD',cl:'#ff9ad0'},{id:'cyt',p:[2.6,-2.4,1.6],x:1300,y:830,t:'CYTOPLASM',sub:'= POT OF POTRIDGE',cl:'#ffe0a0'},{id:'nuc',p:[.8,.5,0],x:1300,y:260,t:'NUCLEUS',sub:'= HEADMASTER’S OFFICE',cl:'#b6a4ff'}]);
+ var a=fade('selectively',t,.5);if(a>0)tagbox('SELECTIVELY PERMEABLE = LETS ONLY SOME THINGS PASS',960,980,34,'#ffd23f',a);
+ txt('03 · THE ANIMAL CELL',60,70,26,'#9fb0e8','left',fade('t1',t,.6));post(t,.55)}
+`.replace('POTRIDGE','PORRIDGE');
+
+CODE.anim2 = `var GR=rng(8),PR=[];for(var i=0;i<14;i++)PR.push({y:(GR()*2-1)*3.2,z:(GR()*2-1)*2,k:GR()*10});
+function render(t){bgc(t,9,'#160a1c','#2c1020');orbit(t,23,2.5,0,.1,-.3);
+ var A=[-4.5,0,0],B=[4.5,0,0];
+ MS(cylF(A,B,2.1,18),{base:[255,140,60],alpha:.3,dbl:true,closed:false,edge:'rgba(255,190,120,.6)'});sph(A,2.1,[255,140,60],.3);sph(B,2.1,[255,140,60],.3);
+ for(var i=-3;i<=3;i++)MS(boxF([i*1.2,(i%2?.7:-.7),0],[.16,1.6,2.4]),{base:[230,90,40],alpha:.8});
+ for(var i=0;i<PR.length;i++){var p=PR[i],x=-13+((t*2.4+p.k)%12);if(x>2)continue;sph([x,p.y,p.z],i%2?.32:.2,i%2?[255,220,80]:[110,190,255],1)}
+ for(var i=0;i<10;i++){var a2=i*.6+.2;sph([-10+Math.cos(a2*2)*1.3,-3.5+Math.sin(a2*3)*.8,1+Math.sin(a2)*1.2],.35,[210,210,255],1)}
+ var ae=age('energy',t);if(ae>=0){ctx.save();ctx.globalCompositeOperation='lighter';for(var i=0;i<14;i++){var ang=i*.45,r1=2.4+((ae*2.2+i*.3)%2.2),P0=[Math.cos(ang)*2,Math.sin(ang)*2,0],P1=[Math.cos(ang)*r1,Math.sin(ang)*r1,0];line(P0,P1,'rgba(255,230,120,.8)',4)}ctx.restore()}
+ flush();var pc=proj([0,0,0]);if(pc&&ae>=0)glow(pc.x,pc.y,330,[255,220,120],.35+.15*Math.sin(t*6));
+ tourC(t,[{id:'mito',p:[1.5,1.9,0],x:1330,y:250,t:'MITOCHONDRIA',sub:'= TINY GENERATORS',cl:'#ffb070'},{id:'ribo',p:[-10,-3.2,1],x:640,y:690,t:'RIBOSOMES',sub:'= LITTLE COOKS (PROTEINS)',cl:'#c8c8ff'}]);
+ var a=fade('energy',t,.5);if(a>0)tagbox('SUGAR + OXYGEN → ENERGY',960,880,40,'#ffd23f',a);
+ a=fade('respiration',t,.5);if(a>0)tagbox('THIS IS CALLED RESPIRATION',960,970,36,'#7dffb0',a);
+ txt('04 · POWER STATION',60,70,26,'#e8b0a0','left',fade('t1',t,.6));post(t,.55)}
 `;
 
-CODE.plan = `var ST=mkStars(5,900),L=[10,22,12];
-function roofF(y,w,d,h,o){var A=[-w/2-o,y,-d/2-o],B=[w/2+o,y,-d/2-o],C=[w/2+o,y,d/2+o],D=[-w/2-o,y,d/2+o],P=[0,y+h,0];function f(a,b){return{v:[a,b,P],n:V.norm(V.cross(V.sub(P,a),V.sub(b,a)))}}return[f(A,B),f(B,C),f(C,D),f(D,A)]}
-function lay(id,t){var a=age(id,t);if(a<0)return null;var k=sm(a/.9);return{k:k,dy:(1-k)*9}}
-function render(t){
- ctx.fillStyle='#050a1c';ctx.fillRect(0,0,W,H);
- var ca=-.75+t*.05;setCam([Math.sin(ca)*17,7.8,Math.cos(ca)*17],[0,1.8,0],1500,960,560);
- nebula(6,t,.7);drawStars(ST,t);
- mesh(planeF([0,-.02,0],[22,0,0],[0,0,22],10,10),{base:[24,52,40],light:L,amb:.8,dbl:true,bias:-300});
- var f=lay('found',t),ip=lay('intro',t),bd=lay('body',t),rf=lay('roof',t);
- var o={light:L,amb:.3,closed:true,edge:'rgba(0,0,0,.35)'};
- function B(c,s,col,x){mesh(boxF(c,s),Object.assign({base:col},o,x||{}))}
- if(f)B([0,.25+f.dy,0],[9.6,.5,7.4],[150,150,155],{alpha:f.k,bias:-2});
- if(bd){B([0,1.9+bd.dy,-.4],[7,2.8,4.6],[238,214,170],{alpha:bd.k});
-  B([-2.1,2.2+bd.dy,1.93],[1.1,1,.06],[255,226,140],{emissive:true,alpha:bd.k});B([2.1,2.2+bd.dy,1.93],[1.1,1,.06],[255,226,140],{emissive:true,alpha:bd.k})}
- if(ip){B([0,1.6+ip.dy,2.7],[2.6,2.2,1.6],[205,170,120],{alpha:ip.k});B([0,1.35+ip.dy,3.53],[1,1.7,.06],[110,70,40],{alpha:ip.k});B([0,2.85+ip.dy,2.7],[3,.2,1.9],[200,70,60],{alpha:ip.k})}
- if(rf)mesh(roofF(3.3+rf.dy,7,4.6,2.4,.45),{base:[190,64,52],light:L,amb:.3,dbl:true,alpha:rf.k,edge:'rgba(0,0,0,.4)'});
- flush();
- var P=[['found',[4.6,.3,3.4],1400,880,'PLAN','= THE FOUNDATION','#c9ced6'],['intro',[1.3,2.2,3.4],1420,700,'INTRODUCTION','= THE FRONT DOOR','#ffd23f'],['body',[3.5,2.2,.2],1440,520,'BODY','= THE ROOMS','#4dd0ff'],['roof',[2.2,4.6,1.2],1460,330,'CONCLUSION','= THE ROOF','#ff8a7a']];
- P.forEach(function(q){var a=fade(q[0],t,.5),p=proj(q[1]);if(a>0&&p)callout(p.x,p.y,q[2],q[3],q[4],q[5],a,q[6])});
- var a=fade('roof',t,.8);if(a>0)tagbox('NO PLAN = NO HOUSE',960,1010,38,'#ffffff',a);
- txt('06 · BUILD THE HOUSE',60,70,26,'#7fa8d8','left',fade('t1',t,.6));
- post(t,.55)}
+CODE.plant1 = `function render(t){bgc(t,5,'#06160f','#0e2a1c');orbit(t,26,5,0,.1,-.5);
+ pcell([0,0,0],{wall:age('wall',t)>=0,nuc:1,chl:age('chl',t)>=0,mito:1});flush();
+ tourC(t,[{id:'wall',p:[5.6,2.6,3.3],x:1330,y:250,t:'CELL WALL',sub:'= STRONG BRICK FENCE',cl:'#9dff8a'},{id:'chl',p:[-3,-1,1.5],x:640,y:830,t:'CHLOROPLASTS',sub:'= SOLAR KITCHENS',cl:'#7dff7d'}]);
+ var a=fade('guard',t,.5);if(a>0)tagbox('WALL LETS EVERYTHING THROUGH · THE MEMBRANE IS STILL THE GUARD',960,980,32,'#ffd23f',a);
+ a=fade('photosynthesis',t,.5);if(a>0)tagbox('SUNLIGHT + WATER + CO2 → FOOD',960,890,36,'#ffffff',a);
+ txt('05 · THE PLANT CELL',60,70,26,'#8fd8a0','left',fade('t1',t,.6));post(t,.55)}
 `;
 
-// ── assemble: comic/blueprint scenes alternate with cinematic ones ──
-const HOOK  = cine('hook',  [['stop', 'stop'], ['woke', 'woke'], ['thousand', 'thousand'], ['tired', 'tired']], CODE.hook, { ex: 0.85, cfg: 0.35 });
-const KOMBI = cine('kombi', [['driver', 'driver'], ['passenger', 'passenger'], ['destination', 'destination'], ['shall', 'shall'], ['board', 'board']], CODE.kombi, { ex: 0.8, cfg: 0.35 });
-const PLAN  = cine('plan',  [['found', 'foundation'], ['intro', 'introduction'], ['body', 'body'], ['roof', 'roof']], CODE.plan);
-const ORDER = [HOOK, S.promise, S.game, KOMBI, S.topic, S.types, PLAN, S.example, S.line, S.para, S.show, S.words, S.tense, S.punct, S.end, S.proof, S.time, S.turn, S.verdict];
-const TRANS = ['fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'wipe-left', 'fade', 'fade', 'wipe-up', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'wipe-left'];
+CODE.plant2 = `function render(t){bgc(t,5,'#06160f','#0e2a1c');orbit(t,26,5,0,.1,-.2);
+ var vk=.7+.3*sm(age('full',t)/1.6)-.4*sm(age('wilts',t)/1.6);if(age('vacuole',t)<0)vk=.7;
+ pcell([0,0,0],{wall:1,nuc:1,chl:1,vac:age('vacuole',t)>=0,vk:vk,mito:1});flush();
+ tourC(t,[{id:'vacuole',p:[1,0,0],x:1330,y:250,t:'VACUOLE',sub:'= WATER TANK',cl:'#8fd0ff'},{id:'sap',p:[2.2,.9,1.8],x:1330,y:430,t:'CELL SAP',sub:'= SUGARY WATER',cl:'#bfe6ff'}]);
+ var a=fade('turgid',t,.5);if(a>0&&age('wilts',t)<0)tagbox('TURGID = FIRM, FULL OF WATER',960,950,40,'#7dffb0',a);
+ a=fade('wilts',t,.5);if(a>0)tagbox('WILTED = SOFT, NOT ENOUGH WATER',960,950,40,'#ff8a7a',a);
+ txt('06 · THE WATER TANK',60,70,26,'#8fd8a0','left',fade('t1',t,.6));post(t,.55)}
+`;
+
+CODE.compare = `function render(t){bgc(t,6,'#0a1020','#1a1030');orbit(t,31,4,0,.07,-.25);
+ var P=[9,0,0];
+ acell([-9,0,0],.85,{mem:1,cyt:1,nuc:1,mito:1});pcell(P,{wall:age('wall',t)>=0,nuc:1,chl:age('chl',t)>=0,vac:age('vac',t)>=0,mito:1});flush();
+ var p1=proj([-9,5.4,0]),p2=proj([9,4.4,0]);if(p1)tagbox('ANIMAL CELL',p1.x,p1.y,40,'#ff9ad0',1);if(p2)tagbox('PLANT CELL',p2.x,p2.y,40,'#7dff7d',1);
+ tourC(t,[{id:'wall',p:[14.5,2.6,3.3],x:1640,y:190,t:'CELL WALL',sub:'ONLY PLANTS',cl:'#9dff8a'},{id:'chl',p:[6,-1,1.5],x:1700,y:850,t:'CHLOROPLASTS',sub:'ONLY PLANTS',cl:'#7dff7d'},{id:'vac',p:[10,0,0],x:1700,y:560,t:'LARGE VACUOLE',sub:'ONLY PLANTS',cl:'#8fd0ff'}]);
+ var a=fade('shape',t,.5),q1=proj([-9,-5.4,0]),q2=proj([9,-4.2,0]);if(a>0){if(q1)tagbox('ROUND + FLOPPY',q1.x,q1.y,32,'#ffd23f',a);if(q2)tagbox('FIXED + BOXY',q2.x,q2.y,32,'#ffd23f',a)}
+ a=fade('both',t,.5);if(a>0)tagbox('BOTH: MEMBRANE · NUCLEUS · CYTOPLASM · MITOCHONDRIA',960,1020,32,'#ffffff',a);
+ txt('07 · FACE OFF',60,70,26,'#b0b8e8','left',fade('t1',t,.6));post(t,.5)}
+`;
+
+CODE.rbc = `var RR=rng(31),FD=[];for(var i=0;i<18;i++)FD.push({x:RR()*28,y:(RR()*2-1)*2.6,z:(RR()*2-1)*2.4,ph:RR()*6.28});
+function disc(c,ax,r,h){var p0=V.sub(c,V.mul(ax,h)),p1=V.add(c,V.mul(ax,h));MS(cylF(p0,p1,r,16),{base:[210,40,55],spec:.5,shin:20,edge:'rgba(90,0,10,.5)'});var d=V.mul(ax,h+.02);MS(cylF(V.add(c,V.mul(ax,h*.2)),V.add(c,d),r*.5,14),{base:[140,18,32]});MS(cylF(V.sub(c,d),V.sub(c,V.mul(ax,h*.2)),r*.5,14),{base:[140,18,32]})}
+function render(t){bgc(t,31,'#1a0508','#35101a');orbit(t,18,1.5,0,.16,.4);
+ MS(cylF([-16,0,0],[16,0,0],4.6,22),{base:[200,70,80],alpha:.1,dbl:true,closed:false,edge:'rgba(255,150,150,.3)'});
+ for(var i=0;i<FD.length;i++){var f=FD[i],x=((f.x+t*4)%28)-14;if(Math.abs(x)<2.6&&Math.abs(f.z)<2.2)continue;disc([x,f.y,f.z],V.norm([Math.cos(f.ph+t*.8),Math.sin(f.ph+t*.8),.3]),.9,.25)}
+ disc([0,0,0],V.norm([Math.sin(t*.4),.35,Math.cos(t*.4)]),2.2,.55);flush();
+ tourC(t,[{id:'nucleus',p:[0,.2,0],x:1340,y:250,t:'NO NUCLEUS',sub:'= MORE ROOM FOR CARGO',cl:'#ffb0b8'},{id:'haem',p:[-1.2,.6,1],x:600,y:270,t:'HAEMOGLOBIN',sub:'= CARRIES OXYGEN',cl:'#ff8a8a'},{id:'surface',p:[1.9,.6,.2],x:1340,y:820,t:'DOUGHNUT SHAPE',sub:'= BIG SURFACE AREA',cl:'#ffd23f'}]);
+ var a=fade('engine',t,.5);if(a>0&&age('nucleus',t)<0)tagbox('DELIVERY TRUCK, ENGINE REMOVED',960,980,38,'#ffd23f',a);
+ a=fade('pizza',t,.5);if(a>0)tagbox('FLAT PIZZA HEATS FASTER THAN A BALL OF DOUGH',960,980,32,'#ffffff',a);
+ txt('10 · RED BLOOD CELL',60,70,26,'#e8a0a8','left',fade('t1',t,.6));post(t,.55)}
+`;
+
+CODE.plantsp = `var SR=rng(17),SO=[],WD=[];for(var i=0;i<26;i++)SO.push([(SR()*2-1)*5.5+4,-1-SR()*6,(SR()*2-1)*3,.4+SR()*.35]);for(var i=0;i<9;i++)WD.push({s:SO[i*2],k:SR()*3});
+function render(t){bgc(t,17,'#08160f','#1a2a14');orbit(t,27,3,-.5,.08,-.45);
+ BX([-7,2,0],[2.4,7,2.4],[110,200,110],.18,'rgba(150,255,130,.85)');
+ var r=rng(6);for(var i=0;i<14;i++)sph([-7+(r()*2-1)*.8,3.3+r()*2.4-(i>9?3:0),(r()*2-1)*.8],.34,[60,190,80],1,true);
+ BX([4,2.6,0],[3.4,3.2,3.2],[110,200,110],.18,'rgba(150,255,130,.85)');
+ MS(cylF([4,1,0],[4,-6.5,0],.5,12),{base:[150,210,120],alpha:.45,dbl:true,closed:false,edge:'rgba(190,255,150,.7)'});
+ for(var i=0;i<SO.length;i++)sph([SO[i][0],SO[i][1],SO[i][2]],SO[i][3],[120,84,52],1);
+ for(var i=0;i<WD.length;i++){var w=WD[i],u=((t*.35+w.k)%1),x=w.s[0]+(4-w.s[0])*u,y=w.s[1]+(-3-w.s[1])*u;sph([x,y+Math.sin(u*3)*0,w.s[2]*(1-u)],.2,[110,190,255],.95)}
+ flush();
+ tourC(t,[{id:'palisade',p:[-7,2,1.3],x:620,y:230,t:'PALISADE CELL',sub:'= TALL + LEAFY',cl:'#9dff8a'},{id:'chl',p:[-7,4.4,.5],x:620,y:430,t:'LOTS OF CHLOROPLASTS',sub:'NEAR THE TOP',cl:'#7dff7d'},{id:'root',p:[4,-2.5,.5],x:1330,y:430,t:'ROOT HAIR CELL',sub:'= LONG THIN TIP',cl:'#ffd9a0'}]);
+ var a=fade('roof',t,.5);if(a>0)tagbox('SOLAR PANELS ON A ROOF',560,960,34,'#ffd23f',a);
+ a=fade('straw',t,.5);if(a>0)tagbox('A STRAW: HUGE SURFACE AREA → SOAKS UP WATER',1360,960,30,'#8fd0ff',a);
+ txt('11 · PLANT SPECIALISTS',60,70,26,'#8fd8a0','left',fade('t1',t,.6));post(t,.55)}
+`;
+
+CODE.sperm = `function sperm(c,s,t,ph){
+ sph(c,.7*s,[225,205,235],1);sph([c[0]+.5*s,c[1],c[2]],.45*s,[255,215,90],1);
+ MS(cylF([c[0]-.7*s,c[1],c[2]],[c[0]-1.9*s,c[1],c[2]],.34*s,10),{base:[255,140,60]});
+ for(var i=0;i<18;i++){var x=c[0]-1.9*s-i*.42*s,y=c[1]+Math.sin(i*.55-t*9+ph)*.35*s*(i/18+.3);sph([x,y,c[2]],(.2-.006*i)*s,[225,205,235],1)}}
+function render(t){bgc(t,41,'#0a0a24','#1c1040');orbit(t,25,1.5,0,.05,-.25);
+ sph([9,0,0],4.5,[255,240,200],.13);sph([9,0,0],3.4,[255,238,205],.95);sph([9,0,0],2.2,[255,205,80],.9);
+ for(var i=0;i<6;i++){var x=-24+((t*2.6+i*5.3)%32);if(x>4)continue;sperm([x,(i%3-1)*3.2,(i%2?-3:3)],.55,t,i)}
+ sperm([-1,0,0],1.3,t,0);flush();
+ tourC(t,[{id:'tail',p:[-8,.2,0],x:600,y:760,t:'LONG TAIL',sub:'= PROPELLER',cl:'#cfa8ff'},{id:'mito',p:[-2.2,0,0],x:560,y:260,t:'MITOCHONDRIA',sub:'= BATTERY PACK',cl:'#ffb070'},{id:'acro',p:[-.3,.5,0],x:820,y:170,t:'ACROSOME',sub:'= CAN OPENER (ENZYMES)',cl:'#ffe08a'},{id:'huge',p:[9,3.3,0],x:1500,y:210,t:'EGG CELL (OVUM)',sub:'= HUGE',cl:'#fff0c0'},{id:'lunch',p:[9,0,0],x:1500,y:820,t:'FOOD STORE',sub:'= BABY’S PACKED LUNCH',cl:'#ffd23f'}]);
+ txt('12 · THE PAIR THAT MAKES NEW LIFE',60,70,26,'#b8a8f0','left',fade('t1',t,.6));post(t,.55)}
+`;
+
+CODE.nerve = `var NR=rng(12),DE=[];for(var i=0;i<6;i++){var a=(i/6)*2.4-1.2,e=[-14+Math.cos(a)*-.0-3.2,Math.sin(a)*4.2,(NR()*2-1)*2];DE.push({e:e,a:a})}
+function render(t){bgc(t,12,'#070c22','#141a44');var ca=-.2+Math.sin(t*.2)*.3;setCam([Math.sin(ca)*30-2,3,Math.cos(ca)*30],[-2,0,0],1500,960,540);
+ sph([-10,0,0],1.7,[170,120,255],.95);sph([-10.2,.2,.6],.7,[80,50,170],1);
+ for(var i=0;i<DE.length;i++){var d=DE[i],S0=[-10.8,Math.sin(d.a)*.8,0],E=[-14.6,d.e[1],d.e[2]];line(S0,E,'rgba(190,150,255,.95)',4);line(E,[E[0]-1.6,E[1]+(i%2?1:-1),E[2]],'rgba(190,150,255,.8)',3);line(E,[E[0]-1.4,E[1]+(i%2?-1.1:1.1),E[2]+.5],'rgba(190,150,255,.8)',3)}
+ MS(cylF([-8.3,0,0],[10,0,0],.3,10),{base:[200,190,255]});
+ for(var i=0;i<9;i++)MS(cylF([-6.8+i*1.9,0,0],[-5.4+i*1.9,0,0],.62,12),{base:[255,235,190],spec:.4,shin:16});
+ for(var i=0;i<5;i++){var y=(i-2)*1.1;line([10,0,0],[12.4,y,(i%2?.6:-.6)],'rgba(190,150,255,.9)',4);sph([12.5,y,(i%2?.6:-.6)],.28,[255,200,120],1)}
+ flush();var px=-8+((t*4)%18),pp=proj([px,0,0]);if(pp)glow(pp.x,pp.y,130,[255,240,140],.9);
+ tourC(t,[{id:'dendrites',p:[-14.2,3,0],x:640,y:240,t:'DENDRITES',sub:'= RECEIVE THE MESSAGE',cl:'#d6b8ff'},{id:'axon',p:[2,0,0],x:1100,y:760,t:'AXON',sub:'= THE LONG FIBRE',cl:'#ffe9b0'}]);
+ var a=fade('wire',t,.5);if(a>0)tagbox('NERVE CELL = PHONE WIRE',960,150,44,'#4dd0ff',a);
+ a=fade('muscle',t,.5);if(a>0)tagbox('MUSCLE CELL: SHORTENS TO PULL = CHANGES SHAPE',960,980,34,'#ff9ad0',a);
+ txt('13 · THE MESSENGER',60,70,26,'#9fa8e8','left',fade('t1',t,.6));post(t,.55)}
+`;
+
+CODE.micro = `function render(t){bgc(t,23,'#0a1020','#16203a');orbit(t,22,5,4,.1,-.5);
+ var G=[150,155,165],K=[40,42,50];
+ MS(boxF([0,.25,0],[5.4,.5,3.8]),{base:G,spec:.4});MS(cylF([-1.9,.5,0],[-1.9,6.9,0],.42,12),{base:G,spec:.4});MS(boxF([-.95,6.9,0],[2.1,.6,.8]),{base:G});
+ MS(cylF([0,7.2,0],[0,4.5,0],.72,14),{base:G,spec:.4});MS(cylF([0,8.4,0],[0,7.2,0],.45,12),{base:K});
+ MS(cylF([0,4.5,0],[0,4.05,0],1.05,16),{base:K});
+ [[-.7,.62,.3],[0,.9,.3],[.7,.62,.3]].forEach(function(o,i){MS(cylF([o[0],4.05,0],[o[0]*.9,4.05-o[1]*1.3,0],.26,10),{base:i==1?[210,170,60]:K,spec:.5})});
+ MS(boxF([0,2.25,0],[3.8,.22,3]),{base:G,spec:.3});MS(boxF([0,2.42,0],[1.9,.06,.7]),{base:[150,200,240],alpha:.8,edge:'rgba(255,255,255,.6)'});
+ sph([0,.9,0],.45,[255,235,150],1,true);
+ for(var i=-1;i<=1;i++)line([i*.15,1.2,0],[i*.25,4.2,0],'rgba(255,240,180,.45)',3,{add:1});
+ flush();var pl=proj([0,.9,0]);if(pl)glow(pl.x,pl.y,160,[255,235,150],.45);
+ tourC(t,[{id:'eyepiece',p:[0,8.2,0],x:1330,y:200,t:'EYEPIECE LENS',sub:'OFTEN ×10',cl:'#ffd23f'},{id:'objective',p:[0,3.2,0],x:1330,y:560,t:'OBJECTIVE LENS',sub:'MAY BE ×40',cl:'#4dd0ff'},{id:'slide',p:[0,2.45,0],x:640,y:760,t:'THE SLIDE',sub:'CELLS ARE HERE',cl:'#9dff8a'}]);
+ var a=fade('multiply',t,.6);if(a>0){big('×10  ×  ×40  =  ×400',960,940,90,'#7dffb0',a)}
+ txt('15 · THE MICROSCOPE',60,70,26,'#9fb0e8','left',fade('t1',t,.6));post(t,.55)}
+`;
+
+CODE.levels = `function dropy(id,t){var a=age(id,t);if(a<0)return null;var k=sm(a/.8);return{k:k,dy:(1-k)*9}}
+function lab(id,t,x,y,s,col){var a=fade(id,t,.5),p=proj([x,y,0]);if(a>0&&p)tagbox(s,p.x,p.y,28,col,a)}
+function render(t){bgc(t,25,'#0a0e1e','#1c1a3a');var ca=Math.sin(t*.25)*.28;setCam([Math.sin(ca)*27,6,Math.cos(ca)*27],[0,0,0],1500,960,540);
+ var d;
+ if(d=dropy('worker',t)){sph([-14,d.dy,0],1.3,[255,150,170],d.k);sph([-13.7,d.dy+.2,.8],.45,[110,80,200],d.k)}
+ if(d=dropy('tissue',t))for(var i=0;i<3;i++)for(var j=0;j<3;j++)MS(boxF([-7+(i-1)*1.25,d.dy+(j-1)*1.25,0],[1.1,1.1,1.1]),{base:[255,130,150],alpha:d.k});
+ if(d=dropy('organ',t)){MS(boxF([0,d.dy,0],[2.6,2.8,1.8]),{base:[210,40,55],alpha:d.k,spec:.4});MS(boxF([-1.1,d.dy+1.9,0],[1,1.2,1]),{base:[80,120,220],alpha:d.k});MS(boxF([.9,d.dy+1.9,0],[1,1.2,1]),{base:[170,30,45],alpha:d.k})}
+ if(d=dropy('system',t)){var C=[[220,60,70],[90,150,230],[120,200,120]];for(var i=0;i<3;i++){MS(boxF([7+(i-1)*2.6,d.dy+(i==1?.5:0),0],[1.5,1.8,1.3]),{base:C[i],alpha:d.k});if(i<2)MS(cylF([7+(i-1)*2.6+.8,d.dy,0],[7+i*2.6-.8,d.dy,0],.22,8),{base:[255,235,190],alpha:d.k})}}
+ if(d=dropy('organism',t)){var y=d.dy;MS(boxF([14,y,0],[1.5,2.4,1]),{base:[90,150,230],alpha:d.k});sph([14,y+1.9,0],.8,[255,214,170],d.k);MS(boxF([12.7,y+.1,0],[.5,2,.5]),{base:[255,214,170],alpha:d.k});MS(boxF([15.3,y+.1,0],[.5,2,.5]),{base:[255,214,170],alpha:d.k});MS(boxF([13.5,y-2.2,0],[.6,2,.6]),{base:[60,70,140],alpha:d.k});MS(boxF([14.5,y-2.2,0],[.6,2,.6]),{base:[60,70,140],alpha:d.k})}
+ flush();
+ lab('worker',t,-14,-3.2,'CELL = ONE WORKER','#ff9ab0');lab('tissue',t,-7,-5.6,'TISSUE = A TEAM','#ff8aa0');lab('organ',t,0,-3.2,'ORGAN = A DEPARTMENT','#ff7a80');lab('system',t,7,-5.6,'SYSTEM = DEPARTMENTS TOGETHER','#8fc0ff');lab('organism',t,14,-7.2,'ORGANISM = YOU','#ffd23f');
+ txt('16 · LEVELS OF ORGANISATION',60,70,26,'#b0b8e8','left',fade('t1',t,.6));post(t,.5)}
+`;
+
+// ── assemble: 3D scenes alternate with comic/blueprint scenes ──
+const C3 = (key, labels, code, o) => cine(key, labels, LIB + code, o);
+const HOOK  = C3('hook', [['trillion', 'trillion'], ['stadium', 'stadium'], ['runs', 'runs'], ['boss', 'boss']], CODE.hook, { ex: 0.6, cfg: 0.22 });
+const ANIM1 = C3('anim1', [['mem', 'membrane'], ['selectively', 'selectively'], ['cyt', 'cytoplasm'], ['nuc', 'nucleus']], CODE.anim1);
+const ANIM2 = C3('anim2', [['mito', 'mitochondria'], ['energy', 'energy'], ['respiration', 'respiration'], ['ribo', 'ribosomes']], CODE.anim2);
+const PLANT1 = C3('plant1', [['wall', 'wall'], ['guard', 'guard'], ['chl', 'chloroplasts'], ['photosynthesis', 'photosynthesis']], CODE.plant1);
+const PLANT2 = C3('plant2', [['vacuole', 'vacuole'], ['sap', 'sap'], ['full', 'full'], ['turgid', 'turgid'], ['wilts', 'wilts']], CODE.plant2);
+const COMPARE = C3('compare', [['wall', 'wall'], ['chl', 'chloroplasts'], ['vac', 'vacuole'], ['shape', 'shape'], ['both', 'both']], CODE.compare);
+const RBC = C3('rbc', [['engine', 'engine'], ['nucleus', 'nucleus'], ['haem', 'haemoglobin'], ['surface', 'surface'], ['pizza', 'pizza']], CODE.rbc);
+const PLANTSP = C3('plantsp', [['palisade', 'palisade'], ['chl', 'chloroplasts'], ['roof', 'roof'], ['root', 'root'], ['straw', 'straw']], CODE.plantsp);
+const SPERM = C3('sperm', [['tail', 'tail'], ['mito', 'mitochondria'], ['acro', 'acrosome'], ['huge', 'huge'], ['lunch', 'lunch']], CODE.sperm);
+const NERVE = C3('nerve', [['wire', 'wire'], ['dendrites', 'dendrites'], ['axon', 'axon'], ['muscle', 'muscle']], CODE.nerve);
+const MICRO = C3('micro', [['eyepiece', 'eyepiece'], ['objective', 'objective'], ['slide', 'slide'], ['multiply', 'multiply']], CODE.micro);
+const LEVELS = C3('levels', [['worker', 'worker'], ['tissue', 'tissue'], ['organ', 'organ'], ['system', 'system'], ['organism', 'organism']], CODE.levels);
+
+const ORDER = [HOOK, S.map, S.def, ANIM1, ANIM2, PLANT1, PLANT2, COMPARE, S.exam1, S.diff, RBC, PLANTSP, SPERM, NERVE, S.recap, MICRO, S.mag1, S.mag2, LEVELS, S.traps, S.quick, S.verdict];
+const TRANS = ['fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'wipe-left', 'fade', 'fade', 'wipe-up', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade', 'wipe-left', 'fade', 'wipe-up', 'fade'];
 
 module.exports = async () => {
     const voiceSample = await prepareVoice();
     return {
-        output: { title: 'how-to-write-a-good-composition', format: 'landscape', width: 1920, height: 1080, fps: 30, crf: 23, preset: 'medium' },
+        output: { title: 'cells-zimsec-biology', format: 'landscape', width: 1920, height: 1080, fps: 30, crf: 23, preset: 'medium' },
         defaults: {
             ttsEngine: 'chatterbox', voice: 'am_adam', speed: 1.0, transition: 'fade', transitionDuration: 0.3,
-            chatterbox: { voiceSample, exaggeration: 0.65, cfgWeight: 0.4, temperature: 0.8 }
+            // slower, calmer delivery: low exaggeration + low cfgWeight (lower = slower, more deliberate)
+            chatterbox: { voiceSample, exaggeration: 0.45, cfgWeight: 0.22, temperature: 0.8 }
         },
         scenes: ORDER.map((s, i) => Object.assign(s, { transition: TRANS[i] || 'fade' })),
     };
